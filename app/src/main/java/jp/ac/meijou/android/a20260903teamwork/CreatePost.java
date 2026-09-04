@@ -32,7 +32,7 @@ public class CreatePost extends AppCompatActivity {
         // new Intent(コンテキスト, 起動先Activity.class) の形で Intent オブジェクトを作成する
 
         // 投稿ボタン、検索画面に遷移
-        binding.PostButton.setOnClickListener(view -> {
+        binding.postButton.setOnClickListener(view -> {
             var intent = new Intent(this, SearchResult.class);
             startActivity(intent);
             finish();
