@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function published(data) { return data.status == "published" && data.visibility == "public"; }
+    function canReadPost(postId) {
+      let post = get(/databases/$(database)/documents/posts/$(postId)).data;
+      return signedIn() && post.schemaVersion == 2
+        && (published(post) || post.authorId == request.auth.uid);
+    }
+    function validPost(data) {
+      return data.schemaVersion == 2 && data.authorId == request.auth.uid
+        && data.title is string && data.title.size() <= 100
+        && (data.status == "draft" || data.title.size() > 0)
+        && data.status in ["draft", "published"] && data.visibility == "public"
+        && data.servings is int && data.servings >= 1 && data.servings <= 100
+        && data.cookingMinutes is int && data.cookingMinutes >= 0 && data.cookingMinutes <= 10080
+        && data.difficulty in ["easy", "normal", "hard"]
+        && data.ingredients is list && data.ingredients.size() <= 100
+        && data.steps is list && data.steps.size() <= 100
+        && data.substitutions is list && data.substitutions.size() <= 50;
+    }
+    function notBlocked(a, b) {
+      return !exists(/databases/$(database)/documents/blocks/$(a)/users/$(b))
+        && !exists(/databases/$(database)/documents/blocks/$(b)/users/$(a));
+    }
+
+    match /users/{uid} { allow read: if signedIn(); allow create, update, delete: if owner(uid); }
+    match /userPrivate/{uid} { allow read, create, update, delete: if owner(uid); }
+
+    match /posts/{postId} {
+      allow read: if signedIn() && resource.data.schemaVersion == 2
+        && (published(resource.data) || resource.data.authorId == request.auth.uid);
+      allow create: if signedIn() && validPost(request.resource.data);
+      allow update: if signedIn() && resource.data.authorId == request.auth.uid && validPost(request.resource.data);
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+      match /comments/{commentId} {
+        allow read: if canReadPost(postId);
+        allow create: if canReadPost(postId) && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.body is string && request.resource.data.body.size() > 0
+          && request.resource.data.body.size() <= 1000;
+        allow update: if canReadPost(postId) && resource.data.authorId == request.auth.uid
+          && request.resource.data.authorId == request.auth.uid && request.resource.data.body is string
+          && request.resource.data.body.size() > 0 && request.resource.data.body.size() <= 1000;
+        allow delete: if signedIn() && (resource.data.authorId == request.auth.uid
+          || get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid);
+      }
+      match /likes/{uid} {
+        allow read: if canReadPost(postId);
+        allow create: if canReadPost(postId) && owner(uid) && request.resource.data.userId == request.auth.uid;
+        allow update: if false;
+        allow delete: if signedIn() && (request.auth.uid == uid
+          || get(/databases/$(database)/documents/posts/$(postId)).data.authorId == request.auth.uid);
+      }
+    }
+
+    match /favorites/{uid}/items/{postId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && canReadPost(postId) && request.resource.data.postId == postId;
+    }
+    match /madeItPosts/{madeItId} {
+      allow read: if signedIn() && resource.data.schemaVersion == 1
+        && (published(resource.data) || resource.data.authorId == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.schemaVersion == 1
+        && request.resource.data.sourcePostId is string && canReadPost(request.resource.data.sourcePostId)
+        && request.resource.data.status in ["draft", "published"]
+        && request.resource.data.visibility == "public"
+        && request.resource.data.easeRating is int && request.resource.data.easeRating >= 0
+        && request.resource.data.easeRating <= 5;
+      allow update: if signedIn() && resource.data.authorId == request.auth.uid
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.sourcePostId == resource.data.sourcePostId;
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+    match /follows/{followId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.followerId == request.auth.uid
+        && request.resource.data.targetUserId is string && request.resource.data.targetUserId != request.auth.uid
+        && followId == request.auth.uid + "_" + request.resource.data.targetUserId
+        && notBlocked(request.auth.uid, request.resource.data.targetUserId);
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.followerId == request.auth.uid;
+    }
+    match /cookingSessions/{uid}/items/{sessionId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status in ["in_progress", "completed"];
+    }
+    match /notifications/{uid}/items/{notificationId} {
+      allow read, delete: if owner(uid);
+      allow create: if signedIn() && request.resource.data.actorId == request.auth.uid
+        && uid != request.auth.uid && request.resource.data.read == false
+        && request.resource.data.type in ["like", "comment", "message", "follow", "made_it"]
+        && (request.resource.data.type != "message"
+          || (request.resource.data.conversationId is string
+            && request.auth.uid in getAfter(/databases/$(database)/documents/conversations/$(request.resource.data.conversationId)).data.participantIds
+            && uid in getAfter(/databases/$(database)/documents/conversations/$(request.resource.data.conversationId)).data.participantIds));
+      allow update: if (owner(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read"]))
+        || (signedIn() && resource.data.type == "message"
+          && request.resource.data.actorId == request.auth.uid
+          && request.resource.data.conversationId == resource.data.conversationId
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["read", "createdAt"]));
+    }
+    match /blocks/{uid}/users/{blockedUid} {
+      allow read: if owner(uid);
+      allow create, update, delete: if owner(uid) && blockedUid != request.auth.uid;
+    }
+    match /reports/{uid}/items/{reportId} {
+      allow read: if owner(uid);
+      allow create: if owner(uid) && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.targetUserId != request.auth.uid
+        && request.resource.data.targetType in ["post", "comment", "user", "made_it"]
+        && request.resource.data.reason is string && request.resource.data.details is string
+        && request.resource.data.details.size() <= 300 && request.resource.data.status == "open";
+      allow update, delete: if false;
+    }
+    match /conversations/{conversationId} {
+      allow create: if signedIn() && request.resource.data.participantIds is list
+        && request.resource.data.participantIds.size() == 2
+        && request.auth.uid in request.resource.data.participantIds
+        && request.resource.data.participantIds[0] != request.resource.data.participantIds[1]
+        && conversationId == request.resource.data.participantIds[0] + "_" + request.resource.data.participantIds[1]
+        && request.resource.data.unreadCounts is map
+        && notBlocked(request.resource.data.participantIds[0], request.resource.data.participantIds[1]);
+      allow read: if signedIn() && request.auth.uid in resource.data.participantIds;
+      allow update: if signedIn() && request.auth.uid in resource.data.participantIds
+        && request.resource.data.participantIds == resource.data.participantIds
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["lastMessage", "lastSenderId", "lastMessageReadBy", "unreadCounts", "updatedAt"]);
+      allow delete: if false;
+      match /messages/{messageId} {
+        allow read: if signedIn() && request.auth.uid in
+          get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds;
+        allow create: if signedIn() && request.resource.data.senderId == request.auth.uid
+          && request.resource.data.body is string && request.resource.data.body.size() > 0
+          && request.resource.data.body.size() <= 1000
+          && request.auth.uid in get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds
+          && notBlocked(
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds[0],
+            get(/databases/$(database)/documents/conversations/$(conversationId)).data.participantIds[1]);
+        allow update: if signedIn() && resource.data.senderId == request.auth.uid
+          && request.resource.data.senderId == resource.data.senderId
+          && request.resource.data.body is string && request.resource.data.body.size() > 0
+          && request.resource.data.body.size() <= 1000
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["body", "updatedAt"]);
+        allow delete: if signedIn() && resource.data.senderId == request.auth.uid;
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "244329035344",
+    "project_id": "hello-world-bdbcc",
+    "storage_bucket": "hello-world-bdbcc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:244329035344:android:22fc1d1b691d6166be4355",
+        "android_client_info": {
+          "package_name": "jp.ac.meijou.android.a20260903teamwork"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "244329035344-s7gg48o30d7md0k1nkats4nbhr5d5clv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "jp.ac.meijou.android.a20260903teamwork",
+            "certificate_hash": "6fe14f90a68afa050a137bd6e1ee472f203e193c"
+          }
+        },
+        {
+          "client_id": "244329035344-s0e4b96481ou8dftkekkb6rvm7t23mea.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD9LIRCuElsMFdoT2zwXsnTbjacILAr47Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "244329035344-s0e4b96481ou8dftkekkb6rvm7t23mea.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
