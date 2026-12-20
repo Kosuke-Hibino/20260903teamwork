@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/foodlink_warm_ivory">
+    <TextView android:id="@+id/title" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="16dp"
+        android:text="世界の食卓" android:textAppearance="@style/TextAppearance.FoodLink.Title"/>
+    <EditText android:id="@+id/query" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginHorizontal="12dp"
+        android:hint="料理名、食材、紹介文で検索" android:singleLine="true"
+        android:imeOptions="actionSearch" android:visibility="gone"/>
+    <Spinner android:id="@+id/country" android:layout_width="match_parent"
+        android:layout_height="48dp" android:layout_marginHorizontal="12dp"
+        android:spinnerMode="dialog" android:visibility="gone"/>
+    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout android:id="@+id/home_refresh"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/post_list"
+            android:layout_width="match_parent" android:layout_height="match_parent"
+            android:paddingHorizontal="8dp" android:clipToPadding="false"/>
+    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    <TextView android:id="@+id/status" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center" android:padding="12dp"/>
+    <Button android:id="@+id/more" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp" android:visibility="gone"/>
+</LinearLayout>

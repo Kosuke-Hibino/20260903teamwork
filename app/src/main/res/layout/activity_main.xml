@@ -1,110 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/back"
+    android:id="@+id/main_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".MainActivity">
+    android:background="@color/foodlink_warm_ivory">
 
-    <!-- コピーここから -->
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/menu"
-        android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="@color/menu_back"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <TextView
-            android:id="@+id/app_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/app_title"
-            android:textSize="32dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <!-- 戻るボタン要らないならgoneしてください -->
-        <Button
-            android:id="@+id/button_menu1"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="戻る(仮)"
-            android:visibility="visible"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            android:layout_marginStart="10dp"/>
-
-        <!-- メニュー2を開くボタン -->
-        <Button
-            android:id="@+id/button_menu2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="メニュー"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginEnd="10dp"/>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/menu2"
-        android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:visibility="gone"
-        android:background="@color/menu2_back"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/menu">
-
-        <Button
-            android:id="@+id/button_menu3"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="ユーザー登録"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/button_menu4"/>
-        <Button
-            android:id="@+id/button_menu4"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="検索"
-            app:layout_constraintTop_toTopOf="@+id/button_menu3"
-            app:layout_constraintStart_toEndOf="@+id/button_menu3"
-            app:layout_constraintEnd_toStartOf="@+id/button_menu5"/>
-        <Button
-            android:id="@+id/button_menu5"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="投稿作成"
-            app:layout_constraintTop_toTopOf="@+id/button_menu3"
-            app:layout_constraintStart_toEndOf="@id/button_menu4"
-            app:layout_constraintEnd_toEndOf="parent"/>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/main"
-        android:layout_width="match_parent"
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/main_content"
+        android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/bottom_navigation"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/menu2"
-        app:layout_constraintBottom_toBottomOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- メイン部分入れる場所 -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/foodlink_surface"
+        android:elevation="12dp"
+        app:itemActiveIndicatorStyle="@style/Widget.FoodLink.Navigation.ActiveIndicator"
+        app:itemIconSize="26dp"
+        app:itemIconTint="@color/navigation_item_color"
+        app:itemTextColor="@color/navigation_item_color"
+        app:labelVisibilityMode="labeled"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:menu="@menu/main_bottom_navigation" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <!-- コピーここまで -->
-
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/create_fab"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/bg_create_button"
+        android:contentDescription="@string/nav_create"
+        android:elevation="8dp"
+        android:padding="20dp"
+        android:scaleType="center"
+        android:src="@drawable/ic_nav_add"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_navigation"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:tint="@color/foodlink_on_primary" />
 </androidx.constraintlayout.widget.ConstraintLayout>

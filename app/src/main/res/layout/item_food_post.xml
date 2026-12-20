@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.FoodLink.Card.Outlined"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_margin="5dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    app:cardCornerRadius="14dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/post_author" android:layout_width="match_parent"
+            android:layout_height="48dp" android:paddingHorizontal="12dp" android:gravity="center_vertical"
+            android:maxLines="1" android:ellipsize="end" android:textColor="@color/foodlink_indigo" android:textStyle="bold"/>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="150dp">
+            <ImageView android:id="@+id/post_image" android:layout_width="match_parent" android:layout_height="match_parent"
+                android:background="@color/foodlink_warm_sand" android:contentDescription="@string/food_card_image_description"
+                android:scaleType="centerCrop" />
+            <TextView android:id="@+id/post_country" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_gravity="bottom|start" android:layout_margin="8dp" android:background="@drawable/bg_country_pill"
+                android:elevation="2dp" android:maxLines="1" android:paddingHorizontal="9dp" android:paddingVertical="4dp"
+                android:textColor="@color/foodlink_indigo" android:textSize="11sp" android:textStyle="bold" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/post_save_button"
+                style="@style/Widget.Material3.Button.IconButton.Filled.Tonal" android:layout_width="42dp" android:layout_height="42dp"
+                android:layout_gravity="top|end" android:layout_margin="6dp" android:contentDescription="@string/save_to_favorites"
+                app:icon="@drawable/ic_nav_favorite" app:iconGravity="textStart" app:iconPadding="0dp" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="11dp">
+            <TextView android:id="@+id/post_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:ellipsize="end" android:maxLines="2"  android:textColor="@color/foodlink_charcoal"
+                android:textSize="16sp" android:textStyle="bold" />
+            <TextView android:id="@+id/post_local_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:ellipsize="end" android:maxLines="3"
+                android:textAppearance="@style/TextAppearance.FoodLink.Caption" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="7dp" android:orientation="horizontal">
+                <TextView android:id="@+id/post_cooking_time" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Caption" />
+                <TextView android:id="@+id/post_difficulty" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp" android:textAppearance="@style/TextAppearance.FoodLink.Caption" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
