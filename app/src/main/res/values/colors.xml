@@ -1,5 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="foodlink_indigo">#17324D</color>
+    <color name="foodlink_indigo_soft">#DCE6EE</color>
+    <color name="foodlink_terracotta">#E65F32</color>
+    <color name="foodlink_terracotta_dark">#B94220</color>
+    <color name="foodlink_on_primary">#FFFFFF</color>
+    <color name="foodlink_herb_green">#3D6B57</color>
+    <color name="foodlink_on_secondary">#FFFFFF</color>
+    <color name="foodlink_saffron">#E5A13A</color>
+    <color name="foodlink_warm_ivory">#FAF7F0</color>
+    <color name="foodlink_surface">#FFFFFF</color>
+    <color name="foodlink_warm_sand">#F0ECE4</color>
+    <color name="foodlink_charcoal">#242629</color>
+    <color name="foodlink_warm_gray">#66717A</color>
+    <color name="foodlink_outline">#D9D6CF</color>
+    <color name="foodlink_error">#B3261E</color>
+    <color name="foodlink_on_error">#FFFFFF</color>
+    <color name="foodlink_scrim">#52000000</color>
+
+    <!-- 古い画面を置き換えるまで残す互換用カラー -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
     <color name="menu_back">#E7E7E7</color>
