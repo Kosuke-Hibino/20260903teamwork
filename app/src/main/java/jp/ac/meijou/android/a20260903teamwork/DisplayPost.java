@@ -102,14 +102,17 @@ public class DisplayPost extends BaseActivity {
                 binding.postDateText.setText("");
             }
 
-            // 調理時間 ＆ 難易度タグの表示設定
+            // 調理時間 ＆ 難易度タグの表示設定（言語別動的フォーマット）
+            String timeStr = LanguageUtils.formatCookingTime(this, currentPost.getCookingTime());
+            String diffStr = LanguageUtils.formatDifficulty(this, currentPost.getDifficulty());
+
             StringBuilder tags = new StringBuilder();
-            if (currentPost.getCookingTime() != null && !currentPost.getCookingTime().isEmpty()) {
-                tags.append(currentPost.getCookingTime());
+            if (!timeStr.isEmpty()) {
+                tags.append(timeStr);
             }
-            if (currentPost.getDifficulty() != null && !currentPost.getDifficulty().isEmpty()) {
+            if (!diffStr.isEmpty()) {
                 if (tags.length() > 0) tags.append(" | ");
-                tags.append(currentPost.getDifficulty());
+                tags.append(diffStr);
             }
 
             if (tags.length() > 0) {
@@ -192,10 +195,10 @@ public class DisplayPost extends BaseActivity {
      */
     private void updateLikeButtonState() {
         if (currentPost.isLiked()) {
-            binding.detailLikeButton.setText("♥ いいね " + currentPost.getLikeCount());
+            binding.detailLikeButton.setText("♥ " + currentPost.getLikeCount());
             binding.detailLikeButton.setTextColor(0xFFD32F2F);
         } else {
-            binding.detailLikeButton.setText("♡ いいね " + currentPost.getLikeCount());
+            binding.detailLikeButton.setText("♡ " + currentPost.getLikeCount());
             binding.detailLikeButton.setTextColor(0xFFE53935);
         }
     }
@@ -205,10 +208,10 @@ public class DisplayPost extends BaseActivity {
      */
     private void updateSaveButtonState() {
         if (currentPost.isSaved()) {
-            binding.detailSaveButton.setText("★ 保存済み");
+            binding.detailSaveButton.setText(R.string.btn_saved);
             binding.detailSaveButton.setTextColor(0xFFF57C00);
         } else {
-            binding.detailSaveButton.setText("🔖 保存");
+            binding.detailSaveButton.setText(R.string.btn_save);
             binding.detailSaveButton.setTextColor(0xFFF57C00);
         }
     }
@@ -231,13 +234,12 @@ public class DisplayPost extends BaseActivity {
         // SNS共有（シェア）ボタン
         binding.detailShareButton.setOnClickListener(v -> {
             if (currentPost != null) {
-                String shareText = "【世界の料理発見】" + currentPost.getTitle() + " (" + LanguageUtils.formatCountry(this, currentPost.getCountry()) + ")\n"
-                        + "投稿者: " + currentPost.getUserName() + "\n"
-                        + "アプリで世界の美味しい料理をもっと見つけよう！";
+                String shareText = "【" + getString(R.string.app_name) + "】" + currentPost.getTitle() + " (" + LanguageUtils.formatCountry(this, currentPost.getCountry()) + ")\n"
+                        + "Chef: " + currentPost.getUserName() + "\n";
                 Intent shareIntent = new Intent(Intent.ACTION_SEND);
                 shareIntent.setType("text/plain");
                 shareIntent.putExtra(Intent.EXTRA_TEXT, shareText);
-                startActivity(Intent.createChooser(shareIntent, "料理投稿をシェア"));
+                startActivity(Intent.createChooser(shareIntent, getString(R.string.btn_share)));
             }
         });
 
@@ -247,12 +249,12 @@ public class DisplayPost extends BaseActivity {
                 String contentToTranslate = currentPost.getTitle() + " "
                         + (currentPost.getIngredients() != null ? currentPost.getIngredients() : "") + " "
                         + (currentPost.getEpisode() != null ? currentPost.getEpisode() : "");
-                String url = "https://translate.google.com/?sl=auto&tl=ja&text=" + Uri.encode(contentToTranslate);
+                String url = "https://translate.google.com/?sl=auto&tl=en&text=" + Uri.encode(contentToTranslate);
                 try {
                     Intent translateIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                     startActivity(translateIntent);
                 } catch (Exception e) {
-                    Toast.makeText(this, "翻訳ページを開けませんでした", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.toast_translation_failed, Toast.LENGTH_SHORT).show();
                 }
             }
         });
@@ -284,20 +286,20 @@ public class DisplayPost extends BaseActivity {
         binding.sendCommentButton.setOnClickListener(v -> {
             String commentStr = binding.commentEditText.getText().toString().trim();
             if (commentStr.isEmpty()) {
-                Toast.makeText(this, "コメントを入力してください", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.toast_enter_comment, Toast.LENGTH_SHORT).show();
                 return;
             }
 
             User user = FirebaseRepository.getInstance().getCurrentUser();
-            String name = user.getName() != null && !user.getName().isEmpty() ? user.getName() : "ゲスト";
-            String country = user.getCountry() != null && !user.getCountry().isEmpty() ? user.getCountry() : "その他";
+            String name = user.getName() != null && !user.getName().isEmpty() ? user.getName() : "Guest";
+            String country = user.getCountry() != null && !user.getCountry().isEmpty() ? user.getCountry() : "Other";
 
             Comment newComment = new Comment("c_" + System.currentTimeMillis(), name, country, commentStr, System.currentTimeMillis());
             currentPost.addComment(newComment);
             FirebaseRepository.getInstance().updatePost(currentPost);
 
             binding.commentEditText.setText("");
-            Toast.makeText(this, "コメントを投稿しました！", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.toast_comment_posted, Toast.LENGTH_SHORT).show();
             renderComments();
         });
 

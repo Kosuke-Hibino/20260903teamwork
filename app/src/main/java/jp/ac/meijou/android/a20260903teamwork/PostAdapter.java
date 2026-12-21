@@ -108,14 +108,17 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
                     : "無題の料理投稿";
             postTitleText.setText(title);
 
-            // 調理時間 ＆ 難易度タグ表示
+            // 調理時間 ＆ 難易度タグ表示（多言語動的フォーマット対応）
+            String timeStr = LanguageUtils.formatCookingTime(itemView.getContext(), post.getCookingTime());
+            String diffStr = LanguageUtils.formatDifficulty(itemView.getContext(), post.getDifficulty());
+
             StringBuilder tags = new StringBuilder();
-            if (post.getCookingTime() != null && !post.getCookingTime().isEmpty()) {
-                tags.append(post.getCookingTime());
+            if (timeStr != null && !timeStr.isEmpty()) {
+                tags.append(timeStr);
             }
-            if (post.getDifficulty() != null && !post.getDifficulty().isEmpty()) {
+            if (diffStr != null && !diffStr.isEmpty()) {
                 if (tags.length() > 0) tags.append(" | ");
-                tags.append(post.getDifficulty());
+                tags.append(diffStr);
             }
 
             if (tags.length() > 0) {

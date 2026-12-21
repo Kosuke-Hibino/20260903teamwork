@@ -45,7 +45,7 @@ public class UserRegistration extends BaseActivity {
                 if (uri != null) {
                     selectedIconUriString = uri.toString();
                     binding.userIconPreview.setImageURI(uri);
-                    Toast.makeText(this, "プロフィール画像を選択しました", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.toast_photo_selected, Toast.LENGTH_SHORT).show();
                 }
             });
 
@@ -95,14 +95,14 @@ public class UserRegistration extends BaseActivity {
             int itemId = item.getItemId();
             if (itemId == R.id.nav_search) {
                 if (isFirstLaunch && !FirebaseRepository.getInstance().isUserRegistered()) {
-                    Toast.makeText(this, "最初に名前と国を登録してください", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.toast_register_first, Toast.LENGTH_SHORT).show();
                     return false;
                 }
                 startActivity(new Intent(this, SearchResult.class));
                 return true;
             } else if (itemId == R.id.nav_create) {
                 if (isFirstLaunch && !FirebaseRepository.getInstance().isUserRegistered()) {
-                    Toast.makeText(this, "最初に名前と国を登録してください", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.toast_register_first, Toast.LENGTH_SHORT).show();
                     return false;
                 }
                 startActivity(new Intent(this, CreatePost.class));
@@ -303,7 +303,7 @@ public class UserRegistration extends BaseActivity {
                 // 削除ボタン
                 deleteBtn.setOnClickListener(v -> {
                     FirebaseRepository.getInstance().deletePost(p.getId());
-                    Toast.makeText(this, "投稿を削除しました", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.toast_post_deleted, Toast.LENGTH_SHORT).show();
                     loadMyPosts();
                 });
 
@@ -323,13 +323,13 @@ public class UserRegistration extends BaseActivity {
 
         // 必須入力項目の検証
         if (name.isEmpty()) {
-            Toast.makeText(this, "ユーザー名を入力してください (必須)", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.toast_enter_name_req, Toast.LENGTH_SHORT).show();
             binding.nameEditText.requestFocus();
             return;
         }
 
         if (country.isEmpty() || country.equals("すべて") || country.equals("All Countries")) {
-            Toast.makeText(this, "居住国・出身国を選択してください (必須)", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.toast_select_country_req, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -352,7 +352,7 @@ public class UserRegistration extends BaseActivity {
         FirebaseRepository.getInstance().setCurrentUser(user);
         FirebaseRepository.getInstance().updateUserPostsInfo(user);
 
-        Toast.makeText(this, "ユーザー情報を更新しました！", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.toast_user_updated, Toast.LENGTH_SHORT).show();
 
         // 登録完了後、メイン検索画面へ
         Intent intent = new Intent(this, SearchResult.class);
