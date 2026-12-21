@@ -1,0 +1,133 @@
+<resources>
+    <string name="app_name">World Food Explorer</string>
+
+    <!-- Navigation -->
+    <string name="nav_search">Explore</string>
+    <string name="nav_create">Post</string>
+    <string name="nav_user">Profile</string>
+
+    <!-- Header Titles -->
+    <string name="title_search">World Food Explorer 🍳</string>
+    <string name="title_create">Create New Post 🍳</string>
+    <string name="title_edit">Edit Recipe Post ✏️</string>
+    <string name="title_post_detail">Recipe Detail 🍽️</string>
+    <string name="title_user_detail">Chef Profile 👤</string>
+    <string name="title_mypage">My Profile &amp; Settings 👤</string>
+
+    <!-- Search & Buttons -->
+    <string name="btn_gacha">🎲 Dish Gacha</string>
+    <string name="btn_filter">🔍 Filter</string>
+    <string name="btn_filter_closed">🔍 Filter ▼</string>
+    <string name="btn_filter_opened">🔍 Filter ▲</string>
+    <string name="btn_save">🔖 Save</string>
+    <string name="btn_saved">★ Saved</string>
+    <string name="btn_save_submit">Confirm</string>
+    <string name="btn_save_user">Save</string>
+    <string name="btn_post">Post</string>
+    <string name="btn_update">Update</string>
+    <string name="btn_back">← Back</string>
+    <string name="btn_share">📤 Share</string>
+    <string name="btn_translate">🌐 Translate</string>
+    <string name="btn_add_sns">+ Add SNS</string>
+    <string name="btn_edit">Edit ✏️</string>
+    <string name="btn_delete">Delete 🗑️</string>
+    <string name="btn_select_photo">Select Photo 📷</string>
+    <string name="btn_send">Send</string>
+
+    <!-- Form Labels & Hints -->
+    <string name="hint_search">Search by dish, ingredient, chef...</string>
+    <string name="hint_name">Enter name or nickname</string>
+    <string name="hint_sns_url">Profile URL or User ID</string>
+    <string name="hint_title">Enter dish title</string>
+    <string name="hint_ingredients">• Pasta 100g\n• Tomato Sauce 150g</string>
+    <string name="hint_steps">1. Boil pasta\n2. Toss with tomato sauce</string>
+    <string name="hint_episode">Share your cooking story, memories, or secret tips!</string>
+    <string name="hint_comment">Write a comment...</string>
+
+    <!-- Field Headers -->
+    <string name="label_user_name_req">User Name (Required *)</string>
+    <string name="label_country_req">Country / Origin (Required *)</string>
+    <string name="label_title_req">Dish Title (Required *)</string>
+    <string name="label_country_info">Dish Country &amp; Info</string>
+    <string name="label_photo_opt">Dish Photos (Optional 📷)</string>
+    <string name="label_ingredients_opt">Ingredients (Optional)</string>
+    <string name="label_steps_opt">Recipe Steps (Optional)</string>
+    <string name="label_episode_opt">Story &amp; Comments (Optional)</string>
+    <string name="label_sns_opt">Social Accounts (Optional)</string>
+    <string name="label_sns_sub">Add your SNS accounts so viewers can contact you!</string>
+    <string name="label_sns_type">Social Platform</string>
+    <string name="label_app_settings">App Settings (Theme &amp; Lang) ⚙️</string>
+    <string name="label_app_theme">App Theme</string>
+    <string name="label_app_lang">Display Language</string>
+    <string name="label_my_posts">Manage My Posts 🍳</string>
+    <string name="label_no_my_posts">No posts yet</string>
+    <string name="label_no_posts">No matching posts found 🍳</string>
+    <string name="label_no_comments">No comments yet</string>
+    <string name="label_contact">Social Connect 💬</string>
+    <string name="label_contact_desc">Tap a button below to visit this chef\'s social account and connect!</string>
+    <string name="label_no_sns">No social accounts registered</string>
+
+    <!-- Welcome & Image Counts -->
+    <string name="welcome_banner">Welcome! Please set your name and country to get started 🎉</string>
+
+    <!-- Arrays -->
+    <string-array name="country_array">
+        <item>All Countries</item>
+        <item>Japan 🇯🇵</item>
+        <item>Italy 🇮🇹</item>
+        <item>France 🇫🇷</item>
+        <item>China 🇨🇳</item>
+        <item>Korea 🇰🇷</item>
+        <item>Mexico 🇲🇽</item>
+        <item>India 🇮🇳</item>
+        <item>Thailand 🇹🇭</item>
+        <item>USA 🇺🇸</item>
+        <item>Spain 🇪🇸</item>
+        <item>Vietnam 🇻🇳</item>
+        <item>Turkey 🇹🇷</item>
+        <item>Other</item>
+    </string-array>
+
+    <string-array name="sns_array">
+        <item>Instagram</item>
+        <item>X (Twitter)</item>
+        <item>TikTok</item>
+        <item>YouTube</item>
+        <item>Facebook</item>
+        <item>Other (Web)</item>
+    </string-array>
+
+    <string-array name="sort_array">
+        <item>Newest First 🕒</item>
+        <item>Oldest First ⏳</item>
+        <item>Most Liked ♥</item>
+        <item>Most Saved 🔖</item>
+    </string-array>
+
+    <string-array name="cooking_time_array">
+        <item>Time: Any</item>
+        <item>Under 5 mins ⏱️</item>
+        <item>15 mins ⏱️</item>
+        <item>30 mins ⏱️</item>
+        <item>45 mins ⏱️</item>
+        <item>60+ mins ⏱️</item>
+    </string-array>
+
+    <string-array name="difficulty_array">
+        <item>Difficulty: Any</item>
+        <item>Easy ★☆☆</item>
+        <item>Medium ★★☆</item>
+        <item>Hard ★★★</item>
+    </string-array>
+
+    <string-array name="theme_array">
+        <item>☀️ Light Mode</item>
+        <item>🌙 Dark Mode</item>
+        <item>📱 Follow System</item>
+    </string-array>
+
+    <string-array name="language_array">
+        <item>🇺🇸 English</item>
+        <item>🇯🇵 Japanese</item>
+    </string-array>
+</resources>

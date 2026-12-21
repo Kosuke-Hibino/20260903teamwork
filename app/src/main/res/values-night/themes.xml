@@ -1,7 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme._20260903teamwork" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/orange_primary</item>
+        <item name="colorSecondary">@color/orange_secondary</item>
+        <item name="android:windowBackground">@color/background_warm</item>
     </style>
+
+    <style name="Theme._20260903teamwork" parent="Base.Theme._20260903teamwork" />
 </resources>

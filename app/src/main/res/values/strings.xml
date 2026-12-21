@@ -1,4 +1,133 @@
 <resources>
     <string name="app_name">20260903teamwork</string>
-    <string name="app_title">FoodLink</string>
+
+    <!-- Navigation -->
+    <string name="nav_search">検索</string>
+    <string name="nav_create">作成</string>
+    <string name="nav_user">ユーザー</string>
+
+    <!-- Header Titles -->
+    <string name="title_search">世界の料理探索 🍳</string>
+    <string name="title_create">新規投稿作成 🍳</string>
+    <string name="title_edit">投稿の編集 ✏️</string>
+    <string name="title_post_detail">投稿詳細 🍽️</string>
+    <string name="title_user_detail">ユーザー詳細 👤</string>
+    <string name="title_mypage">マイページ・ユーザー登録 👤</string>
+
+    <!-- Search & Buttons -->
+    <string name="btn_gacha">🎲 料理ガチャ</string>
+    <string name="btn_filter">🔍 絞り込み</string>
+    <string name="btn_filter_closed">🔍 絞り込み ▼</string>
+    <string name="btn_filter_opened">🔍 絞り込み ▲</string>
+    <string name="btn_save">🔖 保存</string>
+    <string name="btn_saved">★ 保存中</string>
+    <string name="btn_save_submit">決定</string>
+    <string name="btn_save_user">保存</string>
+    <string name="btn_post">投稿</string>
+    <string name="btn_update">更新</string>
+    <string name="btn_back">← 戻る</string>
+    <string name="btn_share">📤 共有</string>
+    <string name="btn_translate">🌐 Google翻訳</string>
+    <string name="btn_add_sns">+ SNSを追加</string>
+    <string name="btn_edit">編集 ✏️</string>
+    <string name="btn_delete">削除 🗑️</string>
+    <string name="btn_select_photo">写真を選択 📷</string>
+    <string name="btn_send">送信</string>
+
+    <!-- Form Labels & Hints -->
+    <string name="hint_search">料理名、材料、ユーザー名で検索</string>
+    <string name="hint_name">お名前またはニックネームを入力</string>
+    <string name="hint_sns_url">プロフURL または ユーザーID</string>
+    <string name="hint_title">料理名またはタイトルを入力してください</string>
+    <string name="hint_ingredients">・パスタ 100g\n・トマトソース 150g</string>
+    <string name="hint_steps">1. パスタを茹でる\n2. ソースと和える</string>
+    <string name="hint_episode">この料理のこだわり、現地で食べた思い出など自由に入力してください</string>
+    <string name="hint_comment">コメントを入力...</string>
+
+    <!-- Field Headers -->
+    <string name="label_user_name_req">ユーザー名（必須 *）</string>
+    <string name="label_country_req">居住国・出身国（必須 *）</string>
+    <string name="label_title_req">料理タイトル（必須 *）</string>
+    <string name="label_country_info">料理の国・分類情報</string>
+    <string name="label_photo_opt">料理写真（任意 / 複数選択可能 📷）</string>
+    <string name="label_ingredients_opt">材料（任意）</string>
+    <string name="label_steps_opt">作り方・手順（任意）</string>
+    <string name="label_episode_opt">エピソード・コメント（任意）</string>
+    <string name="label_sns_opt">他SNSアカウント（任意 / 複数可）</string>
+    <string name="label_sns_sub">投稿を見た人からのコンタクト用に複数登録できます</string>
+    <string name="label_sns_type">SNSの種類</string>
+    <string name="label_app_settings">アプリ設定（テーマ・言語） ⚙️</string>
+    <string name="label_app_theme">アプリテーマ</string>
+    <string name="label_app_lang">表示言語 (Language)</string>
+    <string name="label_my_posts">自分の投稿管理 🍳</string>
+    <string name="label_no_my_posts">まだ投稿はありません</string>
+    <string name="label_no_posts">該当する投稿はありません 🍳</string>
+    <string name="label_no_comments">まだコメントはありません</string>
+    <string name="label_contact">交流・コンタクト 💬</string>
+    <string name="label_contact_desc">ボタンをタップしてこのユーザーの他SNSアカウントへアクセスし、交流しましょう！</string>
+    <string name="label_no_sns">登録されているSNSアカウントはありません</string>
+
+    <!-- Welcome & Image Counts -->
+    <string name="welcome_banner">ようこそ！まずは名前と国を登録してアプリをはじめましょう 🎉</string>
+
+    <!-- Arrays -->
+    <string-array name="country_array">
+        <item>すべて</item>
+        <item>日本 🇯🇵</item>
+        <item>イタリア 🇮🇹</item>
+        <item>フランス 🇫🇷</item>
+        <item>中国 🇨🇳</item>
+        <item>韓国 🇰🇷</item>
+        <item>メキシコ 🇲🇽</item>
+        <item>インド 🇮🇳</item>
+        <item>タイ 🇹🇭</item>
+        <item>アメリカ 🇺🇸</item>
+        <item>スペイン 🇪🇸</item>
+        <item>ベトナム 🇻🇳</item>
+        <item>トルコ 🇹🇷</item>
+        <item>その他</item>
+    </string-array>
+
+    <string-array name="sns_array">
+        <item>Instagram</item>
+        <item>X (旧Twitter)</item>
+        <item>TikTok</item>
+        <item>YouTube</item>
+        <item>Facebook</item>
+        <item>その他 (Web等)</item>
+    </string-array>
+
+    <string-array name="sort_array">
+        <item>新しい順 🕒</item>
+        <item>古い順 ⏳</item>
+        <item>いいね順 ♥</item>
+        <item>保存順 🔖</item>
+    </string-array>
+
+    <string-array name="cooking_time_array">
+        <item>調理時間: 指定なし</item>
+        <item>5分以内 ⏱️</item>
+        <item>15分 ⏱️</item>
+        <item>30分 ⏱️</item>
+        <item>45分 ⏱️</item>
+        <item>60分以上 ⏱️</item>
+    </string-array>
+
+    <string-array name="difficulty_array">
+        <item>難易度: 指定なし</item>
+        <item>簡単 ★☆☆</item>
+        <item>普通 ★★☆</item>
+        <item>本格的 ★★★</item>
+    </string-array>
+
+    <string-array name="theme_array">
+        <item>☀️ ライトモード</item>
+        <item>🌙 ダークモード</item>
+        <item>📱 システム設定に従う</item>
+    </string-array>
+
+    <string-array name="language_array">
+        <item>🇺🇸 English (英語)</item>
+        <item>🇯🇵 日本語 (Japanese)</item>
+    </string-array>
 </resources>
