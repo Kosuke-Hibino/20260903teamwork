@@ -316,5 +316,16 @@ public class DisplayPost extends BaseActivity {
                 startActivity(intent);
             }
         });
+
+        // ユーザ情報画面への遷移
+        binding.userImage.setOnClickListener(view -> {
+            var intent = new Intent(this, DisplayUser.class);
+            startActivity(intent);
+        });
+
+        // 戻る
+        binding.buttonMenu1.setOnClickListener(view -> {
+            finish();
+        });
     }
 }
