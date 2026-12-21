@@ -1,3 +1,4 @@
+
 package jp.ac.meijou.android.a20260903teamwork;
 
 import android.content.Intent;
