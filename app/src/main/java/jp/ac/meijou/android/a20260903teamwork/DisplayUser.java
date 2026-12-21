@@ -88,7 +88,7 @@ public class DisplayUser extends BaseActivity {
                             LinearLayout.LayoutParams.WRAP_CONTENT
                     ));
                     ((LinearLayout.LayoutParams) btn.getLayoutParams()).setMargins(0, 8, 0, 8);
-                    btn.setText(acc.getPlatform() + " を開く ↗");
+                    btn.setText(acc.getPlatform() + " ↗");
                     btn.setBackgroundColor(0xFF2E7D32);
                     btn.setTextColor(0xFFFFFFFF);
                     btn.setOnClickListener(v -> openUrl(acc.getUrl()));
@@ -113,10 +113,10 @@ public class DisplayUser extends BaseActivity {
                 Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                 startActivity(intent);
             } catch (Exception e) {
-                Toast.makeText(this, "SNSページを開けませんでした: " + url, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.toast_sns_failed, Toast.LENGTH_SHORT).show();
             }
         } else {
-            Toast.makeText(this, "URLが正しくありません", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.toast_invalid_url, Toast.LENGTH_SHORT).show();
         }
     }
 

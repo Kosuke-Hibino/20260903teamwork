@@ -67,6 +67,23 @@
     <string name="label_contact_desc">ボタンをタップしてこのユーザーの他SNSアカウントへアクセスし、交流しましょう！</string>
     <string name="label_no_sns">登録されているSNSアカウントはありません</string>
 
+    <!-- Toast & Validation System Messages -->
+    <string name="toast_register_first">最初に名前と国を登録してください</string>
+    <string name="toast_enter_name_req">ユーザー名を入力してください (必須)</string>
+    <string name="toast_select_country_req">居住国・出身国を選択してください (必須)</string>
+    <string name="toast_user_updated">ユーザー情報を更新しました！</string>
+    <string name="toast_post_deleted">投稿を削除しました</string>
+    <string name="toast_photo_selected">プロフィール画像を選択しました</string>
+    <string name="toast_enter_title_req">料理名（タイトル）を入力してください (必須)</string>
+    <string name="toast_post_updated">投稿を更新しました！</string>
+    <string name="toast_post_created">投稿を作成しました！</string>
+    <string name="toast_photos_selected">枚の写真を選択しました</string>
+    <string name="toast_enter_comment">コメントを入力してください</string>
+    <string name="toast_comment_posted">コメントを投稿しました！</string>
+    <string name="toast_translation_failed">翻訳ページを開けませんでした</string>
+    <string name="toast_sns_failed">SNSページを開けませんでした</string>
+    <string name="toast_invalid_url">URLが正しくありません</string>
+
     <!-- Welcome & Image Counts -->
     <string name="welcome_banner">ようこそ！まずは名前と国を登録してアプリをはじめましょう 🎉</string>
 
