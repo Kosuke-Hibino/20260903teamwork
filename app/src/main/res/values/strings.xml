@@ -19,6 +19,8 @@
     <string name="btn_filter">🔍 絞り込み</string>
     <string name="btn_filter_closed">🔍 絞り込み ▼</string>
     <string name="btn_filter_opened">🔍 絞り込み ▲</string>
+    <string name="btn_like">♡ いいね</string>
+    <string name="btn_liked">♥ いいね</string>
     <string name="btn_save">🔖 保存</string>
     <string name="btn_saved">★ 保存中</string>
     <string name="btn_save_submit">決定</string>

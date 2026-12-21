@@ -1,5 +1,6 @@
 package jp.ac.meijou.android.a20260903teamwork;
 
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -108,15 +109,15 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
                     : "無題の料理投稿";
             postTitleText.setText(title);
 
-            // 調理時間 ＆ 難易度タグ表示（多言語動的フォーマット対応）
+            // 調理時間 ＆ 難易度タグ表示（言語別動的フォーマット）
             String timeStr = LanguageUtils.formatCookingTime(itemView.getContext(), post.getCookingTime());
             String diffStr = LanguageUtils.formatDifficulty(itemView.getContext(), post.getDifficulty());
 
             StringBuilder tags = new StringBuilder();
-            if (timeStr != null && !timeStr.isEmpty()) {
+            if (!timeStr.isEmpty()) {
                 tags.append(timeStr);
             }
-            if (diffStr != null && !diffStr.isEmpty()) {
+            if (!diffStr.isEmpty()) {
                 if (tags.length() > 0) tags.append(" | ");
                 tags.append(diffStr);
             }
@@ -176,21 +177,23 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
         }
 
         private void updateLikeButtonState(Post post) {
+            Context ctx = itemView.getContext();
             if (post.isLiked()) {
-                likeButton.setText("♥ いいね " + post.getLikeCount());
+                likeButton.setText(ctx.getString(R.string.btn_liked) + " " + post.getLikeCount());
                 likeButton.setTextColor(0xFFD32F2F);
             } else {
-                likeButton.setText("♡ いいね " + post.getLikeCount());
+                likeButton.setText(ctx.getString(R.string.btn_like) + " " + post.getLikeCount());
                 likeButton.setTextColor(0xFFE53935);
             }
         }
 
         private void updateSaveButtonState(Post post) {
+            Context ctx = itemView.getContext();
             if (post.isSaved()) {
-                saveButton.setText("★ 保存済み");
+                saveButton.setText(ctx.getString(R.string.btn_saved));
                 saveButton.setTextColor(0xFFF57C00);
             } else {
-                saveButton.setText("🔖 保存");
+                saveButton.setText(ctx.getString(R.string.btn_save));
                 saveButton.setTextColor(0xFFF57C00);
             }
         }

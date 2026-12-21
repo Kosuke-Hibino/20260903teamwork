@@ -19,6 +19,8 @@
     <string name="btn_filter">🔍 Filter</string>
     <string name="btn_filter_closed">🔍 Filter ▼</string>
     <string name="btn_filter_opened">🔍 Filter ▲</string>
+    <string name="btn_like">♡ Like</string>
+    <string name="btn_liked">♥ Liked</string>
     <string name="btn_save">🔖 Save</string>
     <string name="btn_saved">★ Saved</string>
     <string name="btn_save_submit">Confirm</string>

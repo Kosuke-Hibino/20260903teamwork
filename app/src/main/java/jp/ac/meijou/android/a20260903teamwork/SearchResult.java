@@ -134,9 +134,17 @@ public class SearchResult extends BaseActivity {
     }
 
     /**
-     * 国別クイック選択カード（横スクロールチップ）の設定
+     * 国別クイック選択カード（横スクロールチップ）の設定（言語別動的ラベル表記）
      */
     private void setupCountryCards() {
+        binding.chipAll.setText("🌐 " + LanguageUtils.formatCountry(this, "すべて"));
+        binding.chipJapan.setText(LanguageUtils.formatCountry(this, "日本"));
+        binding.chipItaly.setText(LanguageUtils.formatCountry(this, "イタリア"));
+        binding.chipMexico.setText(LanguageUtils.formatCountry(this, "メキシコ"));
+        binding.chipThailand.setText(LanguageUtils.formatCountry(this, "タイ"));
+        binding.chipFrance.setText(LanguageUtils.formatCountry(this, "フランス"));
+        binding.chipIndia.setText(LanguageUtils.formatCountry(this, "インド"));
+
         binding.chipAll.setOnClickListener(v -> filterByCountry("すべて"));
         binding.chipJapan.setOnClickListener(v -> filterByCountry("日本"));
         binding.chipItaly.setOnClickListener(v -> filterByCountry("イタリア"));
