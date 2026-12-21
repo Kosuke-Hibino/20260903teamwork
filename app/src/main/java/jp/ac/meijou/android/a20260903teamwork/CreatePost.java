@@ -37,7 +37,7 @@ public class CreatePost extends BaseActivity {
                         selectedImageUriStrings.add(u.toString());
                     }
                     updatePhotoCountAndPreview();
-                    Toast.makeText(this, uris.size() + "枚の写真を選択しました", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, uris.size() + " " + getString(R.string.toast_photos_selected), Toast.LENGTH_SHORT).show();
                 }
             });
 
@@ -112,7 +112,7 @@ public class CreatePost extends BaseActivity {
     @SuppressWarnings("unchecked")
     private void loadEditingPostData() {
         if (editingPost != null) {
-            binding.postButton.setText("更新");
+            binding.postButton.setText(R.string.btn_update);
             binding.titleEditText.setText(editingPost.getTitle());
             binding.ingredientsEditText.setText(editingPost.getIngredients());
             binding.stepsEditText.setText(editingPost.getSteps());
@@ -154,7 +154,7 @@ public class CreatePost extends BaseActivity {
      * 写真選択枚数のカウントテキスト更新およびスライドプレビュー (ViewPager2) のセットアップ
      */
     private void updatePhotoCountAndPreview() {
-        binding.selectedPhotoCountText.setText("選択された写真: " + selectedImageUriStrings.size() + "枚");
+        binding.selectedPhotoCountText.setText(getString(R.string.label_photo_opt) + ": " + selectedImageUriStrings.size());
         ImagePagerAdapter pagerAdapter = new ImagePagerAdapter(selectedImageUriStrings);
         binding.postImagePreviewPager.setAdapter(pagerAdapter);
     }
@@ -169,7 +169,7 @@ public class CreatePost extends BaseActivity {
             String title = binding.titleEditText.getText().toString().trim();
             // タイトル必須入力チェック
             if (title.isEmpty()) {
-                Toast.makeText(this, "料理名（タイトル）を入力してください (必須)", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.toast_enter_title_req, Toast.LENGTH_SHORT).show();
                 binding.titleEditText.requestFocus();
                 return;
             }
@@ -181,12 +181,12 @@ public class CreatePost extends BaseActivity {
             String timeStr = binding.cookingTimeSpinner.getSelectedItem() != null
                     ? binding.cookingTimeSpinner.getSelectedItem().toString()
                     : "";
-            if (timeStr.contains("指定なし")) timeStr = "";
+            if (timeStr.contains("指定なし") || timeStr.contains("Any")) timeStr = "";
 
             String diffStr = binding.difficultySpinner.getSelectedItem() != null
                     ? binding.difficultySpinner.getSelectedItem().toString()
                     : "";
-            if (diffStr.contains("指定なし")) diffStr = "";
+            if (diffStr.contains("指定なし") || diffStr.contains("Any")) diffStr = "";
 
             String ingredients = binding.ingredientsEditText.getText().toString().trim();
             String steps = binding.stepsEditText.getText().toString().trim();
@@ -206,13 +206,13 @@ public class CreatePost extends BaseActivity {
                 editingPost.setEpisode(episode);
 
                 FirebaseRepository.getInstance().updatePost(editingPost);
-                Toast.makeText(this, "投稿を更新しました！", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.toast_post_updated, Toast.LENGTH_SHORT).show();
             } else {
                 // 【新規投稿の作成モード】
                 Post newPost = new Post(
                         "p_" + System.currentTimeMillis(),
                         user.getId(),
-                        user.getName() != null && !user.getName().isEmpty() ? user.getName() : "匿名ユーザー",
+                        user.getName() != null && !user.getName().isEmpty() ? user.getName() : "Anonymous",
                         user.getCountry() != null ? user.getCountry() : "その他",
                         user.getSnsAccounts(),
                         title,
@@ -227,7 +227,7 @@ public class CreatePost extends BaseActivity {
                 newPost.setDifficulty(diffStr);
 
                 FirebaseRepository.getInstance().addPost(newPost);
-                Toast.makeText(this, "投稿を作成しました！", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.toast_post_created, Toast.LENGTH_SHORT).show();
             }
 
             // 完了後はメイン検索画面へ移動
