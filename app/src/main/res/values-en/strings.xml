@@ -19,6 +19,8 @@
     <string name="btn_filter">🔍 Filter</string>
     <string name="btn_filter_closed">🔍 Filter ▼</string>
     <string name="btn_filter_opened">🔍 Filter ▲</string>
+    <string name="btn_like">♡ Like</string>
+    <string name="btn_liked">♥ Liked</string>
     <string name="btn_save">🔖 Save</string>
     <string name="btn_saved">★ Saved</string>
     <string name="btn_save_submit">Confirm</string>
@@ -66,6 +68,23 @@
     <string name="label_contact">Social Connect 💬</string>
     <string name="label_contact_desc">Tap a button below to visit this chef\'s social account and connect!</string>
     <string name="label_no_sns">No social accounts registered</string>
+
+    <!-- Toast & Validation System Messages -->
+    <string name="toast_register_first">Please set your name and country first</string>
+    <string name="toast_enter_name_req">Please enter your user name (Required)</string>
+    <string name="toast_select_country_req">Please select your country (Required)</string>
+    <string name="toast_user_updated">User profile updated!</string>
+    <string name="toast_post_deleted">Recipe post deleted</string>
+    <string name="toast_photo_selected">Profile photo selected</string>
+    <string name="toast_enter_title_req">Please enter dish title (Required)</string>
+    <string name="toast_post_updated">Recipe post updated!</string>
+    <string name="toast_post_created">New recipe posted!</string>
+    <string name="toast_photos_selected">photos selected</string>
+    <string name="toast_enter_comment">Please enter a comment</string>
+    <string name="toast_comment_posted">Comment posted!</string>
+    <string name="toast_translation_failed">Could not open translation page</string>
+    <string name="toast_sns_failed">Could not open social link</string>
+    <string name="toast_invalid_url">Invalid URL format</string>
 
     <!-- Welcome & Image Counts -->
     <string name="welcome_banner">Welcome! Please set your name and country to get started 🎉</string>
