@@ -1,12 +1,15 @@
 package jp.ac.meijou.android.a20260903teamwork;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -37,6 +40,7 @@ public class SearchResult extends BaseActivity {
     private String searchQuery = "";
     private boolean isSavedOnlyFilter = false;
     private int selectedSortOption = 0; // 0: 新しい順, 1: 古い順, 2: いいね順, 3: 保存順
+    private boolean isProgrammaticSpinnerChange = false; // チップ連動時の無駄な二重発火ガード
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -134,7 +138,7 @@ public class SearchResult extends BaseActivity {
     }
 
     /**
-     * 国別クイック選択カード（横スクロールチップ）の設定（言語別動的ラベル表記）
+     * 国別クイック選択カード（横スクロールチップ）の設定およびクリック・ハイライト連動制御
      */
     private void setupCountryCards() {
         binding.chipAll.setText("🌐 " + LanguageUtils.formatCountry(this, "すべて"));
@@ -145,18 +149,73 @@ public class SearchResult extends BaseActivity {
         binding.chipFrance.setText(LanguageUtils.formatCountry(this, "フランス"));
         binding.chipIndia.setText(LanguageUtils.formatCountry(this, "インド"));
 
-        binding.chipAll.setOnClickListener(v -> filterByCountry("すべて"));
-        binding.chipJapan.setOnClickListener(v -> filterByCountry("日本"));
-        binding.chipItaly.setOnClickListener(v -> filterByCountry("イタリア"));
-        binding.chipMexico.setOnClickListener(v -> filterByCountry("メキシコ"));
-        binding.chipThailand.setOnClickListener(v -> filterByCountry("タイ"));
-        binding.chipFrance.setOnClickListener(v -> filterByCountry("フランス"));
-        binding.chipIndia.setOnClickListener(v -> filterByCountry("インド"));
+        binding.chipAll.setOnClickListener(v -> selectCountryFilter("すべて"));
+        binding.chipJapan.setOnClickListener(v -> selectCountryFilter("日本"));
+        binding.chipItaly.setOnClickListener(v -> selectCountryFilter("イタリア"));
+        binding.chipMexico.setOnClickListener(v -> selectCountryFilter("メキシコ"));
+        binding.chipThailand.setOnClickListener(v -> selectCountryFilter("タイ"));
+        binding.chipFrance.setOnClickListener(v -> selectCountryFilter("フランス"));
+        binding.chipIndia.setOnClickListener(v -> selectCountryFilter("インド"));
+
+        updateChipHighlight("すべて");
     }
 
-    private void filterByCountry(String country) {
-        this.selectedCountry = country;
+    /**
+     * クイックチップ選択時に国選択ドロップダウン (Spinner) も連動同期＆ハイライト更新
+     */
+    private void selectCountryFilter(String targetCountryKey) {
+        this.selectedCountry = targetCountryKey;
+        updateChipHighlight(targetCountryKey);
+
+        // Spinner の選択位置も連動更新
+        if (binding.countryFilterSpinner.getAdapter() != null) {
+            ArrayAdapter<?> adapter = (ArrayAdapter<?>) binding.countryFilterSpinner.getAdapter();
+            for (int i = 0; i < adapter.getCount(); i++) {
+                String itemStr = adapter.getItem(i).toString();
+                if (isCountryMatchKey(itemStr, targetCountryKey)) {
+                    isProgrammaticSpinnerChange = true;
+                    binding.countryFilterSpinner.setSelection(i);
+                    isProgrammaticSpinnerChange = false;
+                    break;
+                }
+            }
+        }
         updatePostList();
+    }
+
+    private boolean isCountryMatchKey(String itemStr, String key) {
+        if (key.contains("すべて") || key.contains("All")) {
+            return itemStr.contains("すべて") || itemStr.contains("All");
+        }
+        return itemStr.contains(key) || LanguageUtils.formatCountry(this, key).contains(itemStr) || itemStr.contains(LanguageUtils.formatCountry(this, key));
+    }
+
+    /**
+     * 選択中のチップボタンを少し濃いオレンジ（ハイライト）にして押されたことが分かる視覚表現
+     */
+    private void updateChipHighlight(String selectedKey) {
+        Button[] chips = new Button[]{
+                binding.chipAll, binding.chipJapan, binding.chipItaly,
+                binding.chipMexico, binding.chipThailand, binding.chipFrance, binding.chipIndia
+        };
+        String[] keys = new String[]{"すべて", "日本", "イタリア", "メキシコ", "タイ", "フランス", "インド"};
+
+        int primaryColor = Color.parseColor("#FF7043"); // 通常アクセントカラー
+        int activeBgColor = Color.parseColor("#E64A19"); // 押された時の濃いアクティブ色
+        int lightBgColor = Color.parseColor("#FFE0B2"); // ハイライト背景色
+
+        for (int i = 0; i < chips.length; i++) {
+            Button chip = chips[i];
+            boolean isSelected = selectedKey.contains(keys[i]) || (keys[i].equals("すべて") && (selectedKey.contains("すべて") || selectedKey.contains("All")));
+
+            if (isSelected) {
+                chip.setBackgroundTintList(ColorStateList.valueOf(activeBgColor));
+                chip.setTextColor(Color.WHITE);
+            } else {
+                chip.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+                chip.setTextColor(primaryColor);
+            }
+        }
     }
 
     /**
@@ -188,7 +247,9 @@ public class SearchResult extends BaseActivity {
         binding.countryFilterSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (isProgrammaticSpinnerChange) return;
                 selectedCountry = parent.getItemAtPosition(position).toString();
+                updateChipHighlight(selectedCountry);
                 updatePostList();
             }
 

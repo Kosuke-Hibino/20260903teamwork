@@ -13,7 +13,7 @@ import java.util.Random;
 /**
  * 【データリポジトリ / Firestore ＆ メモリ両対応データ管理クラス】
  * Firebase Firestore (リアルタイムDB) と直接連携。
- * 料理の国 (country) と投稿者の国 (userCountry) の両方に対応した国別フィルター機能を保持
+ * 多様な国の料理投稿サンプル（日本、イタリア、メキシコ、タイ、フランス、中国、韓国、スペイン等）を完備
  */
 public class FirebaseRepository {
 
@@ -115,7 +115,7 @@ public class FirebaseRepository {
     }
 
     /**
-     * 初期ダミー投稿データおよびサンプル（英語レシピ含む）の作成
+     * 初期ダミー投稿データおよびサンプル（英語レシピ・多様な世界料理含む）の作成
      */
     private void initDummyData() {
         currentUser = null;
@@ -136,6 +136,10 @@ public class FirebaseRepository {
 
         List<SnsAccount> snsList4 = Arrays.asList(
                 new SnsAccount("Instagram", "https://instagram.com")
+        );
+
+        List<SnsAccount> snsList5 = Arrays.asList(
+                new SnsAccount("X (旧Twitter)", "https://x.com")
         );
 
         Post p1 = new Post(
@@ -193,10 +197,70 @@ public class FirebaseRepository {
         p4.setLikeCount(62);
         p4.addComment(new Comment("c2", "Marco", "イタリア 🇮🇹", "Looks delicious! I love Thai food!", System.currentTimeMillis() - 5000000));
 
+        // 追加サンプル 5: フランス料理
+        Post p5 = new Post(
+                "p5", "u5", "Jean Chef", "フランス 🇫🇷",
+                snsList5,
+                "クラシック・オニオングラタンスープ 🍲", new ArrayList<>(),
+                "・玉ねぎ 3個\n・バター 20g\n・コンソメスープ 600ml\n・バゲット 2枚\n・グリュイエールチーズ 50g",
+                "1. 薄切りにした玉ねぎをあめ色になるまでじっくり炒める。\n2. コンソメスープを注ぎ煮立たせる。\n3. 耐熱容器に移し、バゲットとチーズを乗せてオーブンで焼き色をつける。",
+                "パリのビストロで味わえる温かな本格スープです。寒い日にぴったりです！",
+                "フランス 🇫🇷", System.currentTimeMillis() - 18000000
+        );
+        p5.setCookingTime("45分 ⏱️");
+        p5.setDifficulty("普通 ★★☆");
+        p5.setLikeCount(39);
+
+        // 追加サンプル 6: 中国料理
+        Post p6 = new Post(
+                "p6", "u6", "王(ワン)シェフ", "中国 🇨🇳",
+                snsList1,
+                "本格四川麻婆豆腐 🌶️", new ArrayList<>(),
+                "・絹ごし豆腐 1丁\n・豚ひき肉 150g\n・豆板醤 大さじ1\n・花椒(ホアジャオ) 適量\n・鶏ガラスープ 200ml",
+                "1. ごま油でひき肉と豆板醤を香りが立つまで炒める。\n2. スープと豆腐を入れ弱火で煮込む。\n3. 水溶き片栗粉でとろみをつけ、仕上げにたっぷりの花椒を振る。",
+                "シビれる辛さと芳醇な香りが癖になる四川本場の麻婆豆腐です！ご飯が何杯でも進みます。",
+                "中国 🇨🇳", System.currentTimeMillis() - 25000000
+        );
+        p6.setCookingTime("15分 ⏱️");
+        p6.setDifficulty("簡単 ★☆☆");
+        p6.setLikeCount(51);
+
+        // 追加サンプル 7: 韓国料理
+        Post p7 = new Post(
+                "p7", "u7", "ジウン", "韓国 🇰🇷",
+                snsList2,
+                "サクサク海鮮チヂミ 🦑", new ArrayList<>(),
+                "・ニラ 1束\n・イカ・エビ 100g\n・チヂミ粉 100g\n・卵 1個\n・水 120ml",
+                "1. チヂミ粉、卵、水をダマがないよう混ぜ合わせる。\n2. 切ったニラと海鮮を入れて軽く和える。\n3. ごま油を多めに引いたフライパンで両面カリッとなるまで焼く。",
+                "外はサクサク、中はモチモチ！特製の醤油タレにつけて召し上がってください。",
+                "韓国 🇰🇷", System.currentTimeMillis() - 32000000
+        );
+        p7.setCookingTime("15分 ⏱️");
+        p7.setDifficulty("簡単 ★☆☆");
+        p7.setLikeCount(44);
+
+        // 追加サンプル 8: スペイン料理
+        Post p8 = new Post(
+                "p8", "u8", "Carlos", "スペイン 🇪🇸",
+                snsList3,
+                "魚介たっぷりの本場パエリア 🥘", new ArrayList<>(),
+                "・米 2合\n・有頭エビ 4尾\n・ムール貝 6個\n・サフラン 少々\n・魚介スープ 400ml",
+                "1. パエリア鍋でエビと野菜を炒めて取り出す。\n2. サフランを溶かしたスープとお米を加え混ぜずに煮込む。\n3. 具材を綺麗に並べ、おこげができるまで弱火で火を通す。",
+                "バルセロナの海辺で食べた最高のパエリアを再現しました！見た目も華やかでおもてなしに最適です。",
+                "スペイン 🇪🇸", System.currentTimeMillis() - 40000000
+        );
+        p8.setCookingTime("45分 ⏱️");
+        p8.setDifficulty("本格的 ★★★");
+        p8.setLikeCount(78);
+
         dummyPosts.add(p1);
         dummyPosts.add(p2);
         dummyPosts.add(p3);
         dummyPosts.add(p4);
+        dummyPosts.add(p5);
+        dummyPosts.add(p6);
+        dummyPosts.add(p7);
+        dummyPosts.add(p8);
     }
 
     /**
