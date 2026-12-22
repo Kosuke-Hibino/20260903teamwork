@@ -1,0 +1,684 @@
+package jp.ac.meijou.android.a20260903teamwork;
+
+import android.content.Intent;
+import com.bumptech.glide.Glide;
+import jp.ac.meijou.android.a20260903teamwork.data.StorageRepository;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+
+
+import com.google.android.material.tabs.TabLayout;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.firestore.DocumentSnapshot;
+import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.Query;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import jp.ac.meijou.android.a20260903teamwork.data.PostRepository;
+import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
+import jp.ac.meijou.android.a20260903teamwork.databinding.FragmentHomeBinding;
+import jp.ac.meijou.android.a20260903teamwork.databinding.ItemSearchHistoryBinding;
+import jp.ac.meijou.android.a20260903teamwork.model.FoodPostSummary;
+import jp.ac.meijou.android.a20260903teamwork.util.CountryNames;
+
+public class HomeFragment extends Fragment {
+    private static final int PAGE_SIZE = 20;
+    private final PostRepository posts = new PostRepository();
+    private final List<FoodPostSummary> loaded = new ArrayList<>();
+    private final List<DocumentSnapshot> profiles = new ArrayList<>();
+    private boolean profilesLoaded, morePeople;
+    private DishOrder order = DishOrder.NEWEST;
+    private final java.util.Map<String, DishOrder.Rating> scores = new java.util.HashMap<>();
+    private com.google.android.material.bottomsheet.BottomSheetDialog sortSheet;
+    private FragmentHomeBinding binding;
+    private PostAdapter dishes;
+    private SearchUserAdapter people;
+    private SearchHistory history;
+    private SearchTranslations translations;
+    private final Runnable applyTranslations = this::applyTranslations;
+    private boolean editing, requestingProfiles;
+    private int profileRequest;
+    private String appliedQuery = "";
+    private final androidx.activity.OnBackPressedCallback searchBack =
+            new androidx.activity.OnBackPressedCallback(false) {
+                @Override public void handleOnBackPressed() { closeSearch(); }
+            };
+    private DocumentSnapshot dishCursor, personCursor;
+    private boolean usersMode, busy, failed, moreDishes;
+    private String country = "";
+    private String searchText = "";
+    private long revision = -1;
+    private int generation;
+
+    public HomeFragment() { super(R.layout.fragment_home); }
+
+    public static HomeFragment search() { return new HomeFragment(); }
+
+    private final androidx.activity.result.ActivityResultLauncher<android.content.Intent> countryPicker =
+            CountryPickerActivity.register(this, code -> {
+                if (binding == null || country.equals(code)) return;
+                country = code;
+                updateCountry();
+                reload();
+            });
+
+    @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
+        binding = FragmentHomeBinding.bind(view);
+        binding.translationBar.restore(state);
+        history = new SearchHistory(requireContext(), FirebaseAuth.getInstance().getUid());
+        String language = getResources().getConfiguration().getLocales().get(0).getLanguage();
+        translations = new SearchTranslations(requireContext(), "en".equals(language) ? "en" : "ja", () -> {
+            // Posts finish one by one. Redraw at most every 400 ms.
+            view.removeCallbacks(applyTranslations);
+            view.postDelayed(applyTranslations, 400);
+        });
+        PostAdapter.OnPostClickListener openPost = post -> {
+            remember();
+            Intent intent = new Intent(requireContext(), PostDetailActivity.class);
+            intent.putExtra(PostDetailActivity.EXTRA_POST_ID, post.id);
+            startActivity(intent);
+        };
+        UserRepository users = new UserRepository();
+        dishes = new PostAdapter(binding.translationBar, users, openPost);
+        dishes.setSearchLayout(true);
+        people = new SearchUserAdapter(this::openProfile);
+        binding.postList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        binding.homeRefresh.setColorSchemeResources(R.color.foodlink_terracotta);
+        binding.homeRefresh.setOnRefreshListener(this::reload);
+        binding.more.setOnClickListener(v -> {
+            if (busy) return;
+            hideKeyboard();
+            if (failed) reload();
+            else if (usersMode) loadPeople();
+            else loadPosts();
+        });
+        binding.login.setOnClickListener(v -> GuestGate.openLogin(requireActivity()));
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(), searchBack);
+        binding.searchBack.setOnClickListener(v -> closeSearch());
+        binding.query.setOnClickListener(v -> openSearch());
+        binding.clearQuery.setOnClickListener(v -> {
+            binding.query.setText("");
+            if (editing) focusQuery();
+            else clearResults();
+        });
+        binding.submit.setOnClickListener(v -> {
+            if (editing) submit();
+            else openSearch();
+        });
+        binding.clearHistory.setOnClickListener(v -> {
+            history.clear();
+            updateSearchContent();
+        });
+        binding.query.setOnEditorActionListener((v, action, event) -> {
+            if (action != EditorInfo.IME_ACTION_SEARCH && !(event != null
+                    && event.getKeyCode() == KeyEvent.KEYCODE_ENTER && event.getAction() == KeyEvent.ACTION_DOWN)) {
+                return false;
+            }
+            submit();
+            return true;
+        });
+        binding.country.setOnClickListener(v -> chooseCountry());
+        if (state != null) {
+            searchText = state.getString("query", "");
+            country = state.getString("country", "");
+            appliedQuery = state.getString("appliedQuery", "");
+            usersMode = !appliedQuery.isEmpty() && state.getBoolean("users");
+            editing = state.getBoolean("editing");
+        }
+        if (state != null) order = DishOrder.valueOf(state.getString("order", DishOrder.NEWEST.name()));
+        binding.sortOrder.setOnClickListener(v -> chooseOrder());
+        updateOrderLabel();
+        renderSearchMode();
+        updateCountry();
+        if (usersMode) binding.mode.selectTab(binding.mode.getTabAt(1));
+        binding.mode.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override public void onTabSelected(TabLayout.Tab tab) { switchMode(tab.getPosition() == 1); }
+            @Override public void onTabUnselected(TabLayout.Tab tab) { }
+            @Override public void onTabReselected(TabLayout.Tab tab) { }
+        });
+        binding.query.setText(searchText);
+        binding.query.setSelection(binding.query.length());
+        binding.clearQuery.setVisibility(searchText.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.query.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { }
+            @Override public void afterTextChanged(Editable text) {
+                binding.clearQuery.setVisibility(text.length() == 0 ? View.GONE : View.VISIBLE);
+                searchText = text.toString();
+                if (editing) updateSearchContent();
+            }
+        });
+        switchMode(usersMode);
+    }
+
+    private void applyTranslations() {
+        if (binding == null || searchText.isBlank()) return;
+        if (editing) updateSearchContent();
+        else showDishes();
+    }
+
+    private void switchMode(boolean users) {
+        if (!usersMode && (failed || (busy && dishCursor == null))) revision = -1;
+        cancelPending();
+        usersMode = users;
+        updateSearchContent();
+        binding.postList.setAdapter(users ? people : dishes);
+        if (users) {
+            if (profilesLoaded) showPeople();
+            else loadPeople();
+        } else {
+            if (revision != PostRepository.revision()) reload();
+            else showDishes();
+        }
+    }
+
+    private void cancelPending() {
+        generation++;
+        busy = failed = false;
+        binding.homeRefresh.setRefreshing(false);
+        binding.footer.setVisibility(View.GONE);
+        binding.empty.setVisibility(View.GONE);
+    }
+
+    private void submit() {
+        String term = searchText.trim();
+        submit(term, SearchCriteria.isAccountQuery(term));
+    }
+
+    private void submit(String term, boolean users) {
+        if (term.isBlank()) return;
+        editing = false;
+        appliedQuery = term;
+        translations.retryFailed();
+        if (!term.equals(searchText)) binding.query.setText(term);
+        renderSearchMode();
+        hideKeyboard();
+        if (usersMode != users) binding.mode.selectTab(binding.mode.getTabAt(users ? 1 : 0));
+        else {
+            updateSearchContent();
+            if (failed) reload();
+            else if (users) showPeople();
+            else showDishes();
+        }
+        remember();
+        binding.postList.scrollToPosition(0);
+    }
+
+    private void openProfile(String uid) {
+        for (DocumentSnapshot profile : profiles) {
+            if (uid.equals(profile.getId())) {
+                history.save(profileEntry(profile));
+                break;
+            }
+        }
+        hideKeyboard();
+        Intent intent = new Intent(requireContext(), ProfileActivity.class);
+        intent.putExtra(ProfileActivity.EXTRA_USER_ID, uid);
+        startActivity(intent);
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager keyboard = requireContext().getSystemService(InputMethodManager.class);
+        if (keyboard != null) keyboard.hideSoftInputFromWindow(binding.query.getWindowToken(), 0);
+        binding.query.clearFocus();
+    }
+
+    private void remember() {
+        String text = binding.query.getText().toString().trim();
+        if (!usersMode || !SearchCriteria.userTerm(text).isEmpty()) history.save(new SearchHistory.Entry(text, "", "", usersMode));
+    }
+
+    private void openSearch() {
+        editing = true;
+        translations.retryFailed();
+        renderSearchMode();
+        updateSearchContent();
+        focusQuery();
+    }
+
+    private void focusQuery() {
+        binding.query.requestFocus();
+        androidx.core.view.WindowCompat.getInsetsController(requireActivity().getWindow(), binding.query)
+                .show(androidx.core.view.WindowInsetsCompat.Type.ime());
+    }
+
+    private void closeSearch() {
+        hideKeyboard();
+        if (!editing) {
+            clearResults();
+            return;
+        }
+        editing = false;
+        binding.query.setText(appliedQuery);
+        binding.query.setSelection(binding.query.length());
+        renderSearchMode();
+        updateSearchContent();
+        if (!busy && !failed) {
+            if (usersMode) showPeople();
+            else showDishes();
+        }
+    }
+
+    private void clearResults() {
+        appliedQuery = "";
+        binding.query.setText("");
+        renderSearchMode();
+        if (usersMode) binding.mode.selectTab(binding.mode.getTabAt(0));
+        else {
+            updateSearchContent();
+            showDishes();
+        }
+        binding.postList.scrollToPosition(0);
+    }
+
+    private void renderSearchMode() {
+        searchBack.setEnabled(editing || !appliedQuery.isEmpty());
+        binding.searchInset.setVisibility(editing ? View.GONE : View.INVISIBLE);
+        binding.searchBack.setVisibility(editing ? View.VISIBLE : View.GONE);
+        binding.query.setFocusableInTouchMode(editing);
+        binding.query.setFocusable(editing);
+        ((MainActivity) requireActivity()).setBottomNavigationVisible(!editing);
+    }
+
+    private void updateSearchContent() {
+        boolean input = editing;
+        boolean results = !editing && !appliedQuery.isEmpty();
+        binding.mode.setVisibility(results ? View.VISIBLE : View.GONE);
+        binding.query.setHint(input ? R.string.explore_input_hint : R.string.explore_food_hint);
+        binding.historyPanel.setVisibility(input ? View.VISIBLE : View.GONE);
+        binding.results.setVisibility(input ? View.GONE : View.VISIBLE);
+        binding.translationBar.setAvailable(!editing && !usersMode);
+        binding.filters.setVisibility(!editing && !usersMode ? View.VISIBLE : View.GONE);
+        binding.resultCount.setVisibility(results && !busy && !failed ? View.VISIBLE : View.GONE);
+        if (!input) return;
+        translations.request(loaded);
+        binding.entries.removeAllViews();
+        binding.peopleEntries.removeAllViews();
+        binding.peopleHeader.setVisibility(View.GONE);
+        binding.historyPanel.scrollTo(0, 0);
+        boolean recent = searchText.isBlank();
+        binding.historyHeader.setVisibility(recent ? View.VISIBLE : View.GONE);
+        binding.historyEmpty.setVisibility(View.GONE);
+        if (recent) {
+            addHistory();
+            boolean empty = binding.entries.getChildCount() == 0;
+            binding.historyEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+            binding.clearHistory.setVisibility(empty ? View.GONE : View.VISIBLE);
+            return;
+        }
+        String term = searchText.trim();
+        boolean id = SearchCriteria.isAccountQuery(term);
+        addSuggestion(term, getString(R.string.search_for, term), id);
+        if (!id) {
+            for (String candidate : SearchCriteria.suggestions(term, loaded)) {
+                addSuggestion(candidate, candidate, false);
+            }
+        }
+        if (!profilesLoaded && !requestingProfiles && !usersMode) loadSuggestions();
+        List<DocumentSnapshot> matches = matchingProfiles();
+        if (!matches.isEmpty()) binding.peopleHeader.setVisibility(View.VISIBLE);
+        for (int i = 0; i < Math.min(3, matches.size()); i++) {
+            DocumentSnapshot profile = matches.get(i);
+            addPerson(profileEntry(profile), profile, false);
+        }
+    }
+
+    private SearchHistory.Entry profileEntry(DocumentSnapshot profile) {
+        String name = profile.getString("displayName");
+        String handle = profile.getString("accountId");
+        return new SearchHistory.Entry(name == null || name.isBlank() ? getString(R.string.foodlink_member) : name,
+                profile.getId(), handle == null ? "" : handle, true);
+    }
+
+    private void addPerson(SearchHistory.Entry entry, DocumentSnapshot profile, boolean recent) {
+        ItemSearchHistoryBinding row = ItemSearchHistoryBinding.inflate(getLayoutInflater(),
+                recent ? binding.entries : binding.peopleEntries, true);
+        row.icon.setVisibility(View.GONE);
+        row.avatar.setVisibility(View.VISIBLE);
+        row.term.setText(entry.text);
+        row.handle.setText("@" + entry.handle);
+        row.handle.setVisibility(entry.handle.isEmpty() ? View.GONE : View.VISIBLE);
+        String photo = profile == null ? null : profile.getString("photoUrl");
+        Glide.with(row.avatar).load(StorageRepository.displayUrl(photo)).circleCrop()
+                .placeholder(R.drawable.ic_nav_profile).error(R.drawable.ic_nav_profile).into(row.avatar);
+        row.getRoot().setOnClickListener(v -> {
+            if (recent) history.save(entry);
+            openProfile(entry.uid);
+        });
+        if (recent) bindRemoval(row.action, entry);
+        else row.action.setVisibility(View.INVISIBLE);
+    }
+
+    private void addSuggestion(String term, String label, boolean users) {
+        ItemSearchHistoryBinding row = ItemSearchHistoryBinding.inflate(getLayoutInflater(), binding.entries, true);
+        row.term.setText(label);
+        row.icon.setImageResource(users ? R.drawable.ic_nav_profile : R.drawable.ic_nav_explore);
+        row.getRoot().setOnClickListener(v -> submit(term, users));
+        if (term.equals(searchText.trim())) row.action.setVisibility(View.INVISIBLE);
+        else {
+            row.action.setImageResource(R.drawable.ic_search_fill);
+            row.action.setContentDescription(getString(R.string.search_fill, term));
+            row.action.setOnClickListener(v -> {
+                binding.query.setText(term);
+                binding.query.setSelection(binding.query.length());
+                focusQuery();
+            });
+        }
+    }
+
+    private void addHistory() {
+        List<SearchHistory.Entry> saved = history.recent();
+        for (SearchHistory.Entry entry : saved) {
+            if (!entry.uid.isEmpty()) {
+                DocumentSnapshot current = null;
+                for (DocumentSnapshot profile : profiles) {
+                    if (entry.uid.equals(profile.getId())) current = profile;
+                }
+                addPerson(current == null ? entry : profileEntry(current), current, true);
+                if (!profilesLoaded && !requestingProfiles && !usersMode) loadSuggestions();
+                continue;
+            }
+            ItemSearchHistoryBinding row = ItemSearchHistoryBinding.inflate(getLayoutInflater(), binding.entries, true);
+            row.term.setText(entry.text);
+            row.getRoot().setOnClickListener(v -> submit(entry.text, entry.users));
+            bindRemoval(row.action, entry);
+        }
+    }
+
+    private void bindRemoval(View button, SearchHistory.Entry entry) {
+        button.setContentDescription(getString(R.string.explore_remove_history, entry.text));
+        button.setOnClickListener(v -> {
+            history.remove(entry);
+            updateSearchContent();
+        });
+    }
+
+    private Query publicProfiles() {
+        return FirebaseFirestore.getInstance().collection("users")
+                .whereEqualTo("publicProfile", true).limit(PAGE_SIZE);
+    }
+
+    private void loadSuggestions() {
+        requestingProfiles = true;
+        int request = ++profileRequest;
+        publicProfiles().get().addOnCompleteListener(task -> {
+            if (binding == null || request != profileRequest) return;
+            requestingProfiles = false;
+            if (!task.isSuccessful()) return;
+            appendProfiles(task.getResult().getDocuments());
+            if (editing) updateSearchContent();
+        });
+    }
+
+    private void appendProfiles(List<DocumentSnapshot> page) {
+        profiles.addAll(page);
+        profilesLoaded = true;
+        morePeople = page.size() == PAGE_SIZE;
+        if (!page.isEmpty()) personCursor = page.get(page.size() - 1);
+    }
+
+    private List<DocumentSnapshot> matchingProfiles() {
+        List<DocumentSnapshot> results = new ArrayList<>();
+        for (DocumentSnapshot profile : profiles) {
+            if (SearchCriteria.matchesUser(searchText, profile.getString("displayName"),
+                    profile.getString("accountId"))) results.add(profile);
+        }
+        return results;
+    }
+
+    private void updateOrderLabel() {
+        binding.sortOrder.setText(order == DishOrder.NEWEST ? R.string.sort_newest
+                : order == DishOrder.HIGHEST ? R.string.sort_highest : R.string.sort_most);
+    }
+
+    private void chooseOrder() {
+        var sheet = jp.ac.meijou.android.a20260903teamwork.databinding.SheetDishOrderBinding.inflate(getLayoutInflater());
+        var dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
+        sortSheet = dialog;
+        sheet.options.check(order == DishOrder.NEWEST ? R.id.newest
+                : order == DishOrder.HIGHEST ? R.id.highest : R.id.most);
+        sheet.newest.setOnClickListener(v -> selectOrder(DishOrder.NEWEST));
+        sheet.highest.setOnClickListener(v -> selectOrder(DishOrder.HIGHEST));
+        sheet.most.setOnClickListener(v -> selectOrder(DishOrder.MOST));
+        dialog.setContentView(sheet.getRoot());
+        dialog.setOnDismissListener(d -> sortSheet = null);
+        dialog.show();
+    }
+
+    private void selectOrder(DishOrder next) {
+        sortSheet.dismiss();
+        if (order == next) return;
+        order = next;
+        updateOrderLabel();
+        if (failed || dishCursor == null && busy) reload();
+        else {
+            cancelPending();
+            showDishes();
+        }
+        binding.postList.scrollToPosition(0);
+    }
+
+    private void chooseCountry() {
+        hideKeyboard();
+        countryPicker.launch(CountryPickerActivity.intent(requireContext(), CountryPickerActivity.Mode.FILTER, country));
+    }
+
+    private void updateCountry() {
+        binding.country.setSelected(!country.isEmpty());
+        binding.country.setText(country.isEmpty() ? getString(R.string.explore_country) : CountryNames.name(country, getResources().getConfiguration().getLocales().get(0)));
+        binding.country.setCloseIconVisible(!country.isEmpty());
+        binding.country.setOnCloseIconClickListener(v -> {
+            country = "";
+            updateCountry();
+            reload();
+        });
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        binding.translationBar.refreshSetting();
+        dishes.refreshFavorites();
+        if (!usersMode && revision != PostRepository.revision()) reload();
+    }
+
+    private void reload() {
+        cancelPending();
+        if (usersMode) {
+            people.clear();
+            personCursor = null;
+            profiles.clear();
+            profilesLoaded = morePeople = false;
+            loadPeople();
+            return;
+        }
+        loaded.clear();
+        translations.reset();
+        scores.clear();
+        dishes.resetRatings();
+        dishes.replaceAll(List.of());
+        moreDishes = false;
+        dishCursor = null;
+        loadPosts();
+    }
+
+    private int loading() {
+        busy = true;
+        binding.resultCount.setVisibility(View.GONE);
+        failed = false;
+        binding.empty.setVisibility(View.GONE);
+        binding.postList.setVisibility(View.VISIBLE);
+        binding.footer.setVisibility(View.GONE);
+        binding.homeRefresh.setRefreshing(true);
+        return ++generation;
+    }
+
+    private boolean completed(int request) {
+        if (request != generation || binding == null) return false;
+        busy = false;
+        binding.homeRefresh.setRefreshing(false);
+        return true;
+    }
+
+    private void loadPosts() {
+        revision = PostRepository.revision();
+        int request = loading();
+        posts.loadPublishedPage(country, dishCursor, new PostRepository.PageCallback() {
+            @Override public void onSuccess(List<FoodPostSummary> page, DocumentSnapshot last, boolean more) {
+                if (!completed(request)) return;
+                loaded.addAll(page);
+                dishCursor = last;
+                moreDishes = more;
+                if (editing) updateSearchContent();
+                showDishes();
+            }
+            @Override public void onFailure() { error(request); }
+        });
+    }
+
+    private void loadPeople() {
+        int request = loading();
+        profileRequest++;
+        requestingProfiles = false;
+        Query query = publicProfiles();
+        if (personCursor != null) query = query.startAfter(personCursor);
+        query.get().addOnCompleteListener(task -> {
+            if (!task.isSuccessful()) { error(request); return; }
+            if (!completed(request)) return;
+            List<DocumentSnapshot> page = task.getResult().getDocuments();
+            appendProfiles(page);
+            if (editing) updateSearchContent();
+            showPeople();
+        });
+    }
+
+    private void showPeople() {
+        if (binding == null || editing || !usersMode || busy || failed || !profilesLoaded) return;
+        binding.postList.setVisibility(View.VISIBLE);
+        List<DocumentSnapshot> results = matchingProfiles();
+        showCount(results.size(), morePeople);
+        people.clear();
+        people.append(results);
+        if (results.isEmpty()) {
+            empty(morePeople ? R.string.explore_no_matches : R.string.explore_user_empty, false);
+        } else binding.empty.setVisibility(View.GONE);
+        footer(morePeople, !SearchCriteria.userTerm(searchText).isEmpty());
+    }
+
+    private void error(int request) {
+        if (!completed(request)) return;
+        failed = true;
+        binding.postList.setVisibility(View.INVISIBLE);
+        boolean guest = FirebaseAuth.getInstance().getCurrentUser() == null;
+        int error = usersMode ? R.string.explore_user_search_failed : R.string.search_load_failed;
+        empty(guest ? R.string.explore_guest_error : error, guest);
+        binding.more.setText(R.string.retry);
+        binding.scope.setVisibility(View.GONE);
+        binding.footer.setVisibility(View.VISIBLE);
+    }
+
+    // Bound concurrent queries while reading every matching recipe before ranking.
+    private void collectRatings(List<FoodPostSummary> results, int start, int request) {
+        if (binding == null || request != generation) return;
+        int end = Math.min(start + 6, results.size());
+        List<com.google.android.gms.tasks.Task<DishOrder.Rating>> batch = new ArrayList<>();
+        for (int i = start; i < end; i++) {
+            FoodPostSummary dish = results.get(i);
+            batch.add(dishes.dishRatings.get(dish.id, dish.authorId));
+        }
+        com.google.android.gms.tasks.Tasks.whenAll(batch).addOnCompleteListener(done -> {
+            if (binding == null || request != generation) return;
+            if (!done.isSuccessful()) { error(request); return; }
+            for (int i = start; i < end; i++) scores.put(results.get(i).id, batch.get(i - start).getResult());
+            if (end < results.size()) collectRatings(results, end, request);
+            else if (completed(request)) showDishes();
+        });
+    }
+
+    private void showDishes() {
+        if (binding == null || editing || busy || failed || usersMode) return;
+        binding.postList.setVisibility(View.VISIBLE);
+        boolean filtered = !searchText.trim().isEmpty();
+        if (filtered) translations.request(loaded);
+        SearchCriteria criteria = new SearchCriteria(searchText, true);
+        List<FoodPostSummary> results = new ArrayList<>();
+        for (FoodPostSummary post : loaded) if (criteria.matches(post)) results.add(post);
+        if (order != DishOrder.NEWEST) {
+            if (moreDishes) {
+                loadPosts();
+                return;
+            }
+            List<FoodPostSummary> missing = new ArrayList<>();
+            for (FoodPostSummary post : results) if (!scores.containsKey(post.id)) missing.add(post);
+            if (!missing.isEmpty()) {
+                collectRatings(missing, 0, loading());
+                return;
+            }
+            order.sort(results, scores);
+        }
+        showCount(results.size(), moreDishes);
+        dishes.replaceAll(results);
+        if (results.isEmpty()) {
+            empty(moreDishes ? R.string.explore_no_matches : R.string.discover_no_results, false);
+        } else binding.empty.setVisibility(View.GONE);
+        footer(moreDishes, filtered && !results.isEmpty());
+    }
+
+    private void showCount(int count, boolean more) {
+        binding.resultCount.setVisibility(!editing && !appliedQuery.isEmpty() ? View.VISIBLE : View.GONE);
+        String text = getString(more ? R.string.search_partial : R.string.search_count, count);
+        var status = usersMode ? SearchTranslations.Status.READY : translations.status();
+        if (status == SearchTranslations.Status.TRANSLATING) text += "\n" + getString(R.string.search_translating);
+        if (status == SearchTranslations.Status.UNAVAILABLE) text += "\n" + getString(R.string.search_untranslated);
+        binding.resultCount.setText(text);
+    }
+
+    private void empty(int message, boolean showLogin) {
+        binding.status.setText(message == R.string.explore_no_matches ? getString(message, usersMode ? profiles.size() : loaded.size()) : getString(message));
+        binding.login.setVisibility(showLogin ? View.VISIBLE : View.GONE);
+        binding.empty.setVisibility(View.VISIBLE);
+    }
+
+    private void footer(boolean more, boolean filtered) {
+        binding.scope.setVisibility(filtered ? View.VISIBLE : View.GONE);
+        if (filtered) binding.scope.setText(getString(R.string.explore_search_scope, usersMode ? profiles.size() : loaded.size()));
+        binding.more.setText(filtered ? R.string.explore_next_search : R.string.explore_next);
+        binding.footer.setVisibility(more ? View.VISIBLE : View.GONE);
+    }
+
+    @Override public void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        if (binding != null) binding.translationBar.save(out);
+        out.putString("appliedQuery", appliedQuery);
+        out.putString("order", order.name());
+        out.putBoolean("editing", editing);
+        out.putString("query", searchText);
+        out.putString("country", country);
+        out.putBoolean("users", usersMode);
+    }
+
+    @Override public void onDestroyView() {
+        if (sortSheet != null) sortSheet.dismiss();
+        if (editing) ((MainActivity) requireActivity()).setBottomNavigationVisible(true);
+        cancelPending();
+        profileRequest++;
+        requestingProfiles = false;
+        translations.close();
+        binding.getRoot().removeCallbacks(applyTranslations);
+        binding.postList.setAdapter(null);
+        binding = null;
+        revision = -1;
+        super.onDestroyView();
+    }
+}

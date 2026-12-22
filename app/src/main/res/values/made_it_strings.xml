@@ -1,0 +1,27 @@
+<resources>
+    <string name="made_it_title">レビュー</string>
+    <string name="made_it_create">レビューを書く</string>
+    <string name="made_it_save">投稿する</string>
+    <string name="made_it_saving">投稿中…</string>
+    <string name="made_it_success">レビューを投稿しました</string>
+    <string name="made_it_rating">評価</string>
+    <string name="made_it_body">作ってみた感想</string>
+    <string name="made_it_choose_image">写真を追加（任意）</string>
+    <string name="made_it_remove_image">写真を外す</string>
+    <string name="made_it_image">作ってみた料理の写真</string>
+    <string name="made_it_error_needed">星を1〜5個選び、感想を入力してください。</string>
+    <string name="made_it_image_error">写真を保存できませんでした。写真を外して投稿することもできます。</string>
+    <string name="made_it_error">投稿できませんでした。接続と元の投稿をご確認ください。</string>
+    <string name="made_it_empty">まだレビューはありません。</string>
+    <string name="made_it_read_error">レビューを読み込めませんでした。</string>
+    <string name="made_it_more">さらに表示</string>
+    <string name="made_it_missing">元の料理は削除されました</string>
+    <string name="made_it_unavailable">料理を読み込めませんでした</string>
+    <string name="made_it_deleted_user">退会済みのユーザー</string>
+    <string name="made_it_delete_confirm">このレビューを削除しますか？</string>
+    <string name="made_it_delete_failed">レビューを削除できませんでした。</string>
+    <string name="made_it_tips">コツ・ポイント・代替材料</string>
+    <string name="made_it_detail_servings">%1$d人分</string>
+    <string name="made_it_rating_desc">5点満点中%1$d点</string>
+    <string name="made_it_public">評価・感想・写真はゲストにも公開されます。</string>
+</resources>

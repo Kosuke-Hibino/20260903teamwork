@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/foodlink_surface">
+
+    <LinearLayout android:id="@+id/profile_content" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
+        <jp.ac.meijou.android.a20260903teamwork.TranslationBar android:id="@+id/translation_bar"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"/>
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/profile_header"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@color/foodlink_surface" android:stateListAnimator="@null" app:elevation="0dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:paddingHorizontal="20dp"
+                    android:paddingTop="8dp" android:paddingBottom="8dp" app:layout_scrollFlags="scroll|enterAlways">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:gravity="center_vertical" android:layout_marginTop="12dp">
+                        <ImageView android:id="@+id/profile_image" android:layout_width="80dp"
+                            android:layout_height="80dp" android:contentDescription="@string/profile_image"
+                            android:src="@drawable/ic_nav_profile"/>
+                        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp" android:orientation="vertical">
+                            <TextView android:id="@+id/profile_name" android:layout_width="match_parent"
+                                android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.FoodLink.Section"
+                                android:ellipsize="end" android:maxLines="2"/>
+                            <TextView android:id="@+id/profile_handle" android:layout_width="match_parent"
+                                android:layout_height="wrap_content" android:layout_marginTop="2dp" android:maxLines="1"
+                                android:ellipsize="end" android:textAppearance="@style/TextAppearance.FoodLink.Meta"/>
+                            <TextView android:id="@+id/profile_residence" android:layout_width="match_parent"
+                                android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textAppearance="@style/TextAppearance.FoodLink.Caption"
+                                android:textColor="@color/foodlink_warm_gray"/>
+                        </LinearLayout>
+                        <ImageButton android:id="@+id/account_menu" android:layout_width="48dp" android:layout_height="48dp"
+                            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_settings"
+                            android:contentDescription="@string/settings_title" app:tint="@color/foodlink_charcoal"/>
+                    </LinearLayout>
+                    <TextView android:id="@+id/profile_bio" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="12dp" android:maxLines="3"
+                        android:ellipsize="end" android:lineSpacingExtra="3dp" android:textSize="14sp"
+                        android:textColor="@color/foodlink_charcoal"/>
+                    <TextView android:id="@+id/profile_social" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"
+                        android:minHeight="44dp" android:gravity="center_vertical" android:textSize="14sp"
+                        android:background="?attr/selectableItemBackground" android:textColor="@color/foodlink_terracotta_dark"/>
+                    <TextView android:id="@+id/profile_social2" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"
+                        android:minHeight="44dp" android:gravity="center_vertical" android:textSize="14sp"
+                        android:background="?attr/selectableItemBackground" android:textColor="@color/foodlink_terracotta_dark"/>
+                    <TextView android:id="@+id/profile_social3" android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"
+                        android:minHeight="44dp" android:gravity="center_vertical" android:textSize="14sp"
+                        android:background="?attr/selectableItemBackground" android:textColor="@color/foodlink_terracotta_dark"/>
+                    <LinearLayout android:id="@+id/follow_counts" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:visibility="gone"
+                        android:gravity="center_vertical" android:orientation="horizontal">
+                        <TextView android:id="@+id/following_count" android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center"
+                            android:textStyle="bold" android:textSize="14sp" android:textColor="@color/foodlink_charcoal"
+                            android:background="?attr/selectableItemBackground"/>
+                        <View android:layout_width="1dp" android:layout_height="18dp" android:background="@color/foodlink_outline"/>
+                        <TextView android:id="@+id/follower_count" android:layout_width="0dp" android:layout_weight="1"
+                            android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center"
+                            android:textStyle="bold" android:textSize="14sp" android:textColor="@color/foodlink_charcoal"
+                            android:background="?attr/selectableItemBackground"/>
+                    </LinearLayout>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/edit_profile_button"
+                        style="@style/Widget.FoodLink.Button.Secondary" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:text="@string/edit_profile" android:visibility="gone"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/follow_button"
+                        style="@style/Widget.FoodLink.Button.Primary" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:visibility="gone"/>
+                </LinearLayout>
+                <com.google.android.material.tabs.TabLayout android:id="@+id/profile_tabs"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:background="@color/foodlink_surface" app:tabMode="fixed"
+                    app:tabIndicatorFullWidth="false" app:tabIndicatorColor="@color/foodlink_terracotta"
+                    app:tabPaddingStart="0dp" app:tabPaddingEnd="0dp"
+                    app:tabTextColor="@color/foodlink_warm_gray" app:tabSelectedTextColor="@color/foodlink_charcoal"/>
+                <View android:layout_width="match_parent" android:layout_height="1dp"
+                    android:background="@color/foodlink_outline"/>
+            </com.google.android.material.appbar.AppBarLayout>
+            <androidx.fragment.app.FragmentContainerView android:id="@+id/profile_page"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior"/>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView android:id="@+id/guest_content" android:layout_width="match_parent"
+        android:layout_height="match_parent" android:fillViewport="true" android:visibility="gone">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:padding="28dp" android:gravity="center">
+            <ImageView android:layout_width="76dp" android:layout_height="76dp"
+                android:padding="17dp" android:src="@drawable/ic_nav_profile" android:background="@drawable/bg_avatar"
+                android:importantForAccessibility="no" app:tint="@color/foodlink_terracotta_dark"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="24dp" android:text="@string/profile_guest_title"
+                android:textAppearance="@style/TextAppearance.FoodLink.Section" android:gravity="center"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:text="@string/profile_guest_body" android:lineSpacingExtra="3dp"
+                android:textAppearance="@style/TextAppearance.FoodLink.Meta" android:gravity="center"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/guest_login"
+                style="@style/Widget.FoodLink.Button.Primary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="@string/login"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/guest_signup"
+                style="@style/Widget.FoodLink.Button.Secondary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/create_account"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/guest_browse"
+                style="@style/Widget.FoodLink.Button.Text" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/profile_guest_browse"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <ImageButton android:id="@+id/guest_settings" android:layout_width="48dp" android:layout_height="48dp"
+        android:layout_gravity="top|end" android:layout_margin="12dp" android:visibility="gone"
+        android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_settings"
+        android:contentDescription="@string/settings_title"/>
+    <ProgressBar android:id="@+id/profile_loading" android:layout_width="36dp"
+        android:layout_height="36dp" android:layout_gravity="center" android:visibility="gone"/>
+    <LinearLayout android:id="@+id/profile_error" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center" android:padding="24dp" android:visibility="gone">
+        <TextView android:id="@+id/profile_error_message" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.FoodLink.Body"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/profile_retry_button"
+            style="@style/Widget.FoodLink.Button.Secondary" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/retry"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/profile_resume_setup"
+            style="@style/Widget.FoodLink.Button.Primary" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:visibility="gone"
+            android:layout_marginTop="16dp" android:text="@string/profile_resume_setup"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/profile_error_logout"
+            style="@style/Widget.FoodLink.Button.Text" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:visibility="gone" android:text="@string/logout"/>
+    </LinearLayout>
+</FrameLayout>

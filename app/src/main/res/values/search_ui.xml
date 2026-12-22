@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="explore_title">さがす</string>
+    <string name="explore_dishes">料理</string>
+    <string name="explore_people">ユーザー</string>
+    <string name="explore_search">検索</string>
+    <string name="explore_clear">検索語を消す</string>
+    <string name="explore_history">最近の検索</string>
+    <string name="explore_remove_history">「%1$s」を履歴から削除</string>
+    <string name="explore_clear_history">すべて消去</string>
+    <string name="explore_food_hint">料理名・食材・国名で検索</string>
+    <string name="explore_input_hint">料理・食材・国・ユーザーを検索</string>
+    <string name="explore_user_hint">名前・アカウントIDで検索</string>
+    <string name="explore_user_empty">一致する公開プロフィールがありません。</string>
+    <string name="explore_user_search_failed">ユーザーを検索できませんでした。接続と検索権限を確認してください。</string>
+    <string name="explore_guest_error">読み込めませんでした。通信状態をご確認ください。\nゲスト閲覧がまだ有効になっていない場合は、ログインしてお試しください。</string>
+    <string name="explore_next">続きを表示</string>
+    <string name="explore_next_search">次の20件を検索</string>
+    <string name="explore_search_scope">読み込み済みの%1$d件から検索</string>
+    <string name="explore_no_matches">%1$d件までに一致なし。続きも検索できます。</string>
+    <string name="explore_country">国・地域</string>
+    <string name="explore_all_countries">すべての国・地域</string>
+    <string name="explore_recipe">レシピあり</string>
+    <style name="Widget.FoodLink.SearchChip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/explore_chip_bg</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="android:textColor">@color/foodlink_charcoal</item>
+        <item name="android:textSize">13sp</item>
+        <item name="chipMinHeight">34dp</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">6dp</item>
+    </style>
+    <string name="explore_history_empty">まだ検索履歴はありません</string>
+    <string name="search_count">検索結果 %1$d件</string>
+    <string name="search_partial">読み込み済みの検索結果 %1$d件</string>
+    <string name="search_translating">翻訳中です。翻訳が終わると結果が増えることがあります。初回は Wi-Fi 接続時に言語データをダウンロードします。</string>
+    <string name="search_untranslated">一部の料理を翻訳できなかったため、原文だけで検索しています。Wi-Fi に接続してもう一度検索してください。</string>
+    <string name="search_for">「%1$s」で検索</string>
+    <string name="search_fill">「%1$s」を入力</string>
+    <string name="sort_title">並び替え</string>
+    <string name="sort_newest">新着順</string>
+    <string name="sort_highest">評価の高い順</string>
+    <string name="sort_most">評価数の多い順</string>
+</resources>

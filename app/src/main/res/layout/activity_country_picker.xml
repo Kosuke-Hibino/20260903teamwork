@@ -1,0 +1,35 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/foodlink_surface"
+    android:focusableInTouchMode="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="60dp" android:gravity="center_vertical" android:paddingStart="8dp"
+        android:paddingEnd="16dp" android:orientation="horizontal">
+        <ImageButton android:id="@+id/back" style="@style/Widget.FoodLink.Back"/>
+        <TextView android:id="@+id/heading" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.FoodLink.Section"/>
+        <TextView android:id="@+id/reset" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:gravity="center" android:text="@string/country_reset" android:visibility="gone"
+            android:textColor="@color/foodlink_terracotta_dark" android:textStyle="bold"
+            android:background="?attr/selectableItemBackground"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp" android:layout_marginBottom="12dp" android:background="@drawable/bg_search_field">
+        <ImageView android:layout_width="44dp" android:layout_height="22dp"
+            android:importantForAccessibility="no" android:src="@drawable/ic_nav_explore"/>
+        <EditText android:id="@+id/query" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:minHeight="50dp" android:background="@null"
+            android:inputType="text" android:imeOptions="actionDone" android:singleLine="true"
+            android:hint="@string/country_search" android:textSize="14sp" android:textColorHint="@color/foodlink_warm_gray"/>
+        <ImageButton android:id="@+id/clear" android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@drawable/ic_search_clear" android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/explore_clear" android:visibility="gone"/>
+    </LinearLayout>
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center" android:padding="24dp" android:visibility="gone"
+        android:textAppearance="@style/TextAppearance.FoodLink.Meta" android:text="@string/country_empty"/>
+    <ListView android:id="@+id/countries" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:divider="@null" android:fastScrollEnabled="true"
+        android:clipToPadding="false" android:paddingBottom="16dp"/>
+</LinearLayout>

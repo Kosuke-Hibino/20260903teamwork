@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/foodlink_surface" android:fillViewport="true">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="20dp">
+        <ImageButton android:id="@+id/back" style="@style/Widget.FoodLink.Back"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:text="@string/profile_delete_account"
+            android:textAppearance="@style/TextAppearance.FoodLink.Title"/>
+        <TextView android:id="@+id/account_email" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:textStyle="bold" android:textSize="16sp" android:textColor="@color/foodlink_charcoal"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:lineSpacingExtra="4dp"
+            android:textAppearance="@style/TextAppearance.FoodLink.Body"
+            android:text="@string/ui_delete_data"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:lineSpacingExtra="3dp"
+            android:text="@string/ui_delete_warning"
+            android:textColor="@color/foodlink_error" android:textSize="14sp"/>
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.FoodLink.TextInputLayout" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="24dp" android:hint="@string/ui_current_password">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/password"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textPassword" android:saveEnabled="false" android:singleLine="true"/>
+        </com.google.android.material.textfield.TextInputLayout>
+        <TextView android:id="@+id/status" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginVertical="14dp"
+            android:textColor="@color/foodlink_error" android:accessibilityLiveRegion="polite"/>
+        <Button android:id="@+id/confirm" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/profile_delete_account"
+            android:backgroundTint="@color/foodlink_error"/>
+        <Button android:id="@+id/cancel" style="@style/Widget.FoodLink.Button.Text"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/cancel"/>
+    </LinearLayout>
+</ScrollView>

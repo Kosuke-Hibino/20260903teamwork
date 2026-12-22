@@ -1,10 +1,218 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme._20260903teamwork" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/orange_primary</item>
-        <item name="colorSecondary">@color/orange_secondary</item>
-        <item name="android:windowBackground">@color/background_warm</item>
+<resources>
+    <style name="Base.Theme._20260903teamwork" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/foodlink_indigo</item>
+        <item name="colorOnPrimary">@color/foodlink_on_primary</item>
+        <item name="colorPrimaryContainer">@color/foodlink_indigo_soft</item>
+        <item name="colorOnPrimaryContainer">@color/foodlink_indigo</item>
+        <item name="colorSecondary">@color/foodlink_herb_green</item>
+        <item name="colorOnSecondary">@color/foodlink_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/foodlink_warm_sand</item>
+        <item name="colorOnSecondaryContainer">@color/foodlink_charcoal</item>
+        <item name="colorTertiary">@color/foodlink_saffron</item>
+        <item name="colorSurface">@color/foodlink_surface</item>
+        <item name="colorSurfaceVariant">@color/foodlink_warm_sand</item>
+        <item name="colorOnSurface">@color/foodlink_charcoal</item>
+        <item name="colorOnSurfaceVariant">@color/foodlink_warm_gray</item>
+        <item name="colorOutline">@color/foodlink_outline</item>
+        <item name="colorError">@color/foodlink_error</item>
+        <item name="colorOnError">@color/foodlink_on_error</item>
+        <item name="android:colorBackground">@color/foodlink_warm_ivory</item>
+        <item name="android:navigationBarColor">@color/foodlink_surface</item>
+        <item name="android:statusBarColor">@color/foodlink_warm_ivory</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.FoodLink.Display</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.FoodLink.Title</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.FoodLink.Section</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.FoodLink.Body</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.FoodLink.Meta</item>
+        <item name="materialButtonStyle">@style/Widget.FoodLink.Button.Primary</item>
+        <item name="textInputStyle">@style/Widget.FoodLink.TextInputLayout</item>
+        <item name="materialCardViewStyle">@style/Widget.FoodLink.Card</item>
+        <item name="chipStyle">@style/Widget.FoodLink.Chip</item>
     </style>
 
     <style name="Theme._20260903teamwork" parent="Base.Theme._20260903teamwork" />
+
+    <style name="TextAppearance.FoodLink.Display" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="android:textSize">32sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/foodlink_charcoal</item>
+    </style>
+
+    <style name="TextAppearance.FoodLink.Title" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/foodlink_charcoal</item>
+    </style>
+
+    <style name="TextAppearance.FoodLink.Section" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/foodlink_charcoal</item>
+    </style>
+
+    <style name="TextAppearance.FoodLink.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/foodlink_charcoal</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+
+    <style name="TextAppearance.FoodLink.Meta" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/foodlink_warm_gray</item>
+    </style>
+
+    <style name="TextAppearance.FoodLink.Caption" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/foodlink_warm_gray</item>
+    </style>
+
+    <style name="Widget.FoodLink.Button.Primary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">@dimen/corner_button</item>
+        <item name="backgroundTint">@color/foodlink_terracotta</item>
+        <item name="android:textColor">@color/foodlink_on_primary</item>
+    </style>
+
+    <style name="Widget.FoodLink.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">@dimen/corner_button</item>
+        <item name="strokeColor">@color/foodlink_outline</item>
+        <item name="android:textColor">@color/foodlink_indigo</item>
+    </style>
+
+    <style name="Widget.FoodLink.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/foodlink_indigo</item>
+    </style>
+
+    <style name="Widget.FoodLink.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">@dimen/corner_input</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/corner_input</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/corner_input</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/corner_input</item>
+        <item name="boxStrokeColor">@color/foodlink_outline</item>
+        <item name="hintTextColor">@color/foodlink_warm_gray</item>
+    </style>
+
+    <style name="Widget.FoodLink.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/foodlink_surface</item>
+        <item name="cardCornerRadius">@dimen/corner_card</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.FoodLink.Card.Outlined" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/foodlink_surface</item>
+        <item name="cardCornerRadius">@dimen/corner_card</item>
+        <item name="strokeColor">@color/foodlink_outline</item>
+    </style>
+
+    <style name="Widget.FoodLink.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="chipBackgroundColor">@color/foodlink_warm_sand</item>
+        <item name="chipStrokeColor">@color/foodlink_outline</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/foodlink_charcoal</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+    </style>
+
+    <style name="Widget.FoodLink.Navigation.ActiveIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/foodlink_indigo_soft</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+    </style>
+
+    <style name="Widget.FoodLink.ScreenHeader" parent="">
+        <item name="android:background">@color/foodlink_surface</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:minHeight">64dp</item>
+    </style>
+
+    <style name="Widget.FoodLink.ScreenFooter" parent="">
+        <item name="android:background">@color/foodlink_surface</item>
+        <item name="android:elevation">1dp</item>
+    </style>
+
+    <style name="Widget.FoodLink.CountryShortcut" parent="TextAppearance.FoodLink.Meta">
+        <item name="android:layout_width">72dp</item>
+        <item name="android:layout_height">72dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+        <item name="android:background">@drawable/bg_country_shortcut</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/foodlink_indigo</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.FoodLink.IngredientShortcut" parent="TextAppearance.FoodLink.Meta">
+        <item name="android:layout_width">76dp</item><item name="android:layout_height">76dp</item>
+        <item name="android:layout_marginEnd">8dp</item><item name="android:background">@drawable/bg_ingredient_shortcut</item>
+        <item name="android:gravity">center</item><item name="android:padding">6dp</item>
+        <item name="android:textColor">@color/foodlink_indigo</item><item name="android:textSize">13sp</item><item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="ShapeAppearance.FoodLink.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Widget.FoodLink.PrimaryButton" parent="Widget.AppCompat.Button.Borderless">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">50dp</item>
+        <item name="android:background">@drawable/bg_primary_button</item><item name="android:backgroundTint">@null</item>
+        <item name="android:textAllCaps">false</item><item name="android:textColor">@color/foodlink_on_primary</item>
+        <item name="android:textSize">14sp</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="Widget.FoodLink.OutlineButton" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">50dp</item>
+        <item name="android:textAllCaps">false</item><item name="android:textColor">@color/foodlink_indigo</item>
+        <item name="backgroundTint">@color/foodlink_surface</item><item name="strokeColor">@color/foodlink_indigo</item>
+        <item name="strokeWidth">1dp</item><item name="cornerRadius">12dp</item>
+    </style>
+    <style name="Widget.FoodLink.AuthInput" parent="Widget.AppCompat.EditText">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">50dp</item>
+        <item name="android:layout_marginTop">6dp</item><item name="android:background">@drawable/bg_auth_input</item>
+        <item name="android:paddingLeft">13dp</item><item name="android:paddingRight">13dp</item>
+        <item name="android:textColor">@color/foodlink_charcoal</item><item name="android:textColorHint">@color/foodlink_warm_gray</item>
+        <item name="android:textSize">14sp</item><item name="android:singleLine">true</item>
+    </style>
+    <style name="TextAppearance.FoodLink.InputLabel" parent="TextAppearance.AppCompat">
+        <item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/foodlink_charcoal</item><item name="android:textSize">12sp</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="TextAppearance.FoodLink.Error" parent="TextAppearance.AppCompat">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">8dp</item><item name="android:textColor">@color/foodlink_error</item>
+        <item name="android:textSize">12sp</item><item name="android:visibility">gone</item>
+    </style>
+    <style name="Widget.FoodLink.OnboardingSpinner" parent="Widget.AppCompat.Spinner">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">50dp</item>
+        <item name="android:layout_marginTop">6dp</item><item name="android:background">@drawable/bg_auth_input</item>
+        <item name="android:paddingLeft">13dp</item><item name="android:paddingRight">13dp</item><item name="android:textColor">@color/foodlink_charcoal</item>
+    </style>
+    <style name="Widget.FoodLink.OnboardingChip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:checkable">true</item><item name="checkedIconVisible">true</item>
+        <item name="chipBackgroundColor">@color/onboarding_chip_background</item><item name="chipStrokeColor">@color/onboarding_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item><item name="android:textColor">@color/onboarding_chip_text</item>
+        <item name="chipMinHeight">34dp</item><item name="android:textSize">11sp</item>
+    </style>
+    <style name="Widget.FoodLink.Step" parent="TextAppearance.AppCompat">
+        <item name="android:layout_width">28dp</item><item name="android:layout_height">28dp</item>
+        <item name="android:background">@drawable/bg_step_pending</item><item name="android:gravity">center</item>
+        <item name="android:textColor">@color/foodlink_warm_gray</item><item name="android:textSize">11sp</item><item name="android:textStyle">bold</item>
+    </style>
+    <style name="Widget.FoodLink.StepLine" parent="">
+        <item name="android:layout_width">54dp</item><item name="android:layout_height">2dp</item><item name="android:background">@color/foodlink_outline</item>
+    </style>
+    <style name="Widget.FoodLink.Back" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:contentDescription">@string/back</item>
+        <item name="android:src">@drawable/ic_back</item>
+        <item name="android:scaleType">center</item>
+    </style>
 </resources>

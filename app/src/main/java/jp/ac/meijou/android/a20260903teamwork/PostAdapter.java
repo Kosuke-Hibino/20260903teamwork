@@ -1,215 +1,295 @@
 package jp.ac.meijou.android.a20260903teamwork;
 
+import android.app.Activity;
 import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.ImageView;
-import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
-import androidx.viewpager2.widget.ViewPager2;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import com.bumptech.glide.Glide;
+import com.google.firebase.auth.FirebaseAuth;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 
-/**
- * 【投稿リスト用 RecyclerView アダプター】
- * 検索画面での投稿カード表示（投稿日時、料理の国バッジ、スライド写真 ViewPager2、タグ、いいね、保存処理）を担当
- */
-public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder> {
+import jp.ac.meijou.android.a20260903teamwork.data.FavoriteRepository;
+import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
+import jp.ac.meijou.android.a20260903teamwork.databinding.ItemFoodPostBinding;
+import jp.ac.meijou.android.a20260903teamwork.databinding.ItemSearchPostBinding;
+import jp.ac.meijou.android.a20260903teamwork.model.FoodPostSummary;
+import jp.ac.meijou.android.a20260903teamwork.model.UserProfile;
+import jp.ac.meijou.android.a20260903teamwork.util.CountryNames;
 
-    public interface OnPostClickListener {
-        void onPostClick(Post post);
+public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
+    private final List<FoodPostSummary> posts = new ArrayList<>();
+    private final OnPostClickListener listener;
+    private final FavoriteChangeListener favoriteChangeListener;
+    private final FavoriteRepository favorites = new FavoriteRepository();
+    private final String uid = FirebaseAuth.getInstance().getUid();
+    private final UserRepository users;
+    private final Map<String, String> names = new HashMap<>();
+    private final Map<String, String> photos = new HashMap<>();
+    private final Set<String> loading = new HashSet<>();
+    private final Map<String, Boolean> saved = new HashMap<>();
+    private final Set<String> reading = new HashSet<>();
+    private final Set<String> writing = new HashSet<>();
+    final DishRatings dishRatings = new DishRatings();
+    private final Map<String, DishOrder.Rating> ratings = new HashMap<>();
+    private final Set<String> pendingRatings = new HashSet<>();
+    private int generation;
+    private boolean searchLayout;
+    private final TranslationBar translationBar;
+
+    public PostAdapter(TranslationBar translationBar, UserRepository users, OnPostClickListener listener) {
+        this(translationBar, users, listener, null);
     }
 
-    public interface OnPostActionListener {
-        void onActionChanged();
+    public PostAdapter(TranslationBar translationBar, UserRepository users, OnPostClickListener listener,
+                       FavoriteChangeListener favoriteChangeListener) {
+        this.translationBar = translationBar;
+        this.users = users;
+        this.listener = listener;
+        this.favoriteChangeListener = favoriteChangeListener;
     }
 
-    private final List<Post> postList;
-    private final OnPostClickListener clickListener;
-    private OnPostActionListener actionListener;
+    public void setSearchLayout(boolean search) { searchLayout = search; }
 
-    public PostAdapter(List<Post> postList, OnPostClickListener clickListener) {
-        this.postList = postList;
-        this.clickListener = clickListener;
+    public void replaceAll(List<FoodPostSummary> values) {
+        if (posts.equals(values)) return;
+        posts.clear();
+        posts.addAll(values);
+        notifyDataSetChanged();
     }
 
-    public void setActionListener(OnPostActionListener actionListener) {
-        this.actionListener = actionListener;
+    public void append(List<FoodPostSummary> values) {
+        int start = posts.size();
+        posts.addAll(values);
+        notifyItemRangeInserted(start, values.size());
     }
 
-    @NonNull
-    @Override
-    public PostViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_post, parent, false);
-        return new PostViewHolder(view);
+    // Changing a local text filter should not fetch favorite status on every keystroke.
+    void refreshFavorites() {
+        if (posts.isEmpty() && saved.isEmpty() && ratings.isEmpty() && pendingRatings.isEmpty()) return;
+        if (!searchLayout) dishRatings.clear();
+        ratings.clear();
+        pendingRatings.clear();
+        generation++;
+        reading.clear();
+        saved.clear();
+        notifyItemRangeChanged(0, posts.size(), "favorite");
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull PostViewHolder holder, int position) {
-        Post post = postList.get(position);
-        holder.bind(post, clickListener, actionListener);
+    void resetRatings() {
+        dishRatings.clear();
+        ratings.clear();
+        pendingRatings.clear();
+        generation++;
+        reading.clear();
     }
 
-    @Override
-    public int getItemCount() {
-        return postList.size();
+    private void loadRating(FoodPostSummary post) {
+        String id = post.id;
+        if (ratings.containsKey(id) || !pendingRatings.add(id)) return;
+        int request = generation;
+        dishRatings.get(id, post.authorId).addOnCompleteListener(task -> {
+                    if (request != generation) return;
+                    pendingRatings.remove(id);
+                    if (!task.isSuccessful()) return;
+                    ratings.put(id, task.getResult());
+                    for (int i = 0; i < posts.size(); i++) {
+                        if (posts.get(i).id.equals(id)) notifyItemChanged(i, "rating");
+                    }
+                });
     }
 
-    static class PostViewHolder extends RecyclerView.ViewHolder {
-        private final ImageView userImageView;
-        private final TextView userNameText;
-        private final TextView countryTagText;
-        private final TextView postDateText;
-        private final TextView snsTagText;
-        private final TextView postTitleText;
-        private final TextView dishCountryTagText;
-        private final TextView cookingTagsText;
-        private final ViewPager2 postViewPager;
-        private final TextView postDescText;
-        private final Button likeButton;
-        private final Button saveButton;
-
-        public PostViewHolder(@NonNull View itemView) {
-            super(itemView);
-            userImageView = itemView.findViewById(R.id.item_user_image);
-            userNameText = itemView.findViewById(R.id.item_user_name);
-            countryTagText = itemView.findViewById(R.id.item_country_tag);
-            postDateText = itemView.findViewById(R.id.item_post_date);
-            snsTagText = itemView.findViewById(R.id.item_sns_tag);
-            postTitleText = itemView.findViewById(R.id.item_post_title);
-            dishCountryTagText = itemView.findViewById(R.id.item_dish_country_tag);
-            cookingTagsText = itemView.findViewById(R.id.item_cooking_tags);
-            postViewPager = itemView.findViewById(R.id.item_post_view_pager);
-            postDescText = itemView.findViewById(R.id.item_post_description);
-            likeButton = itemView.findViewById(R.id.item_like_button);
-            saveButton = itemView.findViewById(R.id.item_save_button);
-        }
-
-        public void bind(Post post, OnPostClickListener clickListener, OnPostActionListener actionListener) {
-            userNameText.setText(post.getUserName());
-            countryTagText.setText(LanguageUtils.formatCountry(itemView.getContext(), post.getUserCountry()));
-            snsTagText.setText(post.getPrimarySnsPlatform());
-
-            // 投稿日時のフォーマット表示
-            if (post.getCreatedAt() > 0) {
-                SimpleDateFormat sdf = new SimpleDateFormat("yyyy/MM/dd", Locale.JAPAN);
-                postDateText.setText(sdf.format(new Date(post.getCreatedAt())));
-            } else {
-                postDateText.setText("");
+    private void loadAuthor(String id) {
+        if (id.isBlank() || names.containsKey(id) || !loading.add(id)) return;
+        users.loadProfile(id, new UserRepository.ProfileCallback() {
+            public void onSuccess(UserProfile profile) {
+                photos.put(id, profile.photoUrl);
+                complete(profile.displayName);
             }
-
-            String title = post.getTitle() != null && !post.getTitle().isEmpty()
-                    ? post.getTitle()
-                    : "無題の料理投稿";
-            postTitleText.setText(title);
-
-            // 料理の国バッジ表示（例: 🍽️ Italy 🇮🇹）
-            if (post.getCountry() != null && !post.getCountry().trim().isEmpty()) {
-                dishCountryTagText.setVisibility(View.VISIBLE);
-                dishCountryTagText.setText("🍽️ " + LanguageUtils.formatCountry(itemView.getContext(), post.getCountry()));
-            } else {
-                dishCountryTagText.setVisibility(View.GONE);
-            }
-
-            // 調理時間 ＆ 難易度タグ表示（言語別動的フォーマット）
-            String timeStr = LanguageUtils.formatCookingTime(itemView.getContext(), post.getCookingTime());
-            String diffStr = LanguageUtils.formatDifficulty(itemView.getContext(), post.getDifficulty());
-
-            StringBuilder tags = new StringBuilder();
-            if (!timeStr.isEmpty()) {
-                tags.append(timeStr);
-            }
-            if (!diffStr.isEmpty()) {
-                if (tags.length() > 0) tags.append(" | ");
-                tags.append(diffStr);
-            }
-
-            if (tags.length() > 0) {
-                cookingTagsText.setVisibility(View.VISIBLE);
-                cookingTagsText.setText(tags.toString());
-            } else {
-                cookingTagsText.setVisibility(View.GONE);
-            }
-
-            // 説明文のプレビュー表示ロジック（未入力時は非表示）
-            StringBuilder descBuilder = new StringBuilder();
-            if (post.getEpisode() != null && !post.getEpisode().trim().isEmpty()) {
-                descBuilder.append(post.getEpisode().trim());
-            } else if (post.getIngredients() != null && !post.getIngredients().trim().isEmpty()) {
-                descBuilder.append("【材料】\n").append(post.getIngredients().trim());
-            } else if (post.getSteps() != null && !post.getSteps().trim().isEmpty()) {
-                descBuilder.append("【手順】\n").append(post.getSteps().trim());
-            }
-
-            if (descBuilder.length() > 0) {
-                postDescText.setVisibility(View.VISIBLE);
-                postDescText.setText(descBuilder.toString());
-            } else {
-                postDescText.setVisibility(View.GONE);
-            }
-
-            // 左右スライド写真 (ViewPager2)
-            ImagePagerAdapter pagerAdapter = new ImagePagerAdapter(post.getImageUrls());
-            postViewPager.setAdapter(pagerAdapter);
-
-            // いいねボタン処理
-            updateLikeButtonState(post);
-            likeButton.setOnClickListener(v -> {
-                post.setLiked(!post.isLiked());
-                if (post.isLiked()) {
-                    post.setLikeCount(post.getLikeCount() + 1);
-                } else {
-                    post.setLikeCount(Math.max(0, post.getLikeCount() - 1));
+            public void onNotFound() { complete(""); }
+            public void onFailure() { loading.remove(id); }
+            private void complete(String name) {
+                loading.remove(id);
+                names.put(id, name == null ? "" : name);
+                for (int i = 0; i < posts.size(); i++) {
+                    if (posts.get(i).authorId.equals(id)) notifyItemChanged(i, "author");
                 }
-                FirebaseRepository.getInstance().updatePost(post);
-                updateLikeButtonState(post);
-                if (actionListener != null) actionListener.onActionChanged();
-            });
-
-            // ブックマーク保存ボタン処理
-            updateSaveButtonState(post);
-            saveButton.setOnClickListener(v -> {
-                post.setSaved(!post.isSaved());
-                FirebaseRepository.getInstance().updatePost(post);
-                updateSaveButtonState(post);
-                if (actionListener != null) actionListener.onActionChanged();
-            });
-
-            itemView.setOnClickListener(v -> {
-                if (clickListener != null) {
-                    clickListener.onPostClick(post);
-                }
-            });
-        }
-
-        private void updateLikeButtonState(Post post) {
-            Context ctx = itemView.getContext();
-            if (post.isLiked()) {
-                likeButton.setText(ctx.getString(R.string.btn_liked) + " " + post.getLikeCount());
-                likeButton.setTextColor(0xFFD32F2F);
-            } else {
-                likeButton.setText(ctx.getString(R.string.btn_like) + " " + post.getLikeCount());
-                likeButton.setTextColor(0xFFE53935);
             }
-        }
+        });
+    }
 
-        private void updateSaveButtonState(Post post) {
-            Context ctx = itemView.getContext();
-            if (post.isSaved()) {
-                saveButton.setText(ctx.getString(R.string.btn_saved));
-                saveButton.setTextColor(0xFFF57C00);
-            } else {
-                saveButton.setText(ctx.getString(R.string.btn_save));
-                saveButton.setTextColor(0xFFF57C00);
-            }
+    private void favoriteChanged(String id) {
+        for (int i = 0; i < posts.size(); i++) {
+            if (posts.get(i).id.equals(id)) notifyItemChanged(i, "favorite");
         }
     }
+
+    private void loadFavorite(String id) {
+        if (uid == null || saved.containsKey(id) || writing.contains(id) || !reading.add(id)) return;
+        int request = generation;
+        favorites.isFavorite(uid, id, new FavoriteRepository.StatusCallback() {
+            public void onLoaded(boolean favorite) {
+                if (request != generation) return;
+                reading.remove(id);
+                saved.put(id, favorite);
+                favoriteChanged(id);
+            }
+            public void onFailure() {
+                if (request != generation) return;
+                reading.remove(id);
+            }
+        });
+    }
+
+    private void toggle(FoodPostSummary post, View button) {
+        Context context = button.getContext();
+        if (uid == null) {
+            while (context instanceof ContextWrapper && !(context instanceof Activity)) {
+                context = ((ContextWrapper) context).getBaseContext();
+            }
+            if (context instanceof Activity) GuestGate.openLogin((Activity) context);
+            return;
+        }
+        String id = post.id;
+        if (!saved.containsKey(id)) {
+            loadFavorite(id);
+            Toast.makeText(context, R.string.favorite_update_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!writing.add(id)) return;
+        boolean next = !saved.get(id);
+        Context app = context.getApplicationContext();
+        button.setEnabled(false);
+        favorites.setFavorite(uid, id, next, ok -> {
+            writing.remove(id);
+            if (ok) saved.put(id, next);
+            favoriteChanged(id);
+            if (ok) {
+                Toast.makeText(app, next ? R.string.dish_saved : R.string.dish_unsaved, Toast.LENGTH_SHORT).show();
+                if (favoriteChangeListener != null) favoriteChangeListener.onChanged(post, next);
+            } else {
+                Toast.makeText(app, R.string.favorite_update_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    @Override public int getItemCount() { return posts.size(); }
+
+    @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        if (searchLayout) {
+            var search = ItemSearchPostBinding.inflate(inflater, parent, false);
+            return new Holder(ItemFoodPostBinding.bind(search.getRoot()), search);
+        }
+        return new Holder(ItemFoodPostBinding.inflate(inflater, parent, false), null);
+    }
+
+    @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
+        holder.bind(posts.get(position));
+    }
+
+    @Override public void onBindViewHolder(@NonNull Holder holder, int position, @NonNull List<Object> payloads) {
+        if (payloads.isEmpty() || holder.post != posts.get(position)) {
+            holder.bind(posts.get(position));
+            return;
+        }
+        if (payloads.contains("author")) holder.showAuthor();
+        if (payloads.contains("favorite")) holder.showFavorite();
+        if (payloads.contains("rating") || payloads.contains("favorite")) holder.showRating();
+    }
+
+    class Holder extends RecyclerView.ViewHolder {
+        final ItemFoodPostBinding b;
+        final ItemSearchPostBinding search;
+        FoodPostSummary post;
+
+        Holder(ItemFoodPostBinding binding, ItemSearchPostBinding search) {
+            super(binding.getRoot());
+            b = binding;
+            this.search = search;
+            if (search != null) {
+                search.searchAvatar.setOnClickListener(v -> search.postAuthor.performClick());
+                search.postAuthor.setOnClickListener(view -> {
+                    if (post.authorId.isBlank()) return;
+                    Intent intent = new Intent(view.getContext(), ProfileActivity.class);
+                    intent.putExtra(ProfileActivity.EXTRA_USER_ID, post.authorId);
+                    view.getContext().startActivity(intent);
+                });
+            }
+            b.getRoot().setOnClickListener(v -> listener.onPostClick(post));
+            b.postSaveButton.setOnClickListener(v -> toggle(post, v));
+        }
+
+        void showAuthor() {
+            if (search == null) return;
+            String name = names.getOrDefault(post.authorId, "");
+            search.postAuthor.setText(name.isBlank() ? itemView.getContext().getString(R.string.foodlink_member) : name);
+            Glide.with(search.searchAvatar).load(photos.get(post.authorId)).circleCrop()
+                    .placeholder(R.drawable.ic_nav_profile).error(R.drawable.ic_nav_profile).into(search.searchAvatar);
+        }
+
+        void showRating() {
+            var rating = ratings.get(post.id);
+            String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
+            b.postRating.setVisibility(label != null ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
+            if (label == null) {
+                loadRating(post);
+                return;
+            }
+            android.text.SpannableString line = new android.text.SpannableString(label);
+            if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
+                    ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
+            b.postRating.setText(line);
+        }
+
+        void showFavorite() {
+            boolean active = Boolean.TRUE.equals(saved.get(post.id));
+            b.postSaveButton.setEnabled(!writing.contains(post.id));
+            b.postSaveButton.setIconResource(active ? R.drawable.ic_bookmark_filled : R.drawable.ic_bookmark_outline);
+            int color = ContextCompat.getColor(itemView.getContext(), active
+                    ? R.color.foodlink_terracotta : R.color.foodlink_indigo);
+            b.postSaveButton.setIconTint(ColorStateList.valueOf(color));
+            b.postSaveButton.setContentDescription(itemView.getContext().getString(active ? R.string.saved : R.string.save_to_favorites));
+            loadFavorite(post.id);
+        }
+
+        void bind(FoodPostSummary value) {
+            post = value;
+            b.postTitle.setText(value.title);
+            var translation = new PostTranslation(translationBar).add(b.postTitle);
+            if (search != null) {
+                search.postLocalName.setText(value.story);
+                search.postLocalName.setVisibility(value.story.isBlank() ? View.GONE : View.VISIBLE);
+                translation.add(search.postLocalName);
+                showAuthor();
+                loadAuthor(value.authorId);
+            }
+            translation.start();
+            b.postCountry.setVisibility(value.countryCodes.isEmpty() ? View.GONE : View.VISIBLE);
+            b.postCountry.setText(value.countryCodes.isEmpty() ? "" : CountryNames.join(value.countryCodes, itemView.getResources().getConfiguration().getLocales().get(0)));
+            showFavorite();
+            showRating();
+            var photo = Glide.with(b.postImage).load(value.imageUrl).placeholder(R.drawable.ic_food_placeholder)
+                    .error(R.drawable.ic_food_placeholder);
+            photo.centerCrop().into(b.postImage);
+        }
+    }
+
+    public interface OnPostClickListener { void onPostClick(FoodPostSummary post); }
+    public interface FavoriteChangeListener { void onChanged(FoodPostSummary post, boolean favorite); }
 }
