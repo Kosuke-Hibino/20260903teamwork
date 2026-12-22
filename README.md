@@ -1,6 +1,6 @@
 # FoodLink
 
-世界の料理を写真で共有する Android アプリです。MVP の正式な画面構成と機能は [FoodLink.md](FoodLink.md) にまとめています。
+世界の料理を写真で共有する Android アプリです。
 
 ## 起動方法
 
