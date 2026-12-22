@@ -28,6 +28,8 @@ public final class SignUpActivity extends AppCompatActivity {
         error = findViewById(R.id.errorText); submit = findViewById(R.id.submitButton);
         findViewById(R.id.backButton).setOnClickListener(v -> finish());
         findViewById(R.id.toLoginButton).setOnClickListener(v -> startActivity(new Intent(this, LoginActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)));
+        findViewById(R.id.readTerms).setOnClickListener(v -> SettingsActivity.showTerms(this));
+        findViewById(R.id.readPrivacy).setOnClickListener(v -> SettingsActivity.showPrivacy(this));
         submit.setOnClickListener(v -> signUp());
     }
 
