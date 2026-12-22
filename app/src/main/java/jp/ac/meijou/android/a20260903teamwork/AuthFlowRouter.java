@@ -22,6 +22,8 @@ public final class AuthFlowRouter {
 
         FirebaseFirestore.getInstance().collection("users").document(user.getUid()).get()
                 .addOnCompleteListener(task -> {
+                    if (activity.isDestroyed() || activity.isFinishing()
+                            || !user.getUid().equals(FirebaseAuth.getInstance().getUid())) return;
                     if (!task.isSuccessful()) {
                         Toast.makeText(activity, R.string.user_settings_load_failed,
                                 Toast.LENGTH_LONG).show();

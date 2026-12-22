@@ -3,9 +3,6 @@ package jp.ac.meijou.android.a20260903teamwork;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import jp.ac.meijou.android.a20260903teamwork.databinding.ActivityProfileBinding;
 
 public class ProfileActivity extends AppCompatActivity {
@@ -15,11 +12,7 @@ public class ProfileActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         ActivityProfileBinding binding = ActivityProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(binding.profileActivityRoot, (view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-            return insets;
-        });
+        ScreenInsets.apply(this);
         binding.profileBackButton.setOnClickListener(view -> finish());
         String userId = getIntent().getStringExtra(EXTRA_USER_ID);
         if (userId == null || userId.isBlank()) { finish(); return; }

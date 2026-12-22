@@ -1,0 +1,32 @@
+<resources>
+    <string name="profile_account_label">アカウント</string>
+    <string name="profile_guest_title">お気に入りを、あなたの食卓に</string>
+    <string name="profile_guest_body">ログインすると料理を保存したり、好きな投稿者をフォローしたりできます。</string>
+    <string name="profile_guest_browse">料理を探す</string>
+    <string name="profile_handle_label">アカウントID</string>
+    <string name="profile_handle_hint">半角英小文字・数字・_ で3〜24文字</string>
+    <string name="profile_handle_taken">このIDはすでに使われています</string>
+    <string name="profile_social_label">SNSのリンク（任意）</string>
+    <string name="profile_social_hint">https:// で始まる公開用URL（最大3件）。空欄で保存すると削除できます。</string>
+    <string name="profile_social_failed">リンクを開けませんでした</string>
+    <string name="profile_follow">フォローする</string>
+    <string name="profile_following">フォロー中</string>
+    <string name="profile_followers">フォロワー</string>
+    <string name="profile_unfollow">フォローを解除</string>
+    <string name="profile_unfollow_question">フォローを解除しますか？</string>
+    <string name="profile_follow_failed">フォロー情報を更新できませんでした</string>
+    <string name="profile_follow_empty">フォロー中のユーザーはいません。</string>
+    <string name="profile_followers_empty">フォロワーはまだいません。</string>
+    <string name="profile_more_results">続きを読み込む</string>
+    <string name="profile_follow_close">閉じる</string>
+    <string name="profile_posts_tab">投稿</string>
+    <string name="profile_saved_tab">保存した料理</string>
+    <string name="profile_reports_tab">レビュー</string>
+    <string name="profile_account_actions">アカウントの操作</string>
+    <string name="profile_delete_account">アカウントを削除</string>
+    <string name="profile_logout_prompt">ログアウトしますか？</string>
+    <string name="profile_not_found">このアカウントは見つかりません。</string>
+    <string name="profile_public_explanation">保存したプロフィールは、ログインしていない人にも公開されます。</string>
+    <string name="profile_incomplete">プロフィールの初期設定が完了していません。</string>
+    <string name="profile_resume_setup">初期設定を再開</string>
+</resources>

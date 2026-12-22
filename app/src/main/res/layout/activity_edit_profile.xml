@@ -2,20 +2,55 @@
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/edit_profile_root"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/foodlink_warm_ivory" android:fillViewport="true">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="@dimen/screen_horizontal_padding" android:paddingTop="@dimen/space_2" android:paddingEnd="@dimen/screen_horizontal_padding" android:paddingBottom="@dimen/space_8">
-        <com.google.android.material.button.MaterialButton android:id="@+id/edit_profile_back_button" style="@style/Widget.FoodLink.Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back" />
+        <ImageButton android:id="@+id/edit_profile_back_button" style="@style/Widget.FoodLink.Back" />
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_3" android:text="@string/edit_profile" android:textAppearance="@style/TextAppearance.FoodLink.Title" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_2" android:text="@string/edit_profile_message" android:textAppearance="@style/TextAppearance.FoodLink.Body" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_2" android:text="@string/profile_public_explanation" android:textAppearance="@style/TextAppearance.FoodLink.Body" />
         <ImageView android:id="@+id/edit_profile_image" android:layout_width="112dp" android:layout_height="112dp" android:layout_gravity="center_horizontal" android:layout_marginTop="@dimen/space_6" android:contentDescription="@string/profile_image" android:scaleType="centerCrop" android:src="@drawable/ic_nav_profile" />
         <com.google.android.material.button.MaterialButton android:id="@+id/choose_profile_image_button" style="@style/Widget.FoodLink.Button.Secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal" android:layout_marginTop="@dimen/space_3" android:text="@string/choose_profile_image" />
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/edit_display_name_layout" style="@style/Widget.FoodLink.TextInputLayout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_6" android:hint="@string/display_name">
-            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edit_display_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPersonName" android:maxLength="50" />
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edit_display_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPersonName" android:maxLength="30" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/edit_handle_layout"
+            style="@style/Widget.FoodLink.TextInputLayout" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:hint="@string/profile_handle_label" app:prefixText="@" app:helperText="@string/profile_handle_hint">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edit_handle"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textNoSuggestions" android:maxLength="24" android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/edit_bio_layout" style="@style/Widget.FoodLink.TextInputLayout" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4" android:hint="@string/profile_bio" app:helperText="@string/profile_bio_help" app:counterEnabled="true" app:counterMaxLength="300">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/edit_bio" android:layout_width="match_parent" android:layout_height="120dp" android:gravity="top" android:inputType="textCapSentences|textMultiLine" android:maxLength="300" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout android:id="@+id/edit_residence_country_layout" style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4" android:hint="@string/residence_country">
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/edit_residence_country" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="none" />
+        <TextView style="@style/TextAppearance.FoodLink.InputLabel" android:layout_marginTop="@dimen/space_4"
+            android:labelFor="@id/edit_residence_country" android:text="@string/residence_country"/>
+        <TextView android:id="@+id/edit_residence_country" style="@style/Widget.FoodLink.Country"/>
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/edit_social_layout"
+            style="@style/Widget.FoodLink.TextInputLayout" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:hint="@string/profile_social_label" app:endIconMode="clear_text" app:helperText="@string/profile_social_hint">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edit_social"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textUri" android:maxLength="300" android:singleLine="true" />
         </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/edit_social2_layout"
+            style="@style/Widget.FoodLink.TextInputLayout" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:hint="@string/ui_social_two" app:endIconMode="clear_text" android:visibility="gone">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edit_social2"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textUri" android:maxLength="300" android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/edit_social3_layout"
+            style="@style/Widget.FoodLink.TextInputLayout" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:hint="@string/ui_social_three" app:endIconMode="clear_text" android:visibility="gone">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edit_social3"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:inputType="textUri" android:maxLength="300" android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <Button android:id="@+id/add_social" style="@style/Widget.FoodLink.Button.Text"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/ui_add_social" />
         <com.google.android.material.button.MaterialButton android:id="@+id/save_profile_button" style="@style/Widget.FoodLink.Button.Primary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_6" android:text="@string/save_profile" />
         <com.google.android.material.progressindicator.CircularProgressIndicator android:id="@+id/edit_profile_loading" android:layout_width="36dp" android:layout_height="36dp" android:layout_gravity="center_horizontal" android:layout_marginTop="@dimen/space_4" android:visibility="gone" />
     </LinearLayout>

@@ -1,26 +1,22 @@
 package jp.ac.meijou.android.a20260903teamwork;
 
+import java.util.Locale;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.Toast;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
+
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import jp.ac.meijou.android.a20260903teamwork.data.StorageRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
 import jp.ac.meijou.android.a20260903teamwork.databinding.ActivityEditProfileBinding;
 import jp.ac.meijou.android.a20260903teamwork.model.UserProfile;
-import jp.ac.meijou.android.a20260903teamwork.util.CountryNames;
 
 public class EditProfileActivity extends AppCompatActivity {
     private static final int MAX_BIO_LENGTH = 300;
@@ -29,10 +25,18 @@ public class EditProfileActivity extends AppCompatActivity {
     private final StorageRepository storageRepository = new StorageRepository();
     private FirebaseUser user;
     private Uri selectedImage;
+    private String residenceCode = "";
     private String currentPhotoUrl = "";
     private final ActivityResultLauncher<String> imagePicker = registerForActivityResult(
             new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) { selectedImage = uri; Glide.with(this).load(uri).circleCrop().into(binding.editProfileImage); }
+            });
+
+    private final androidx.activity.result.ActivityResultLauncher<android.content.Intent> countryPicker =
+            CountryPickerActivity.register(this, code -> {
+                residenceCode = code;
+                binding.editResidenceCountry.setError(null);
+                CountryPickerActivity.display(binding.editResidenceCountry, code);
             });
 
     @Override protected void onCreate(Bundle state) {
@@ -40,16 +44,23 @@ public class EditProfileActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         binding = ActivityEditProfileBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        ViewCompat.setOnApplyWindowInsetsListener(binding.editProfileRoot, (view, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom); return insets;
-        });
+        ScreenInsets.apply(this);
         user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user == null) { AuthFlowRouter.openAndClear(this, WelcomeActivity.class); return; }
-        ArrayAdapter<String> countries = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, CountryNames.LABELS);
-        binding.editResidenceCountry.setAdapter(countries);
+        if (user == null) { AuthFlowRouter.openAndClear(this, MainActivity.class); return; }
+        binding.editResidenceCountry.setOnClickListener(v -> countryPicker.launch(
+                CountryPickerActivity.intent(this, CountryPickerActivity.Mode.RESIDENCE, residenceCode)));
         binding.editProfileBackButton.setOnClickListener(view -> finish());
         binding.chooseProfileImageButton.setOnClickListener(view -> imagePicker.launch("image/*"));
+        binding.addSocial.setOnClickListener(v -> {
+            if (binding.editSocial2Layout.getVisibility() != android.view.View.VISIBLE) {
+                binding.editSocial2Layout.setVisibility(android.view.View.VISIBLE);
+                binding.editSocial2.requestFocus();
+            } else {
+                binding.editSocial3Layout.setVisibility(android.view.View.VISIBLE);
+                binding.addSocial.setVisibility(android.view.View.GONE);
+                binding.editSocial3.requestFocus();
+            }
+        });
         binding.saveProfileButton.setOnClickListener(view -> save());
         load();
     }
@@ -58,49 +69,120 @@ public class EditProfileActivity extends AppCompatActivity {
         setLoading(true);
         userRepository.loadProfile(user.getUid(), new UserRepository.ProfileCallback() {
             @Override public void onSuccess(UserProfile profile) {
+                if (isFinishing() || isDestroyed()) return;
                 currentPhotoUrl = profile.photoUrl;
+                binding.editHandle.setText(profile.accountId);
+                binding.editSocial.setText(profile.snsUrl);
+                binding.editSocial2.setText(profile.snsUrl2);
+                binding.editSocial3.setText(profile.snsUrl3);
+                if (!profile.snsUrl2.isEmpty()) binding.editSocial2Layout.setVisibility(android.view.View.VISIBLE);
+                if (!profile.snsUrl3.isEmpty()) {
+                    binding.editSocial3Layout.setVisibility(android.view.View.VISIBLE);
+                    binding.addSocial.setVisibility(android.view.View.GONE);
+                }
+                storageRepository.rememberImage(currentPhotoUrl);
                 binding.editDisplayName.setText(profile.displayName);
                 binding.editBio.setText(profile.bio);
-                binding.editResidenceCountry.setText(CountryNames.name(profile.residenceCountryCode), false);
+                residenceCode = profile.residenceCountryCode;
+                CountryPickerActivity.display(binding.editResidenceCountry, residenceCode);
                 Glide.with(EditProfileActivity.this).load(profile.photoUrl).placeholder(R.drawable.ic_nav_profile)
                         .error(R.drawable.ic_nav_profile).circleCrop()
-                        .diskCacheStrategy(DiskCacheStrategy.NONE).skipMemoryCache(true)
                         .into(binding.editProfileImage);
                 setLoading(false);
             }
             @Override public void onNotFound() { setLoading(false); }
-            @Override public void onFailure() { setLoading(false); Toast.makeText(EditProfileActivity.this, R.string.profile_load_failed, Toast.LENGTH_LONG).show(); }
+            @Override public void onFailure() {
+                if (isFinishing() || isDestroyed()) return;
+                Toast.makeText(EditProfileActivity.this, R.string.profile_load_failed, Toast.LENGTH_LONG).show();
+                finish();
+            }
         });
     }
 
     private void save() {
         String name = text(binding.editDisplayName);
         String bio = text(binding.editBio);
-        String residenceCode = CountryNames.codeFor(text(binding.editResidenceCountry));
+        String handle = text(binding.editHandle).toLowerCase(Locale.ROOT);
+        java.util.List<String> links = new java.util.ArrayList<>();
+        binding.editHandleLayout.setError(null);
+        binding.editSocialLayout.setError(null);
         binding.editDisplayNameLayout.setError(null); binding.editBioLayout.setError(null);
-        binding.editResidenceCountryLayout.setError(null);
+        binding.editResidenceCountry.setError(null);
+        if (name.length() > 30) { binding.editDisplayNameLayout.setError(getString(R.string.msg_name_limit)); return; }
         if (name.isBlank()) { binding.editDisplayNameLayout.setError(getString(R.string.error_display_name_required)); return; }
+        if (!UserRepository.validHandle(handle)) {
+            binding.editHandleLayout.setError(getString(R.string.profile_handle_hint));
+            binding.editHandle.requestFocus();
+            return;
+        }
+        for (var field : new com.google.android.material.textfield.TextInputLayout[]{
+                binding.editSocialLayout, binding.editSocial2Layout, binding.editSocial3Layout}) {
+            field.setError(null);
+            String link = text(field.getEditText());
+            if (link.isEmpty()) continue;
+            if (!UserRepository.validSocialLink(link) || links.contains(link)) {
+                field.setError(links.contains(link) ? getString(R.string.msg_duplicate) : getString(R.string.profile_social_hint));
+                field.getEditText().requestFocus();
+                return;
+            }
+            links.add(link);
+        }
         if (bio.length() > MAX_BIO_LENGTH) { binding.editBioLayout.setError(getString(R.string.error_bio_too_long)); return; }
-        if (residenceCode == null) { binding.editResidenceCountryLayout.setError(getString(R.string.error_country_required)); return; }
+        if (!CountryPickerActivity.valid(residenceCode)) { binding.editResidenceCountry.setError(getString(R.string.error_country_required)); return; }
         setLoading(true);
-        if (selectedImage == null) update(name, bio, residenceCode, currentPhotoUrl);
+        UserProfile draft = new UserProfile();
+        draft.uid = user.getUid();
+        draft.displayName = name;
+        draft.accountId = handle;
+        draft.bio = bio;
+        if (!links.isEmpty()) draft.snsUrl = links.get(0);
+        if (links.size() > 1) draft.snsUrl2 = links.get(1);
+        if (links.size() > 2) draft.snsUrl3 = links.get(2);
+        draft.residenceCountryCode = residenceCode;
+        draft.photoUrl = currentPhotoUrl;
+        if (selectedImage == null) update(draft);
         else storageRepository.uploadProfileImage(this, selectedImage, user.getUid(), new StorageRepository.UploadCallback() {
-            @Override public void onSuccess(String url) { update(name, bio, residenceCode, url); }
-            @Override public void onFailure() { setLoading(false); Toast.makeText(EditProfileActivity.this, R.string.profile_image_upload_failed, Toast.LENGTH_LONG).show(); }
+            @Override public void onSuccess(String url) {
+                draft.photoUrl = url;
+                update(draft);
+            }
+            @Override public void onFailure() {
+                storageRepository.finishUpload(user.getUid(), null, false, java.util.List.of());
+                if (isFinishing() || isDestroyed()) return;
+                setLoading(false);
+                Toast.makeText(EditProfileActivity.this, R.string.profile_image_upload_failed, Toast.LENGTH_LONG).show();
+            }
         });
     }
 
-    private void update(String name, String bio, String residence, String photo) {
-        userRepository.updateProfile(user.getUid(), name, bio, null, residence, photo, successful -> {
+    private void update(UserProfile draft) {
+        userRepository.updateProfile(draft).addOnCompleteListener(task -> {
+            boolean saved = task.isSuccessful() && Boolean.TRUE.equals(task.getResult());
+            if (selectedImage != null) storageRepository.finishUpload(user.getUid(), null, saved,
+                    java.util.Collections.singletonList(draft.photoUrl));
+            if (isFinishing() || isDestroyed()) return;
             setLoading(false);
-            if (successful) { Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show(); finish(); }
-            else Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show();
+            if (saved) {
+                Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
+                finish();
+            } else if (task.isSuccessful()) {
+                binding.editHandleLayout.setError(getString(R.string.profile_handle_taken));
+                binding.editHandle.requestFocus();
+            } else Toast.makeText(this, R.string.profile_save_failed, Toast.LENGTH_LONG).show();
         });
     }
 
     private String text(android.widget.EditText input) { return input.getText() == null ? "" : input.getText().toString().trim(); }
     private void setLoading(boolean loading) {
         binding.editProfileLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        binding.editDisplayName.setEnabled(!loading);
+        binding.editHandle.setEnabled(!loading);
+        binding.editBio.setEnabled(!loading);
+        binding.editResidenceCountry.setEnabled(!loading);
+        binding.editSocial.setEnabled(!loading);
+        binding.editSocial2.setEnabled(!loading);
+        binding.editSocial3.setEnabled(!loading);
+        binding.addSocial.setEnabled(!loading);
         binding.saveProfileButton.setEnabled(!loading); binding.chooseProfileImageButton.setEnabled(!loading);
     }
     @Override protected void onDestroy() { storageRepository.shutdown(); super.onDestroy(); }

@@ -9,10 +9,12 @@ public final class WelcomeActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
-            AuthFlowRouter.route(this, () -> {});
+            AuthFlowRouter.route(this, this::finish);
             return;
         }
         setContentView(R.layout.activity_welcome);
+        ScreenInsets.apply(this);
+        findViewById(R.id.keepBrowsing).setOnClickListener(v -> finish());
         findViewById(R.id.signUpButton).setOnClickListener(v -> startActivity(new Intent(this, SignUpActivity.class)));
         findViewById(R.id.loginButton).setOnClickListener(v -> startActivity(new Intent(this, LoginActivity.class)));
     }

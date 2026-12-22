@@ -1,172 +1,223 @@
 package jp.ac.meijou.android.a20260903teamwork;
 
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
+import android.widget.TextView;
+import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.GridLayoutManager;
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import java.util.List;
-import jp.ac.meijou.android.a20260903teamwork.data.PostRepository;
-import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
-import jp.ac.meijou.android.a20260903teamwork.data.BlockRepository;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import android.widget.Toast;
+import com.google.android.material.tabs.TabLayout;
+import com.google.firebase.auth.FirebaseAuth;
+import jp.ac.meijou.android.a20260903teamwork.data.FollowRepository;
+import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
 import jp.ac.meijou.android.a20260903teamwork.databinding.FragmentProfileBinding;
-import jp.ac.meijou.android.a20260903teamwork.model.FoodPostSummary;
 import jp.ac.meijou.android.a20260903teamwork.model.UserProfile;
 import jp.ac.meijou.android.a20260903teamwork.util.CountryNames;
 
 public class ProfileFragment extends Fragment {
     private static final String ARG_USER_ID = "user_id";
+    private static final String STATE_TAB = "tab";
+    private final UserRepository users = new UserRepository();
+    private final FollowRepository follows = new FollowRepository();
     private FragmentProfileBinding binding;
-    private final UserRepository userRepository = new UserRepository();
-    private final PostRepository postRepository = new PostRepository();
-    private PostAdapter adapter;
-    private String userId;
-    private String currentUserId;
-    private final BlockRepository blockRepository = new BlockRepository();
-    private boolean blocked;
-    private boolean ownProfile;
+    private String uid;
+    private boolean own;
+    private int tab;
+    private int generation;
+    private int countRequest;
+
+    public ProfileFragment() { super(R.layout.fragment_profile); }
 
     public static ProfileFragment newInstance(String userId) {
         ProfileFragment fragment = new ProfileFragment();
-        Bundle arguments = new Bundle();
-        arguments.putString(ARG_USER_ID, userId);
-        fragment.setArguments(arguments);
+        Bundle args = new Bundle();
+        args.putString(ARG_USER_ID, userId);
+        fragment.setArguments(args);
         return fragment;
     }
 
-    @Nullable @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
-                             @Nullable Bundle state) {
-        binding = FragmentProfileBinding.inflate(inflater, container, false);
-        return binding.getRoot();
-    }
-
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
-        if (currentUser == null) {
-            AuthFlowRouter.openAndClear(requireActivity(), WelcomeActivity.class);
+        binding = FragmentProfileBinding.bind(view);
+        binding.translationBar.restore(state);
+        View.OnClickListener settings = v -> startActivity(new Intent(requireContext(), SettingsActivity.class));
+        binding.guestSettings.setOnClickListener(settings);
+        String current = FirebaseAuth.getInstance().getUid();
+        uid = getArguments() == null ? current : getArguments().getString(ARG_USER_ID, current);
+        if (uid == null) {
+            binding.guestSettings.setVisibility(View.VISIBLE);
+            binding.guestContent.setVisibility(View.VISIBLE);
+            binding.guestLogin.setOnClickListener(v -> startActivity(new Intent(requireContext(), LoginActivity.class)));
+            binding.guestSignup.setOnClickListener(v -> startActivity(new Intent(requireContext(), SignUpActivity.class)));
+            binding.guestBrowse.setOnClickListener(v -> showExplore(requireActivity()));
             return;
         }
-        currentUserId = currentUser.getUid();
-        userId = getArguments() == null ? currentUser.getUid()
-                : getArguments().getString(ARG_USER_ID, currentUser.getUid());
-        ownProfile = currentUser.getUid().equals(userId);
-        binding.profileActions.setVisibility(ownProfile ? View.VISIBLE : View.GONE);
-        binding.logoutButton.setVisibility(ownProfile ? View.VISIBLE : View.GONE);
-        binding.profileSafetyActions.setVisibility(ownProfile ? View.GONE : View.VISIBLE);
-        adapter = new PostAdapter(userRepository, this::openPost);
-        binding.profilePostList.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        binding.profilePostList.setAdapter(adapter);
-        binding.editProfileButton.setOnClickListener(clicked ->
+        own = uid.equals(current);
+        binding.profileRetryButton.setOnClickListener(v -> load());
+        binding.profileResumeSetup.setOnClickListener(v ->
+                AuthFlowRouter.route(requireActivity(), () -> { if (binding != null) load(); }));
+        binding.profileErrorLogout.setVisibility(own ? View.VISIBLE : View.GONE);
+        binding.profileErrorLogout.setOnClickListener(v -> SettingsActivity.confirmLogout(requireActivity()));
+        binding.accountMenu.setVisibility(own ? View.VISIBLE : View.GONE);
+        binding.editProfileButton.setVisibility(own ? View.VISIBLE : View.GONE);
+        binding.editProfileButton.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), EditProfileActivity.class)));
-        binding.logoutButton.setOnClickListener(clicked -> {
-            FirebaseAuth.getInstance().signOut();
-            AuthFlowRouter.openAndClear(requireActivity(), WelcomeActivity.class);
-        });
-        binding.profileRetryButton.setOnClickListener(clicked -> load());
-        binding.reportUserButton.setOnClickListener(clicked ->
-                ReportDialog.show(requireContext(), "user", userId, userId));
-        binding.blockUserButton.setOnClickListener(clicked -> toggleBlock());
-        if (!ownProfile) blockRepository.isBlocked(currentUserId, userId, (value, successful) -> {
-            blocked = value; updateBlockButton();
+        binding.accountMenu.setOnClickListener(settings);
+        binding.followerCount.setOnClickListener(v -> showPeople(true));
+        getChildFragmentManager().setFragmentResultListener("follow_changed", getViewLifecycleOwner(),
+                (key, result) -> refreshCounts());
+        binding.followingCount.setOnClickListener(v -> showPeople(false));
+
+        TabLayout tabs = binding.profileTabs;
+        tabs.addTab(tabs.newTab().setText(R.string.profile_posts_tab));
+        if (own) tabs.addTab(tabs.newTab().setText(R.string.profile_saved_tab));
+        tabs.addTab(tabs.newTab().setText(R.string.profile_reports_tab));
+        tab = state == null ? 0 : state.getInt(STATE_TAB);
+        if (tab >= tabs.getTabCount()) tab = 0;
+        tabs.selectTab(tabs.getTabAt(tab));
+        tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+            @Override public void onTabSelected(TabLayout.Tab selected) { showPage(selected.getPosition()); }
+            @Override public void onTabUnselected(TabLayout.Tab selected) {}
+            @Override public void onTabReselected(TabLayout.Tab selected) { binding.profileHeader.setExpanded(true); }
         });
     }
 
-    @Override public void onResume() { super.onResume(); if (userId != null) load(); }
+    static void showExplore(android.app.Activity host) {
+        if (host instanceof MainActivity main) main.selectTab(R.id.navigation_explore);
+        else AuthFlowRouter.openAndClear(host, MainActivity.class);
+    }
+
+    TranslationBar translationBar() { return binding.translationBar; }
+
+    private void showPage(int position) {
+        if (getChildFragmentManager().isStateSaved()) return;
+        tab = position;
+        Fragment page;
+        if (position == 0) page = ProfilePostsFragment.forUser(uid);
+        else if (own && position == 1) page = new FavoritesFragment();
+        else page = MadeItFragment.forAuthor(uid);
+        getChildFragmentManager().beginTransaction()
+                .replace(R.id.profile_page, page).commit();
+    }
+
+    @Override public void onSaveInstanceState(@NonNull Bundle out) {
+        super.onSaveInstanceState(out);
+        if (binding != null) binding.translationBar.save(out);
+        out.putInt(STATE_TAB, tab);
+    }
+
+    @Override public void onResume() {
+        super.onResume();
+        binding.translationBar.refreshSetting();
+        if (uid != null) load();
+    }
 
     private void load() {
-        binding.profileLoading.setVisibility(View.VISIBLE);
+        int request = ++generation;
+        if (binding.profileContent.getVisibility() != View.VISIBLE) {
+            binding.profileLoading.setVisibility(View.VISIBLE);
+        }
         binding.profileError.setVisibility(View.GONE);
-        binding.profileContent.setVisibility(View.GONE);
-        userRepository.loadProfile(userId, new UserRepository.ProfileCallback() {
-            @Override public void onSuccess(UserProfile profile) { if (binding != null) { bindProfile(profile); loadPosts(); } }
-            @Override public void onNotFound() { showError(); }
-            @Override public void onFailure() { showError(); }
+        binding.profileResumeSetup.setVisibility(View.GONE);
+        binding.profileRetryButton.setVisibility(View.VISIBLE);
+        users.loadProfile(uid, new UserRepository.ProfileCallback() {
+            @Override public void onSuccess(UserProfile profile) {
+                if (request != generation || binding == null) return;
+                if (own && !profile.onboardingCompleted) {
+                    showIncompleteProfile();
+                    return;
+                }
+                bindProfile(profile);
+                if (getChildFragmentManager().findFragmentById(R.id.profile_page) == null) showPage(tab);
+            }
+            @Override public void onNotFound() {
+                if (request != generation || binding == null) return;
+                if (own) showIncompleteProfile();
+                else showError(R.string.profile_not_found);
+            }
+            @Override public void onFailure() { if (request == generation) showError(R.string.profile_load_failed); }
         });
     }
 
-    private void bindProfile(UserProfile profile) {
-        if (binding == null) return;
-        binding.profileName.setText(profile.displayName.isBlank()
-                ? getString(R.string.foodlink_member) : profile.displayName);
-        binding.profileBio.setText(profile.bio.isBlank()
-                ? getString(R.string.profile_bio_empty) : profile.bio);
-        binding.profileResidence.setText(getString(R.string.profile_lives_in,
-                CountryNames.name(profile.residenceCountryCode)));
-        Glide.with(this).load(profile.photoUrl).placeholder(R.drawable.ic_nav_profile)
-                .error(R.drawable.ic_nav_profile).circleCrop()
-                .diskCacheStrategy(DiskCacheStrategy.NONE).skipMemoryCache(true)
-                .into(binding.profileImage);
+    private void bindProfile(UserProfile p) {
         binding.profileLoading.setVisibility(View.GONE);
         binding.profileContent.setVisibility(View.VISIBLE);
+        binding.profileName.setText(p.displayName.isBlank() ? getString(R.string.foodlink_member) : p.displayName);
+        binding.profileHandle.setVisibility(p.accountId.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.profileHandle.setText("@" + p.accountId);
+        binding.profileBio.setVisibility(p.bio.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.profileBio.setText(p.bio);
+        new PostTranslation(binding.translationBar).add(binding.profileBio).start();
+        binding.profileBio.setOnClickListener(v -> new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.profile_bio).setMessage(binding.profileBio.getText())
+                .setPositiveButton(android.R.string.ok, null).show());
+        binding.profileResidence.setText(getString(R.string.profile_lives_in, CountryNames.name(p.residenceCountryCode, getResources().getConfiguration().getLocales().get(0))));
+        bindSocial(binding.profileSocial, p.snsUrl);
+        bindSocial(binding.profileSocial2, p.snsUrl2);
+        bindSocial(binding.profileSocial3, p.snsUrl3);
+        Glide.with(this).load(p.photoUrl).placeholder(R.drawable.ic_nav_profile)
+                .error(R.drawable.ic_nav_profile).circleCrop().into(binding.profileImage);
+        refreshCounts();
+        if (!own) FollowButton.bind(requireActivity(), binding.followButton, uid, this::refreshCounts);
     }
 
-    private void loadPosts() {
-        binding.profilePostsLoading.setVisibility(View.VISIBLE);
-        postRepository.loadByAuthor(userId, new PostRepository.AuthorPostsCallback() {
-            @Override public void onSuccess(List<FoodPostSummary> posts) {
-                if (binding == null) return;
-                binding.profilePostsLoading.setVisibility(View.GONE);
-                adapter.replaceAll(posts);
-                binding.profilePostList.setVisibility(posts.isEmpty() ? View.GONE : View.VISIBLE);
-                binding.profilePostsEmpty.setVisibility(posts.isEmpty() ? View.VISIBLE : View.GONE);
-                binding.profilePostCount.setText(getResources().getQuantityString(
-                        R.plurals.profile_post_count, posts.size(), posts.size()));
-                binding.profilePostsStat.setText(posts.size() + "\n投稿");
-            }
-            @Override public void onFailure() {
-                if (binding == null) return;
-                binding.profilePostsLoading.setVisibility(View.GONE);
-                binding.profilePostsEmpty.setVisibility(View.VISIBLE);
-                binding.profilePostsEmpty.setText(R.string.profile_posts_load_failed);
-            }
+    private void refreshCounts() {
+        if (binding == null) return;
+        boolean signedIn = FirebaseAuth.getInstance().getUid() != null;
+        binding.followCounts.setVisibility(signedIn ? View.VISIBLE : View.GONE);
+        if (!signedIn) return;
+        int request = ++countRequest;
+        bindCount(binding.followerCount, true, R.string.profile_followers, request);
+        bindCount(binding.followingCount, false, R.string.profile_following, request);
+    }
+
+    private void bindCount(TextView target, boolean followers, int label, int request) {
+        String name = getString(label);
+        target.setText(name);
+        follows.count(uid, followers).addOnSuccessListener(number -> {
+            if (binding != null && request == countRequest) target.setText(number + "  " + name);
         });
     }
 
-    private void openPost(FoodPostSummary post) {
-        Intent intent = new Intent(requireContext(), PostDetailActivity.class);
-        intent.putExtra(PostDetailActivity.EXTRA_POST_ID, post.id);
-        startActivity(intent);
+    private void showPeople(boolean followers) {
+        FollowListDialog.forUser(uid, followers, binding.profileName.getText().toString()).show(getChildFragmentManager(), "people");
     }
 
-    private void showError() {
+    private void showIncompleteProfile() {
+        showError(R.string.profile_incomplete);
+        binding.profileRetryButton.setVisibility(View.GONE);
+        binding.profileResumeSetup.setVisibility(View.VISIBLE);
+    }
+
+    private void showError(int message) {
         if (binding == null) return;
         binding.profileLoading.setVisibility(View.GONE);
         binding.profileContent.setVisibility(View.GONE);
         binding.profileError.setVisibility(View.VISIBLE);
+        binding.profileErrorMessage.setText(message);
     }
 
-    private void toggleBlock() {
-        if (blocked) { updateBlock(false); return; }
-        new MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.block_user_title)
-                .setMessage(R.string.block_user_message).setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.block_user, (dialog, which) -> updateBlock(true)).show();
+    @Override public void onDestroyView() {
+        generation++;
+        countRequest++;
+        binding = null;
+        super.onDestroyView();
     }
 
-    private void updateBlock(boolean value) {
-        binding.blockUserButton.setEnabled(false);
-        blockRepository.setBlocked(currentUserId, userId, value, successful -> {
-            if (binding == null) return;
-            binding.blockUserButton.setEnabled(true);
-            if (successful) { blocked = value; updateBlockButton(); Toast.makeText(requireContext(), R.string.block_updated, Toast.LENGTH_SHORT).show(); }
-            else Toast.makeText(requireContext(), R.string.block_update_failed, Toast.LENGTH_LONG).show();
+    private void bindSocial(android.widget.TextView view, String url) {
+        view.setVisibility(url.isEmpty() ? View.GONE : View.VISIBLE);
+        view.setText(url);
+        view.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                Toast.makeText(requireContext(), R.string.profile_social_failed, Toast.LENGTH_SHORT).show();
+            }
         });
     }
-
-    private void updateBlockButton() {
-        if (binding != null) { binding.blockUserButton.setText(blocked ? R.string.unblock_user : R.string.block_user); }
-    }
-
-    @Override public void onDestroyView() { binding = null; super.onDestroyView(); }
 }

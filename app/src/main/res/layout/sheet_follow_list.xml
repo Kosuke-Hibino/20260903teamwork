@@ -1,0 +1,32 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical">
+    <com.google.android.material.bottomsheet.BottomSheetDragHandleView
+        android:layout_width="match_parent" android:layout_height="32dp"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:paddingStart="20dp" android:paddingEnd="8dp">
+        <TextView android:id="@+id/owner" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:maxLines="1" android:ellipsize="end"
+            android:textStyle="bold" android:textSize="19sp" android:textColor="@color/foodlink_charcoal"/>
+        <ImageButton android:id="@+id/close" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_search_clear"
+            android:contentDescription="@string/profile_follow_close"/>
+    </LinearLayout>
+    <com.google.android.material.tabs.TabLayout android:id="@+id/tabs"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:tabIndicatorFullWidth="false" app:tabIndicatorColor="@color/foodlink_terracotta"
+        app:tabSelectedTextColor="@color/foodlink_charcoal" app:tabTextColor="@color/foodlink_warm_gray"
+        android:background="@android:color/transparent">
+        <com.google.android.material.tabs.TabItem android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/profile_following"/>
+        <com.google.android.material.tabs.TabItem android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/profile_followers"/>
+    </com.google.android.material.tabs.TabLayout>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/foodlink_outline"/>
+    <androidx.core.widget.NestedScrollView android:id="@+id/scroll"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:id="@+id/body" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="10dp"/>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

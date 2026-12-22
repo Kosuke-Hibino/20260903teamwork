@@ -22,29 +22,30 @@ public final class SignUpActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         setContentView(R.layout.activity_sign_up);
+        ScreenInsets.apply(this);
         email = findViewById(R.id.emailInput);
         password = findViewById(R.id.passwordInput); terms = findViewById(R.id.termsCheck);
         error = findViewById(R.id.errorText); submit = findViewById(R.id.submitButton);
         findViewById(R.id.backButton).setOnClickListener(v -> finish());
-        findViewById(R.id.toLoginButton).setOnClickListener(v -> startActivity(new Intent(this, LoginActivity.class)));
+        findViewById(R.id.toLoginButton).setOnClickListener(v -> startActivity(new Intent(this, LoginActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)));
         submit.setOnClickListener(v -> signUp());
     }
 
     private void signUp() {
         String emailValue = email.getText().toString().trim(), passwordValue = password.getText().toString();
         hideError();
-        if (!Patterns.EMAIL_ADDRESS.matcher(emailValue).matches()) { showError("正しいメールアドレスを入力してください。"); return; }
-        if (passwordValue.length() < 8) { showError("パスワードは8文字以上で入力してください。"); return; }
-        if (!terms.isChecked()) { showError("利用規約とプライバシーポリシーへの同意が必要です。"); return; }
+        if (!Patterns.EMAIL_ADDRESS.matcher(emailValue).matches()) { showError(getString(R.string.msg_invalid_email)); return; }
+        if (passwordValue.length() < 8) { showError(getString(R.string.msg_short_password)); return; }
+        if (!terms.isChecked()) { showError(getString(R.string.msg_agree)); return; }
         setLoading(true);
         FirebaseAuth.getInstance().createUserWithEmailAndPassword(emailValue, passwordValue).addOnCompleteListener(task -> {
-            if (!task.isSuccessful()) { setLoading(false); showError(AuthErrors.message(task.getException())); return; }
-            setLoading(false);
-            AuthFlowRouter.route(this, () -> setLoading(false));
+            if (!task.isSuccessful()) { setLoading(false); showError(AuthErrors.message(this, task.getException())); return; }
+            // A new email account has no profile yet.
+            if (!isDestroyed() && !isFinishing()) AuthFlowRouter.openAndClear(this, OnboardingActivity.class);
         });
     }
 
-    private void setLoading(boolean loading) { submit.setEnabled(!loading); submit.setText(loading ? "作成中…" : "アカウントを作成"); }
+    private void setLoading(boolean loading) { submit.setEnabled(!loading); submit.setText(loading ? getString(R.string.msg_registering) : getString(R.string.create_account)); }
     private void hideError() { error.setVisibility(View.GONE); }
     private void showError(String message) { error.setText(message); error.setVisibility(View.VISIBLE); }
 }
