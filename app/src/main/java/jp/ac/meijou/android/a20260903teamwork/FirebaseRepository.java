@@ -13,7 +13,7 @@ import java.util.Random;
 /**
  * 【データリポジトリ / Firestore ＆ メモリ両対応データ管理クラス】
  * Firebase Firestore (リアルタイムDB) と直接連携。
- * 初期サンプル投稿データの維持、およびプロフィール（名前・国）変更時の過去投稿一括自動更新を担当
+ * 料理の国 (country) と投稿者の国 (userCountry) の両方に対応した国別フィルター機能を保持
  */
 public class FirebaseRepository {
 
@@ -243,7 +243,7 @@ public class FirebaseRepository {
     }
 
     /**
-     * キーワード検索、国別、調理時間、難易度、保存フィルター、並び替えの統合クエリ処理（日英両言語対応）
+     * キーワード検索、国別（料理の国 p.getCountry() または 投稿者の国 p.getUserCountry()）、調理時間、難易度、保存フィルター、並び替えの統合クエリ処理
      */
     public List<Post> filterAndSortPosts(String query, String country, String cookingTimeFilter, String difficultyFilter, boolean onlySaved, int sortOption) {
         List<Post> result = new ArrayList<>();
@@ -252,23 +252,37 @@ public class FirebaseRepository {
                 continue;
             }
 
-            // 国名マッチ（日本語・英語・絵文字の完全吸収対応）
+            // 国名マッチ（料理の国 p.getCountry() または 投稿者の国 p.getUserCountry() の両方でヒット対応）
             boolean isAllCountry = country == null || country.isEmpty()
                     || country.contains("すべて") || country.contains("All");
 
             boolean matchCountry = isAllCountry;
-            if (!isAllCountry && p.getCountry() != null) {
-                // 部分一致判定
-                if (country.contains("日本") || country.contains("Japan")) matchCountry = p.getCountry().contains("日本") || p.getCountry().contains("Japan");
-                else if (country.contains("イタリア") || country.contains("Italy")) matchCountry = p.getCountry().contains("イタリア") || p.getCountry().contains("Italy");
-                else if (country.contains("フランス") || country.contains("France")) matchCountry = p.getCountry().contains("フランス") || p.getCountry().contains("France");
-                else if (country.contains("中国") || country.contains("China")) matchCountry = p.getCountry().contains("中国") || p.getCountry().contains("China");
-                else if (country.contains("韓国") || country.contains("Korea")) matchCountry = p.getCountry().contains("韓国") || p.getCountry().contains("Korea");
-                else if (country.contains("メキシコ") || country.contains("Mexico")) matchCountry = p.getCountry().contains("メキシコ") || p.getCountry().contains("Mexico");
-                else if (country.contains("インド") || country.contains("India")) matchCountry = p.getCountry().contains("インド") || p.getCountry().contains("India");
-                else if (country.contains("タイ") || country.contains("Thailand")) matchCountry = p.getCountry().contains("タイ") || p.getCountry().contains("Thailand");
-                else if (country.contains("アメリカ") || country.contains("USA")) matchCountry = p.getCountry().contains("アメリカ") || p.getCountry().contains("USA");
-                else matchCountry = p.getCountry().toLowerCase().contains(country.toLowerCase());
+            if (!isAllCountry) {
+                String dishC = p.getCountry() != null ? p.getCountry() : "";
+                String userC = p.getUserCountry() != null ? p.getUserCountry() : "";
+
+                if (country.contains("日本") || country.contains("Japan")) {
+                    matchCountry = dishC.contains("日本") || dishC.contains("Japan") || userC.contains("日本") || userC.contains("Japan");
+                } else if (country.contains("イタリア") || country.contains("Italy")) {
+                    matchCountry = dishC.contains("イタリア") || dishC.contains("Italy") || userC.contains("イタリア") || userC.contains("Italy");
+                } else if (country.contains("フランス") || country.contains("France")) {
+                    matchCountry = dishC.contains("フランス") || dishC.contains("France") || userC.contains("フランス") || userC.contains("France");
+                } else if (country.contains("中国") || country.contains("China")) {
+                    matchCountry = dishC.contains("中国") || dishC.contains("China") || userC.contains("中国") || userC.contains("China");
+                } else if (country.contains("韓国") || country.contains("Korea")) {
+                    matchCountry = dishC.contains("韓国") || dishC.contains("Korea") || userC.contains("韓国") || userC.contains("Korea");
+                } else if (country.contains("メキシコ") || country.contains("Mexico")) {
+                    matchCountry = dishC.contains("メキシコ") || dishC.contains("Mexico") || userC.contains("メキシコ") || userC.contains("Mexico");
+                } else if (country.contains("インド") || country.contains("India")) {
+                    matchCountry = dishC.contains("インド") || dishC.contains("India") || userC.contains("インド") || userC.contains("India");
+                } else if (country.contains("タイ") || country.contains("Thailand")) {
+                    matchCountry = dishC.contains("タイ") || dishC.contains("Thailand") || userC.contains("タイ") || userC.contains("Thailand");
+                } else if (country.contains("アメリカ") || country.contains("USA")) {
+                    matchCountry = dishC.contains("アメリカ") || dishC.contains("USA") || userC.contains("アメリカ") || userC.contains("USA");
+                } else {
+                    String queryLower = country.toLowerCase();
+                    matchCountry = dishC.toLowerCase().contains(queryLower) || userC.toLowerCase().contains(queryLower);
+                }
             }
 
             // 調理時間マッチ（日英吸収）
