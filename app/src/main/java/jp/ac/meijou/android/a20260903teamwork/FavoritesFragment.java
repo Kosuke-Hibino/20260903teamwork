@@ -51,14 +51,15 @@ public class FavoritesFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
         currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) {
-            AuthFlowRouter.openAndClear(requireActivity(), WelcomeActivity.class);
+            AuthFlowRouter.openAndClear(requireActivity(), MainActivity.class);
             return;
         }
-        adapter = new PostAdapter(userRepository, post -> {
+        adapter = new PostAdapter(((ProfileFragment) requireParentFragment()).translationBar(),
+                userRepository, post -> {
             Intent intent = new Intent(requireContext(), PostDetailActivity.class);
             intent.putExtra(PostDetailActivity.EXTRA_POST_ID, post.id);
             startActivity(intent);
-        }, (post, favorite) -> { if (!favorite) refresh(); });
+        }, (post, favorite) -> { if (!favorite && binding != null) refresh(); });
         GridLayoutManager layoutManager = new GridLayoutManager(requireContext(), 2);
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override public int getSpanSize(int position) { return 1; }
@@ -78,7 +79,7 @@ public class FavoritesFragment extends Fragment {
         binding.favoritesRefresh.setOnRefreshListener(this::refresh);
         binding.favoritesRetryButton.setOnClickListener(clicked -> refresh());
         binding.findFoodButton.setOnClickListener(clicked ->
-                ((MainActivity) requireActivity()).selectTab(R.id.navigation_home));
+                ProfileFragment.showExplore(requireActivity()));
         initialized = true;
     }
 

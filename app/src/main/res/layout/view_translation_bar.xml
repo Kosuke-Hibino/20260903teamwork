@@ -1,0 +1,11 @@
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@+id/translation_badge" android:layout_width="wrap_content"
+        android:layout_height="16dp" android:adjustViewBounds="true"
+        android:src="@drawable/google_translate_badge" android:contentDescription="@string/translation_credit"/>
+    <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1"/>
+    <TextView android:id="@+id/translation_action" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center"
+        android:paddingStart="14dp" android:paddingEnd="14dp" android:maxLines="1"
+        android:textSize="13sp" android:textColor="@color/foodlink_charcoal"
+        android:background="@drawable/bg_translation_action" android:focusable="true"/>
+</merge>

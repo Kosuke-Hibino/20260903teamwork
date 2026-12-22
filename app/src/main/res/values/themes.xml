@@ -102,7 +102,7 @@
     <style name="Widget.FoodLink.Card" parent="Widget.Material3.CardView.Elevated">
         <item name="cardBackgroundColor">@color/foodlink_surface</item>
         <item name="cardCornerRadius">@dimen/corner_card</item>
-        <item name="cardElevation">1dp</item>
+        <item name="cardElevation">0dp</item>
     </style>
 
     <style name="Widget.FoodLink.Card.Outlined" parent="Widget.Material3.CardView.Outlined">
@@ -128,13 +128,13 @@
 
     <style name="Widget.FoodLink.ScreenHeader" parent="">
         <item name="android:background">@color/foodlink_surface</item>
-        <item name="android:elevation">2dp</item>
+        <item name="android:elevation">0dp</item>
         <item name="android:minHeight">64dp</item>
     </style>
 
     <style name="Widget.FoodLink.ScreenFooter" parent="">
         <item name="android:background">@color/foodlink_surface</item>
-        <item name="android:elevation">8dp</item>
+        <item name="android:elevation">1dp</item>
     </style>
 
     <style name="Widget.FoodLink.CountryShortcut" parent="TextAppearance.FoodLink.Meta">
@@ -206,5 +206,13 @@
     </style>
     <style name="Widget.FoodLink.StepLine" parent="">
         <item name="android:layout_width">54dp</item><item name="android:layout_height">2dp</item><item name="android:background">@color/foodlink_outline</item>
+    </style>
+    <style name="Widget.FoodLink.Back" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:contentDescription">@string/back</item>
+        <item name="android:src">@drawable/ic_back</item>
+        <item name="android:scaleType">center</item>
     </style>
 </resources>

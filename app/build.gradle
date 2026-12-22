@@ -43,6 +43,8 @@ dependencies {
     implementation libs.firebase.firestore
     implementation libs.firebase.storage
     implementation libs.glide
+    implementation 'com.google.mlkit:translate:17.0.3'
+    implementation 'com.google.mlkit:language-id:17.0.6'
     coreLibraryDesugaring libs.desuger.jdk.libs
     implementation libs.activity.ktx
     implementation libs.appcompat
