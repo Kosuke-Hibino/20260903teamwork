@@ -28,6 +28,7 @@ public class FirebaseRepository {
     private FirebaseRepository() {
         initFirebaseIfPossible();
         initDummyData();
+        seedSamplePostsToFirestore();
         fetchPostsFromFirestore();
     }
 
@@ -100,9 +101,9 @@ public class FirebaseRepository {
     }
 
     /**
-     * サンプル投稿データを Firestore へ初期保存
+     * サンプル投稿データを Firestore へ直接書き込み・同期（例データをFirestoreへ一括追加）
      */
-    private void seedSamplePostsToFirestore() {
+    public void seedSamplePostsToFirestore() {
         if (!isFirebaseAvailable || firestore == null) return;
         for (Post p : dummyPosts) {
             try {
