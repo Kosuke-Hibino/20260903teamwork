@@ -129,18 +129,22 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
                 cookingTagsText.setVisibility(View.GONE);
             }
 
-            // 説明文のプレビュー表示ロジック
+            // 説明文のプレビュー表示ロジック（未入力時は「詳細説明なし」を出さず非表示化して写真のみ表示）
             StringBuilder descBuilder = new StringBuilder();
-            if (post.getEpisode() != null && !post.getEpisode().isEmpty()) {
-                descBuilder.append(post.getEpisode());
-            } else if (post.getIngredients() != null && !post.getIngredients().isEmpty()) {
-                descBuilder.append("【材料】\n").append(post.getIngredients());
-            } else if (post.getSteps() != null && !post.getSteps().isEmpty()) {
-                descBuilder.append("【手順】\n").append(post.getSteps());
-            } else {
-                descBuilder.append("詳細説明なし");
+            if (post.getEpisode() != null && !post.getEpisode().trim().isEmpty()) {
+                descBuilder.append(post.getEpisode().trim());
+            } else if (post.getIngredients() != null && !post.getIngredients().trim().isEmpty()) {
+                descBuilder.append("【材料】\n").append(post.getIngredients().trim());
+            } else if (post.getSteps() != null && !post.getSteps().trim().isEmpty()) {
+                descBuilder.append("【手順】\n").append(post.getSteps().trim());
             }
-            postDescText.setText(descBuilder.toString());
+
+            if (descBuilder.length() > 0) {
+                postDescText.setVisibility(View.VISIBLE);
+                postDescText.setText(descBuilder.toString());
+            } else {
+                postDescText.setVisibility(View.GONE);
+            }
 
             // 左右スライド写真 (ViewPager2)
             ImagePagerAdapter pagerAdapter = new ImagePagerAdapter(post.getImageUrls());

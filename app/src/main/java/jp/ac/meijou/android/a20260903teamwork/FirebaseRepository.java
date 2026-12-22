@@ -1,12 +1,9 @@
 package jp.ac.meijou.android.a20260903teamwork;
 
-import android.net.Uri;
 import android.util.Log;
 
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -14,9 +11,9 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * 【データリポジトリ / Firebase ＆ メモリ両対応データ管理クラス】
- * Firebase Firestore (リアルタイムDB) ＆ Firebase Storage (画像保存) と連携。
- * `google-services.json` 未配置時は自動的にインメモリ同期で安全に動作するハイブリッド構造
+ * 【データリポジトリ / Firestore ＆ メモリ両対応データ管理クラス】
+ * Firebase Firestore (リアルタイムDB) と直接連携。
+ * 初期サンプル投稿データの維持、およびプロフィール（名前・国）変更時の過去投稿一括自動更新を担当
  */
 public class FirebaseRepository {
 
@@ -26,7 +23,6 @@ public class FirebaseRepository {
     private User currentUser;
 
     private FirebaseFirestore firestore;
-    private FirebaseStorage storage;
     private boolean isFirebaseAvailable = false;
 
     private FirebaseRepository() {
@@ -36,14 +32,13 @@ public class FirebaseRepository {
     }
 
     /**
-     * Firebase の初期化試行（google-services.json 配置時に有効化）
+     * Firebase の初期化試行（google-services.json 配置時に自動有効化）
      */
     private void initFirebaseIfPossible() {
         try {
             firestore = FirebaseFirestore.getInstance();
-            storage = FirebaseStorage.getInstance();
             isFirebaseAvailable = true;
-            Log.d(TAG, "Firebase initialized successfully!");
+            Log.d(TAG, "Firebase Firestore initialized successfully!");
         } catch (Exception e) {
             isFirebaseAvailable = false;
             Log.w(TAG, "Firebase not initialized (google-services.json missing). Running in memory mode.", e);
@@ -61,7 +56,7 @@ public class FirebaseRepository {
     }
 
     /**
-     * Firestore から投稿一覧をリアルタイム同期・取得
+     * Firestore から投稿一覧をリアルタイムマージ・取得（初期サンプル投稿を消さずに保持＆同期）
      */
     public void fetchPostsFromFirestore() {
         if (!isFirebaseAvailable || firestore == null) return;
@@ -72,14 +67,31 @@ public class FirebaseRepository {
                         if (error != null || value == null) return;
                         List<Post> fetchedList = new ArrayList<>();
                         for (DocumentSnapshot doc : value.getDocuments()) {
-                            Post p = doc.toObject(Post.class);
-                            if (p != null) {
-                                fetchedList.add(p);
+                            try {
+                                Post p = doc.toObject(Post.class);
+                                if (p != null && p.getId() != null) {
+                                    fetchedList.add(p);
+                                }
+                            } catch (Exception e) {
+                                Log.e(TAG, "Failed to parse post document: " + doc.getId(), e);
                             }
                         }
                         if (!fetchedList.isEmpty()) {
-                            dummyPosts.clear();
-                            dummyPosts.addAll(fetchedList);
+                            for (Post fetched : fetchedList) {
+                                boolean exists = false;
+                                for (int i = 0; i < dummyPosts.size(); i++) {
+                                    if (fetched.getId().equals(dummyPosts.get(i).getId())) {
+                                        dummyPosts.set(i, fetched);
+                                        exists = true;
+                                        break;
+                                    }
+                                }
+                                if (!exists) {
+                                    dummyPosts.add(0, fetched);
+                                }
+                            }
+                        } else {
+                            seedSamplePostsToFirestore();
                         }
                     });
         } catch (Exception e) {
@@ -88,36 +100,16 @@ public class FirebaseRepository {
     }
 
     /**
-     * 画像ファイルを Firebase Storage へアップロード
+     * サンプル投稿データを Firestore へ初期保存
      */
-    public interface OnImageUploadListener {
-        void onSuccess(String downloadUrl);
-        void onFailure(Exception e);
-    }
-
-    public void uploadImageToStorage(Uri imageUri, String folder, OnImageUploadListener listener) {
-        if (!isFirebaseAvailable || storage == null || imageUri == null) {
-            if (listener != null && imageUri != null) {
-                listener.onSuccess(imageUri.toString());
+    private void seedSamplePostsToFirestore() {
+        if (!isFirebaseAvailable || firestore == null) return;
+        for (Post p : dummyPosts) {
+            try {
+                firestore.collection("posts").document(p.getId()).set(p);
+            } catch (Exception e) {
+                Log.e(TAG, "Failed to seed post to Firestore: " + p.getId(), e);
             }
-            return;
-        }
-
-        try {
-            StorageReference ref = storage.getReference().child(folder + "/" + System.currentTimeMillis() + ".jpg");
-            ref.putFile(imageUri)
-                    .addOnSuccessListener(taskSnapshot -> ref.getDownloadUrl()
-                            .addOnSuccessListener(uri -> {
-                                if (listener != null) listener.onSuccess(uri.toString());
-                            })
-                            .addOnFailureListener(e -> {
-                                if (listener != null) listener.onFailure(e);
-                            }))
-                    .addOnFailureListener(e -> {
-                        if (listener != null) listener.onFailure(e);
-                    });
-        } catch (Exception e) {
-            if (listener != null) listener.onSuccess(imageUri.toString());
         }
     }
 
@@ -316,7 +308,7 @@ public class FirebaseRepository {
     }
 
     /**
-     * 新規投稿の追加 (Firestore連動対応)
+     * 新規投稿の追加 (Firestore連動)
      */
     public void addPost(Post post) {
         dummyPosts.add(0, post);
@@ -331,7 +323,7 @@ public class FirebaseRepository {
     }
 
     /**
-     * 既存投稿（いいね、保存、コメント、編集内容）の更新 (Firestore連動対応)
+     * 既存投稿（いいね、保存、コメント、編集内容）の更新 (Firestore連動)
      */
     public void updatePost(Post updatedPost) {
         if (updatedPost == null || updatedPost.getId() == null) return;
@@ -352,7 +344,7 @@ public class FirebaseRepository {
     }
 
     /**
-     * 投稿の削除処理 (Firestore連動対応)
+     * 投稿の削除処理 (Firestore連動)
      */
     public void deletePost(String postId) {
         if (postId == null) return;
@@ -368,20 +360,23 @@ public class FirebaseRepository {
     }
 
     /**
-     * ユーザーがプロフィール変更した際、そのユーザーが過去投稿したすべての投稿の投稿者名・国情報も一括連動更新する処理
+     * ユーザーがプロフィール（名前・居住国）を変更した際、過去に自身が作成したすべての投稿の投稿者名・居住国も一括連動更新する処理 (Firestore同期)
      */
     public void updateUserPostsInfo(User user) {
-        if (user == null || user.getId() == null) return;
+        if (user == null) return;
+        String targetName = user.getName() != null ? user.getName() : "";
+        String targetCountry = user.getCountry() != null ? user.getCountry() : "";
+
         for (Post p : dummyPosts) {
-            if (user.getId().equals(p.getUserId())) {
-                p.setUserName(user.getName());
-                p.setUserCountry(user.getCountry());
+            if ("u1".equals(p.getUserId()) || (user.getId() != null && user.getId().equals(p.getUserId()))) {
+                p.setUserName(targetName);
+                p.setUserCountry(targetCountry);
                 p.setUserSnsAccounts(user.getSnsAccounts());
                 updatePost(p);
             }
         }
 
-        if (isFirebaseAvailable && firestore != null) {
+        if (isFirebaseAvailable && firestore != null && user.getId() != null) {
             try {
                 firestore.collection("users").document(user.getId()).set(user);
             } catch (Exception e) {

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "941546681526",
+    "project_id": "teamwork-food-app",
+    "storage_bucket": "teamwork-food-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:941546681526:android:73f0d9196272ed69eda217",
+        "android_client_info": {
+          "package_name": "jp.ac.meijou.android.a20260903teamwork"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6tIDAr_g2s4087j3FeCSJFk8TcoApTLo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
