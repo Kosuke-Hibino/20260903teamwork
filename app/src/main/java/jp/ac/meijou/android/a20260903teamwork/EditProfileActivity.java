@@ -27,9 +27,10 @@ public class EditProfileActivity extends AppCompatActivity {
     private Uri selectedImage;
     private String residenceCode = "";
     private String currentPhotoUrl = "";
+    private boolean loaded;
     private final ActivityResultLauncher<String> imagePicker = registerForActivityResult(
             new ActivityResultContracts.GetContent(), uri -> {
-                if (uri != null) { selectedImage = uri; Glide.with(this).load(uri).circleCrop().into(binding.editProfileImage); }
+                if (uri != null) { selectedImage = uri; showPhoto(uri); }
             });
 
     private final androidx.activity.result.ActivityResultLauncher<android.content.Intent> countryPicker =
@@ -62,7 +63,45 @@ public class EditProfileActivity extends AppCompatActivity {
             }
         });
         binding.saveProfileButton.setOnClickListener(view -> save());
-        load();
+        if (state != null && state.getBoolean("loaded")) restoreForm(state);
+        else load();
+    }
+
+    // The framework restores the typed text. Reloading the profile would overwrite it.
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putBoolean("loaded", loaded);
+        out.putString("residence", residenceCode);
+        out.putString("currentPhoto", currentPhotoUrl);
+        out.putString("selectedImage", selectedImage == null ? "" : selectedImage.toString());
+        out.putBoolean("social2", binding != null && binding.editSocial2Layout.getVisibility() == View.VISIBLE);
+        out.putBoolean("social3", binding != null && binding.editSocial3Layout.getVisibility() == View.VISIBLE);
+    }
+
+    private void restoreForm(Bundle state) {
+        residenceCode = state.getString("residence", "");
+        CountryPickerActivity.display(binding.editResidenceCountry, residenceCode);
+        currentPhotoUrl = state.getString("currentPhoto", "");
+        storageRepository.rememberImage(currentPhotoUrl);
+        String image = state.getString("selectedImage", "");
+        if (!image.isEmpty()) selectedImage = Uri.parse(image);
+        showPhoto(selectedImage == null ? currentPhotoUrl : selectedImage);
+        showSocialFields(state.getBoolean("social2"), state.getBoolean("social3"));
+        loaded = true;
+        setLoading(false);
+    }
+
+    private void showPhoto(Object source) {
+        Glide.with(this).load(source).placeholder(R.drawable.ic_nav_profile)
+                .error(R.drawable.ic_nav_profile).circleCrop().into(binding.editProfileImage);
+    }
+
+    private void showSocialFields(boolean second, boolean third) {
+        if (second) binding.editSocial2Layout.setVisibility(View.VISIBLE);
+        if (third) {
+            binding.editSocial3Layout.setVisibility(View.VISIBLE);
+            binding.addSocial.setVisibility(View.GONE);
+        }
     }
 
     private void load() {
@@ -75,22 +114,17 @@ public class EditProfileActivity extends AppCompatActivity {
                 binding.editSocial.setText(profile.snsUrl);
                 binding.editSocial2.setText(profile.snsUrl2);
                 binding.editSocial3.setText(profile.snsUrl3);
-                if (!profile.snsUrl2.isEmpty()) binding.editSocial2Layout.setVisibility(android.view.View.VISIBLE);
-                if (!profile.snsUrl3.isEmpty()) {
-                    binding.editSocial3Layout.setVisibility(android.view.View.VISIBLE);
-                    binding.addSocial.setVisibility(android.view.View.GONE);
-                }
+                showSocialFields(!profile.snsUrl2.isEmpty(), !profile.snsUrl3.isEmpty());
                 storageRepository.rememberImage(currentPhotoUrl);
                 binding.editDisplayName.setText(profile.displayName);
                 binding.editBio.setText(profile.bio);
                 residenceCode = profile.residenceCountryCode;
                 CountryPickerActivity.display(binding.editResidenceCountry, residenceCode);
-                Glide.with(EditProfileActivity.this).load(profile.photoUrl).placeholder(R.drawable.ic_nav_profile)
-                        .error(R.drawable.ic_nav_profile).circleCrop()
-                        .into(binding.editProfileImage);
+                showPhoto(profile.photoUrl);
+                loaded = true;
                 setLoading(false);
             }
-            @Override public void onNotFound() { setLoading(false); }
+            @Override public void onNotFound() { loaded = true; setLoading(false); }
             @Override public void onFailure() {
                 if (isFinishing() || isDestroyed()) return;
                 Toast.makeText(EditProfileActivity.this, R.string.profile_load_failed, Toast.LENGTH_LONG).show();
@@ -174,6 +208,9 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private String text(android.widget.EditText input) { return input.getText() == null ? "" : input.getText().toString().trim(); }
     private void setLoading(boolean loading) {
+        // Rotating mid-save would start a second screen while the first is still writing.
+        setRequestedOrientation(loading ? android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LOCKED
+                : android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         binding.editProfileLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.editDisplayName.setEnabled(!loading);
         binding.editHandle.setEnabled(!loading);
