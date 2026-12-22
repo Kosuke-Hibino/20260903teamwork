@@ -9,7 +9,6 @@ import android.text.TextWatcher;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -17,6 +16,8 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
+
+import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -171,8 +172,8 @@ public class SearchResult extends BaseActivity {
         if (binding.countryFilterSpinner.getAdapter() != null) {
             ArrayAdapter<?> adapter = (ArrayAdapter<?>) binding.countryFilterSpinner.getAdapter();
             for (int i = 0; i < adapter.getCount(); i++) {
-                String itemStr = adapter.getItem(i).toString();
-                if (isCountryMatchKey(itemStr, targetCountryKey)) {
+                Object itemObj = adapter.getItem(i);
+                if (itemObj != null && isCountryMatchKey(itemObj.toString(), targetCountryKey)) {
                     isProgrammaticSpinnerChange = true;
                     binding.countryFilterSpinner.setSelection(i);
                     isProgrammaticSpinnerChange = false;
@@ -191,29 +192,43 @@ public class SearchResult extends BaseActivity {
     }
 
     /**
-     * 選択中のチップボタンを少し濃いオレンジ（ハイライト）にして押されたことが分かる視覚表現
+     * 選択中のチップボタンを濃いオレンジ色背景（ハイライト）にし、未選択は枠線のみにして視覚的フィードバックを提供
      */
     private void updateChipHighlight(String selectedKey) {
-        Button[] chips = new Button[]{
-                binding.chipAll, binding.chipJapan, binding.chipItaly,
-                binding.chipMexico, binding.chipThailand, binding.chipFrance, binding.chipIndia
+        MaterialButton[] chips = new MaterialButton[]{
+                (MaterialButton) binding.chipAll, (MaterialButton) binding.chipJapan, (MaterialButton) binding.chipItaly,
+                (MaterialButton) binding.chipMexico, (MaterialButton) binding.chipThailand, (MaterialButton) binding.chipFrance, (MaterialButton) binding.chipIndia
         };
         String[] keys = new String[]{"すべて", "日本", "イタリア", "メキシコ", "タイ", "フランス", "インド"};
 
-        int primaryColor = Color.parseColor("#FF7043"); // 通常アクセントカラー
-        int activeBgColor = Color.parseColor("#E64A19"); // 押された時の濃いアクティブ色
-        int lightBgColor = Color.parseColor("#FFE0B2"); // ハイライト背景色
+        int primaryColor = Color.parseColor("#FF7043"); // 通常アクセント色（オレンジ）
+        int activeBgColor = Color.parseColor("#E64A19"); // 選択時の濃いアグレッシブオレンジ
+        int strokeWidthPx = (int) (1.5f * getResources().getDisplayMetrics().density);
 
         for (int i = 0; i < chips.length; i++) {
-            Button chip = chips[i];
-            boolean isSelected = selectedKey.contains(keys[i]) || (keys[i].equals("すべて") && (selectedKey.contains("すべて") || selectedKey.contains("All")));
+            MaterialButton chip = chips[i];
+            boolean isSelected = false;
+
+            if (selectedKey != null) {
+                if (keys[i].equals("すべて")) {
+                    isSelected = selectedKey.contains("すべて") || selectedKey.contains("All");
+                } else {
+                    String jaName = keys[i];
+                    String enName = LanguageUtils.formatCountry(this, jaName);
+                    isSelected = selectedKey.contains(jaName) || selectedKey.contains(enName);
+                }
+            }
 
             if (isSelected) {
-                chip.setBackgroundTintList(ColorStateList.valueOf(activeBgColor));
+                chip.setBackgroundColor(activeBgColor);
                 chip.setTextColor(Color.WHITE);
+                chip.setStrokeColor(ColorStateList.valueOf(activeBgColor));
+                chip.setStrokeWidth(strokeWidthPx * 2);
             } else {
-                chip.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+                chip.setBackgroundColor(Color.TRANSPARENT);
                 chip.setTextColor(primaryColor);
+                chip.setStrokeColor(ColorStateList.valueOf(primaryColor));
+                chip.setStrokeWidth(strokeWidthPx);
             }
         }
     }
