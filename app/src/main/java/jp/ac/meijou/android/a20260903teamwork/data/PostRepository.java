@@ -3,8 +3,6 @@ package jp.ac.meijou.android.a20260903teamwork.data;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.Query;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.QuerySnapshot;
 import com.google.android.gms.tasks.Task;
 import com.google.android.gms.tasks.Tasks;
 
@@ -29,7 +27,7 @@ public class PostRepository {
     public void publish(String postId, FoodPost post, Completion completion) {
         java.util.Map<String, Object> values = post.toMap();
         values.put("status", "published");
-        values.put("completedStep", 5);
+
         firestore.collection("posts").document(postId).set(values)
                 .addOnCompleteListener(task -> completion.onComplete(task.isSuccessful()));
     }
@@ -39,13 +37,14 @@ public class PostRepository {
                 .addOnCompleteListener(task -> completion.onComplete(task.isSuccessful()));
     }
 
-    public void loadPublishedPage(DocumentSnapshot after, PageCallback callback) {
+    public void loadPublishedPage(String country, DocumentSnapshot after, PageCallback callback) {
         Query query = firestore.collection("posts")
                 .whereEqualTo("schemaVersion", FoodPost.SCHEMA_VERSION)
                 .whereEqualTo("status", "published")
                 .whereEqualTo("visibility", "public")
                 .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(PAGE_SIZE);
+        if (!country.isEmpty()) query = query.whereArrayContains("countryCodes", country);
         if (after != null) query = query.startAfter(after);
         query.get().addOnCompleteListener(task -> {
             if (!task.isSuccessful()) {
@@ -75,32 +74,15 @@ public class PostRepository {
     }
 
     public void deletePost(String postId, Completion completion) {
-        DocumentReference post = firestore.collection("posts").document(postId);
-        Task<QuerySnapshot> comments = post.collection("comments").get();
-        Task<QuerySnapshot> likes = post.collection("likes").get();
-        Tasks.whenAllSuccess(comments, likes).addOnCompleteListener(task -> {
-            if (!task.isSuccessful()) { completion.onComplete(false); return; }
-            List<DocumentReference> related = new ArrayList<>();
-            for (DocumentSnapshot document : comments.getResult().getDocuments()) related.add(document.getReference());
-            for (DocumentSnapshot document : likes.getResult().getDocuments()) related.add(document.getReference());
-            deleteRelated(post, related, 0, completion);
+        firestore.collection("posts").document(postId).delete().addOnCompleteListener(done -> {
+            if (done.isSuccessful()) markChanged();
+            completion.onComplete(done.isSuccessful());
         });
     }
 
-    private void deleteRelated(DocumentReference post, List<DocumentReference> related,
-                               int start, Completion completion) {
-        if (start >= related.size()) {
-            post.delete().addOnCompleteListener(task -> completion.onComplete(task.isSuccessful()));
-            return;
-        }
-        com.google.firebase.firestore.WriteBatch batch = firestore.batch();
-        int end = Math.min(start + 400, related.size());
-        for (int index = start; index < end; index++) batch.delete(related.get(index));
-        batch.commit().addOnCompleteListener(task -> {
-            if (task.isSuccessful()) deleteRelated(post, related, end, completion);
-            else completion.onComplete(false);
-        });
-    }
+    private static long revision;
+    public static long revision() { return revision; }
+    public static void markChanged() { revision++; }
 
     public void loadSummaries(List<String> postIds, SummariesCallback callback) {
         if (postIds.isEmpty()) {
@@ -133,12 +115,14 @@ public class PostRepository {
         });
     }
 
-    public void loadByAuthor(String authorId, AuthorPostsCallback callback) {
-        firestore.collection("posts").whereEqualTo("authorId", authorId)
+    public void loadByAuthor(String authorId, DocumentSnapshot after, PageCallback callback) {
+        Query query = firestore.collection("posts").whereEqualTo("authorId", authorId)
                 .whereEqualTo("schemaVersion", FoodPost.SCHEMA_VERSION)
                 .whereEqualTo("status", "published")
                 .whereEqualTo("visibility", "public")
-                .orderBy("createdAt", Query.Direction.DESCENDING).get()
+                .orderBy("createdAt", Query.Direction.DESCENDING).limit(PAGE_SIZE);
+        if (after != null) query = query.startAfter(after);
+        query.get()
                 .addOnCompleteListener(task -> {
                     if (!task.isSuccessful()) {
                         callback.onFailure();
@@ -146,12 +130,14 @@ public class PostRepository {
                     }
                     List<FoodPostSummary> posts = new ArrayList<>();
                     for (DocumentSnapshot document : task.getResult().getDocuments()) posts.add(toSummary(document));
-                    callback.onSuccess(posts);
+                    var docs = task.getResult().getDocuments();
+                    callback.onSuccess(posts, docs.isEmpty() ? null : docs.get(docs.size()-1), docs.size() == PAGE_SIZE);
                 });
     }
 
     private FoodPostDetail toDetail(DocumentSnapshot document) {
         FoodPostDetail post = new FoodPostDetail();
+        post.tips = value(document.getString("tips"));
         post.id = document.getId();
         post.authorId = value(document.getString("authorId"));
         post.title = value(document.getString("title"));
@@ -165,8 +151,6 @@ public class PostRepository {
         post.regionalFeature = value(document.getString("regionalFeature"));
         post.schemaVersion = intValue(document.get("schemaVersion"), 0);
         post.servings = intValue(document.get("servings"), 0);
-        post.cookingMinutes = intValue(document.get("cookingMinutes"), 0);
-        post.difficulty = value(document.getString("difficulty"));
         post.visibility = value(document.getString("visibility"));
         post.status = value(document.getString("status"));
         post.completedStep = intValue(document.get("completedStep"), 0);
@@ -176,7 +160,7 @@ public class PostRepository {
         Object images = document.get("imageUrls");
         if (images instanceof List<?> && !((List<?>) images).isEmpty()
                 && ((List<?>) images).get(0) instanceof String) {
-            post.imageUrl = (String) ((List<?>) images).get(0);
+            post.imageUrl = StorageRepository.displayUrl((String) ((List<?>) images).get(0));
         }
         Object ingredients = document.get("ingredients");
         if (ingredients instanceof List<?>) {
@@ -197,7 +181,7 @@ public class PostRepository {
                 int number = order instanceof Number ? ((Number) order).intValue() : post.steps.size() + 1;
                 post.steps.add(new RecipeStep(stringValue(map.get("id")), number,
                         stringValue(map.get("title")), stringValue(map.get("body")),
-                        stringValue(map.get("imageUrl")), intValue(map.get("timerSeconds"), 0)));
+                        StorageRepository.displayUrl(stringValue(map.get("imageUrl")))));
             }
         }
         Object substitutions = document.get("substitutions");
@@ -230,10 +214,6 @@ public class PostRepository {
         return value instanceof Number ? ((Number) value).intValue() : fallback;
     }
 
-    private String valueOr(String value, String fallback) {
-        return value == null || value.isBlank() ? fallback : value;
-    }
-
     private List<String> stringList(Object source) {
         List<String> result = new ArrayList<>();
         addStrings(source, result);
@@ -251,8 +231,6 @@ public class PostRepository {
         post.story = value(document.getString("story"));
         post.hasRecipe = Boolean.TRUE.equals(document.getBoolean("hasRecipe"));
         post.servings = intValue(document.get("servings"), 2);
-        post.cookingMinutes = intValue(document.get("cookingMinutes"), 0);
-        post.difficulty = valueOr(document.getString("difficulty"), "normal");
         Object countries = document.get("countryCodes");
         if (countries instanceof List<?>) {
             for (Object code : (List<?>) countries) if (code instanceof String) post.countryCodes.add((String) code);
@@ -270,7 +248,7 @@ public class PostRepository {
         Object images = document.get("imageUrls");
         if (images instanceof List<?> && !((List<?>) images).isEmpty()) {
             Object first = ((List<?>) images).get(0);
-            if (first instanceof String) post.imageUrl = (String) first;
+            if (first instanceof String) post.imageUrl = StorageRepository.displayUrl((String) first);
         }
         Object substitutions = document.get("substitutions");
         post.hasSubstitutions = substitutions instanceof List<?> && !((List<?>) substitutions).isEmpty();

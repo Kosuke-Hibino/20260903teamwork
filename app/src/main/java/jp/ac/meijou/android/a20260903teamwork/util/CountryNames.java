@@ -22,7 +22,13 @@ public final class CountryNames {
 
     private CountryNames() { }
 
-    public static String join(List<String> codes) {
+    public static String join(List<String> codes, java.util.Locale locale) {
+        if ("en".equals(locale.getLanguage())) {
+            if (codes == null || codes.isEmpty()) return "Unspecified";
+            java.util.StringJoiner names = new java.util.StringJoiner(", ");
+            for (String code : codes) names.add(name(code, locale));
+            return names.toString();
+        }
         if (codes == null || codes.isEmpty()) return "国・地域未設定";
         StringBuilder result = new StringBuilder();
         for (String code : codes) {
@@ -30,6 +36,13 @@ public final class CountryNames {
             result.append(name(code));
         }
         return result.toString();
+    }
+
+    public static String name(String code, java.util.Locale locale) {
+        if (!"en".equals(locale.getLanguage())) return name(code);
+        if (code == null || code.isBlank()) return "Unspecified";
+        if ("OTHER".equals(code)) return "Other";
+        return new java.util.Locale("", code).getDisplayCountry(java.util.Locale.ENGLISH);
     }
 
     public static String name(String code) {

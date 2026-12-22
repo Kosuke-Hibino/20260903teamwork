@@ -12,14 +12,13 @@ public class FoodPostDetail {
     public String region = "";
     public String category = "";
     public String story = "";
+    public String tips = "";
     public String eatingOccasion = "";
     public String learnedFrom = "";
     public String regionalFeature = "";
     public String imageUrl = "";
     public int schemaVersion = 1;
     public int servings = 2;
-    public int cookingMinutes;
-    public String difficulty = "";
     public String visibility = "public";
     public String status = "published";
     public int completedStep;

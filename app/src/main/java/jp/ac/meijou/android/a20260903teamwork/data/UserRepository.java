@@ -1,126 +1,120 @@
 package jp.ac.meijou.android.a20260903teamwork.data;
 
-import com.google.firebase.firestore.FirebaseFirestore;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
+import com.google.android.gms.tasks.Task;
+import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.SetOptions;
-
+import com.google.firebase.firestore.FirebaseFirestore;
+import java.net.URI;
+import java.util.HashMap;
+import java.util.Map;
 import jp.ac.meijou.android.a20260903teamwork.model.UserProfile;
 
 public class UserRepository {
     private final FirebaseFirestore firestore = FirebaseFirestore.getInstance();
 
-    public void loadExcludedCountries(String uid, ExclusionsCallback callback) {
-        firestore.collection("users").document(uid).get().addOnCompleteListener(task -> {
-            if (!task.isSuccessful()) {
-                callback.onFailure();
-                return;
-            }
-            List<String> result = new ArrayList<>();
-            Object values = task.getResult().get("excludedCountryCodes");
-            if (values instanceof List<?>) {
-                for (Object value : (List<?>) values) if (value instanceof String) result.add((String) value);
-            }
-            callback.onSuccess(result);
-        });
-    }
-
     public void loadDisplayName(String uid, DisplayNameCallback callback) {
         firestore.collection("users").document(uid).get().addOnSuccessListener(document -> {
-            String name = document.getString("displayName");
-            callback.onLoaded(name == null || name.isBlank() ? "FoodLinkメンバー" : name);
+            String name = string(document, "displayName");
+            callback.onLoaded(name.isBlank() ? "FoodLinkメンバー" : name);
         }).addOnFailureListener(error -> callback.onLoaded("FoodLinkメンバー"));
     }
 
     public void loadProfile(String uid, ProfileCallback callback) {
+        if (uid == null || uid.isBlank() || uid.contains("/")) {
+            callback.onNotFound();
+            return;
+        }
         firestore.collection("users").document(uid).get().addOnCompleteListener(task -> {
-            if (!task.isSuccessful()) {
-                callback.onFailure();
-                return;
-            }
-            if (!task.getResult().exists()) {
-                callback.onNotFound();
-                return;
-            }
-            UserProfile profile = new UserProfile();
-            profile.uid = uid;
-            profile.displayName = value(task.getResult().getString("displayName"));
-            profile.bio = value(task.getResult().getString("bio"));
-            profile.homeCountryCode = value(task.getResult().getString("homeCountryCode"));
-            profile.residenceCountryCode = value(task.getResult().getString("residenceCountryCode"));
-            profile.photoUrl = value(task.getResult().getString("photoUrl"));
-            if (profile.photoUrl.isBlank()) profile.photoUrl = value(task.getResult().getString("imageUrl"));
-            addStrings(task.getResult().get("languages"), profile.languages);
-            addStrings(task.getResult().get("interestedCountryCodes"), profile.interestedCountryCodes);
-            addStrings(task.getResult().get("interestedFoodCultures"), profile.interestedFoodCultures);
-            addStrings(task.getResult().get("excludedCountryCodes"), profile.excludedCountryCodes);
-            profile.excludeHomeCountry = Boolean.TRUE.equals(task.getResult().getBoolean("excludeHomeCountry"));
-            profile.onboardingCompleted = Boolean.TRUE.equals(task.getResult().getBoolean("onboardingCompleted"));
-            callback.onSuccess(profile);
+            if (!task.isSuccessful()) callback.onFailure();
+            else if (!task.getResult().exists()) callback.onNotFound();
+            // A device may still have a legacy profile cached from a previous login.
+            else if (com.google.firebase.auth.FirebaseAuth.getInstance().getUid() == null
+                    && !Boolean.TRUE.equals(task.getResult().get("publicProfile"))) callback.onFailure();
+            else callback.onSuccess(fromDocument(task.getResult()));
         });
     }
 
-    public void updateProfile(UserProfile profile, Completion callback) {
-        Map<String, Object> values = new java.util.HashMap<>();
-        values.put("displayName", profile.displayName);
-        values.put("bio", profile.bio);
-        values.put("homeCountryCode", profile.homeCountryCode);
-        values.put("residenceCountryCode", profile.residenceCountryCode);
-        values.put("photoUrl", profile.photoUrl);
-        values.put("languages", profile.languages);
-        values.put("interestedCountryCodes", profile.interestedCountryCodes);
-        values.put("interestedFoodCultures", profile.interestedFoodCultures);
-        values.put("excludedCountryCodes", profile.excludedCountryCodes);
-        values.put("excludeHomeCountry", profile.excludeHomeCountry);
-        values.put("onboardingCompleted", profile.onboardingCompleted);
-        values.put("updatedAt", FieldValue.serverTimestamp());
-        firestore.collection("users").document(profile.uid).set(values, SetOptions.merge())
-                .addOnCompleteListener(task -> callback.onComplete(task.isSuccessful()));
+    public static UserProfile fromDocument(DocumentSnapshot document) {
+        UserProfile profile = new UserProfile();
+        profile.uid = document.getId();
+        profile.displayName = string(document, "displayName");
+        profile.accountId = string(document, "accountId");
+        profile.bio = string(document, "bio");
+        profile.residenceCountryCode = string(document, "residenceCountryCode");
+        profile.photoUrl = string(document, "photoUrl");
+        if (profile.photoUrl.isBlank()) profile.photoUrl = string(document, "imageUrl");
+        profile.photoUrl = StorageRepository.displayUrl(profile.photoUrl);
+        String link = string(document, "snsUrl");
+        if (validSocialLink(link)) profile.snsUrl = link;
+        String second = string(document, "snsUrl2"), third = string(document, "snsUrl3");
+        if (validSocialLink(second)) profile.snsUrl2 = second;
+        if (validSocialLink(third)) profile.snsUrl3 = third;
+        profile.onboardingCompleted = Boolean.TRUE.equals(document.get("onboardingCompleted"));
+        return profile;
     }
 
-    private void addStrings(Object source, List<String> destination) {
-        if (!(source instanceof List<?>)) return;
-        for (Object item : (List<?>) source) if (item instanceof String) destination.add((String) item);
+    private static String string(DocumentSnapshot document, String key) {
+        Object value = document.get(key);
+        return value instanceof String ? (String) value : "";
     }
 
-    public void updateProfile(String uid, String displayName, String bio,
-                              String homeCountryCode, String residenceCountryCode,
-                              String photoUrl, Completion callback) {
-        Map<String, Object> values = new java.util.HashMap<>();
-        values.put("displayName", displayName);
-        values.put("bio", bio);
-        if (homeCountryCode != null) values.put("homeCountryCode", homeCountryCode);
-        values.put("residenceCountryCode", residenceCountryCode);
-        if (photoUrl != null) values.put("photoUrl", photoUrl);
-        values.put("updatedAt", FieldValue.serverTimestamp());
-        firestore.collection("users").document(uid).set(values, SetOptions.merge())
-                .addOnCompleteListener(task -> callback.onComplete(task.isSuccessful()));
+    public static boolean validHandle(String accountId) {
+        return accountId.matches("[a-z0-9_]{3,24}");
     }
 
-    private String value(String source) {
-        return source == null ? "" : source;
+    public static boolean validSocialLink(String link) {
+        if (link.isEmpty()) return true;
+        if (link.length() > 300 || !link.startsWith("https://")) return false;
+        try {
+            URI uri = URI.create(link);
+            return uri.getHost() != null && uri.getHost().contains(".")
+                    && !uri.getHost().endsWith(".") && uri.getPort() <= 65535
+                    && uri.getRawUserInfo() == null && !uri.getRawAuthority().endsWith(":");
+        } catch (IllegalArgumentException invalid) {
+            return false;
+        }
     }
 
-    public interface ExclusionsCallback {
-        void onSuccess(List<String> excludedCountryCodes);
-        void onFailure();
+    // A false result means the requested ID is taken. A failed task means nothing was saved.
+    public Task<Boolean> updateProfile(UserProfile profile) {
+        var users = firestore.collection("users");
+        var handles = firestore.collection("handles");
+        var user = users.document(profile.uid);
+        var desired = handles.document(profile.accountId);
+        return firestore.runTransaction(transaction -> {
+            var current = transaction.get(user);
+            String previous = string(current, "accountId");
+            var handle = transaction.get(desired);
+            if (handle.exists() && !profile.uid.equals(handle.get("uid"))) return false;
+            if (!previous.equals(profile.accountId) && validHandle(previous)) {
+                var old = handles.document(previous);
+                if (profile.uid.equals(transaction.get(old).get("uid"))) transaction.delete(old);
+            }
+            if (!handle.exists()) transaction.set(desired, Map.of("uid", profile.uid));
+            Map<String, Object> fields = new HashMap<>();
+            fields.put("displayName", profile.displayName);
+            fields.put("accountId", profile.accountId);
+            fields.put("bio", profile.bio);
+            fields.put("residenceCountryCode", profile.residenceCountryCode);
+            fields.put("photoUrl", profile.photoUrl);
+            fields.put("snsUrl", profile.snsUrl);
+            if (!profile.snsUrl2.isEmpty()) fields.put("snsUrl2", profile.snsUrl2);
+            if (!profile.snsUrl3.isEmpty()) fields.put("snsUrl3", profile.snsUrl3);
+            fields.put("publicProfile", true);
+            fields.put("onboardingCompleted", true);
+            Object created = current.get("createdAt");
+            fields.put("createdAt", created == null ? FieldValue.serverTimestamp() : created);
+            fields.put("updatedAt", FieldValue.serverTimestamp());
+            transaction.set(user, fields);
+            return true;
+        });
     }
 
-    public interface DisplayNameCallback {
-        void onLoaded(String displayName);
-    }
+    public interface DisplayNameCallback { void onLoaded(String displayName); }
 
     public interface ProfileCallback {
         void onSuccess(UserProfile profile);
         void onNotFound();
         void onFailure();
-    }
-
-    public interface Completion {
-        void onComplete(boolean successful);
     }
 }

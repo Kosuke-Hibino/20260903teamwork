@@ -16,14 +16,13 @@ public class FoodPost {
     public String countryCode;
     public String region;
     public String category;
-    public String story;
+    public String story = "";
+    public String tips = "";
     public String eatingOccasion = "";
     public String learnedFrom = "";
     public String regionalFeature = "";
     public String imageUrl;
     public int servings = 2;
-    public int cookingMinutes;
-    public String difficulty = "normal";
 
     public String visibility = "public";
     public String status = "published";
@@ -39,31 +38,18 @@ public class FoodPost {
         value.put("schemaVersion", SCHEMA_VERSION);
         value.put("authorId", authorId);
         value.put("title", title);
-        value.put("localName", localName);
-        value.put("pronunciation", pronunciation);
         value.put("countryCodes", countryCode == null || countryCode.isBlank()
                 ? new ArrayList<String>() : List.of(countryCode));
-        value.put("region", region);
-        value.put("category", category);
-        value.put("mealOccasions", mealOccasions);
         value.put("story", story);
-        value.put("eatingOccasion", eatingOccasion);
-        value.put("learnedFrom", learnedFrom);
-        value.put("regionalFeature", regionalFeature);
+        value.put("tips", tips);
         value.put("imageUrls", imageUrl == null || imageUrl.isBlank()
                 ? new ArrayList<String>() : List.of(imageUrl));
         value.put("servings", servings);
-        value.put("cookingMinutes", cookingMinutes);
-        value.put("difficulty", difficulty);
-        value.put("equipment", equipment);
         value.put("visibility", visibility);
         value.put("hasRecipe", !ingredients.isEmpty() || !steps.isEmpty());
         value.put("ingredients", mapIngredients());
         value.put("steps", mapSteps());
-        value.put("substitutions", mapSubstitutions());
-        value.put("tags", new ArrayList<String>());
         value.put("status", status);
-        value.put("completedStep", completedStep);
         value.put("createdAt", FieldValue.serverTimestamp());
         value.put("updatedAt", FieldValue.serverTimestamp());
         return value;
@@ -71,8 +57,8 @@ public class FoodPost {
 
     public Map<String, Object> toUpdateMap() {
         Map<String, Object> value = toMap();
-        value.keySet().retainAll(List.of("title", "countryCodes", "story", "imageUrls", "servings",
-                "cookingMinutes", "difficulty", "hasRecipe", "ingredients", "steps", "updatedAt"));
+        value.keySet().retainAll(List.of("title", "countryCodes", "story", "tips", "imageUrls", "servings",
+                "hasRecipe", "ingredients", "steps", "updatedAt"));
         return value;
     }
 

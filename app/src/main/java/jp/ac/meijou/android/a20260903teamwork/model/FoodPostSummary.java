@@ -15,9 +15,9 @@ public class FoodPostSummary {
     public boolean hasRecipe;
     public boolean hasSubstitutions;
     public int servings = 2;
-    public int cookingMinutes;
-    public String difficulty = "normal";
     public List<String> countryCodes = new ArrayList<>();
     public List<String> mealOccasions = new ArrayList<>();
     public List<String> ingredientNames = new ArrayList<>();
+    /** Dish name and ingredients in the app language. Filled on this device for search, never uploaded. */
+    public List<String> translations = List.of();
 }
