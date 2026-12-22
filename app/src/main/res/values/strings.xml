@@ -164,7 +164,7 @@
     <string name="manage_your_post">自分の投稿を管理</string>
     <string name="edit_post">投稿を編集</string>
     <string name="delete_post">投稿を削除</string>
-    <string name="loading_post">料理の物語を読み込んでいます</string>
+    <string name="loading_post">料理を読み込んでいます</string>
     <string name="post_load_failed_title">投稿を読み込めませんでした</string>
     <string name="post_not_found_title">投稿が見つかりません</string>
     <string name="post_not_found_message">この投稿は削除されたか、URLが正しくない可能性があります。</string>
