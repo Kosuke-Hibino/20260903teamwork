@@ -28,9 +28,7 @@ public final class OnboardingActivity extends AppCompatActivity {
             new ActivityResultContracts.GetContent(), uri -> {
                 if (uri == null) return;
                 avatarUri = uri;
-                ImageView image = findViewById(R.id.avatarImage);
-                image.setPadding(0, 0, 0, 0);
-                Glide.with(this).load(uri).circleCrop().into(image);
+                showAvatar();
             });
 
     private final androidx.activity.result.ActivityResultLauncher<android.content.Intent> countryPicker =
@@ -39,7 +37,25 @@ public final class OnboardingActivity extends AppCompatActivity {
                 CountryPickerActivity.display(findViewById(R.id.countrySelect), code);
             });
 
-    @Override protected void onCreate(Bundle state) { super.onCreate(state); showProfile(); }
+    @Override protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        if (state != null) {
+            draft.residenceCountryCode = state.getString("residence", draft.residenceCountryCode);
+            String avatar = state.getString("avatar", "");
+            if (!avatar.isEmpty()) avatarUri = Uri.parse(avatar);
+        }
+        showProfile();
+    }
+    @Override protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        out.putString("residence", draft.residenceCountryCode);
+        out.putString("avatar", avatarUri == null ? "" : avatarUri.toString());
+    }
+    private void showAvatar() {
+        ImageView image = findViewById(R.id.avatarImage);
+        image.setPadding(0, 0, 0, 0);
+        Glide.with(this).load(avatarUri).circleCrop().into(image);
+    }
     @Override protected void onDestroy() { storage.shutdown(); super.onDestroy(); }
 
     private void showProfile() {
@@ -53,7 +69,7 @@ public final class OnboardingActivity extends AppCompatActivity {
         CountryPickerActivity.display(country, draft.residenceCountryCode);
         country.setOnClickListener(v -> countryPicker.launch(CountryPickerActivity.intent(
                 this, CountryPickerActivity.Mode.RESIDENCE, draft.residenceCountryCode)));
-        if (avatarUri != null) { ImageView image = findViewById(R.id.avatarImage); image.setPadding(0,0,0,0); Glide.with(this).load(avatarUri).circleCrop().into(image); }
+        if (avatarUri != null) showAvatar();
         findViewById(R.id.photoButton).setOnClickListener(v -> imagePicker.launch("image/*"));
         findViewById(R.id.saveButton).setOnClickListener(v -> {
             String value = name.getText().toString().trim();
