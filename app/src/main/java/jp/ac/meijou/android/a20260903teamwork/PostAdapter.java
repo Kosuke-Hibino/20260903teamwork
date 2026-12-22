@@ -19,7 +19,7 @@ import java.util.Locale;
 
 /**
  * 【投稿リスト用 RecyclerView アダプター】
- * 検索画面での投稿カード表示（投稿日時、スライド写真 ViewPager2、タグ、いいね、保存処理）を担当
+ * 検索画面での投稿カード表示（投稿日時、料理の国バッジ、スライド写真 ViewPager2、タグ、いいね、保存処理）を担当
  */
 public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder> {
 
@@ -70,6 +70,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
         private final TextView postDateText;
         private final TextView snsTagText;
         private final TextView postTitleText;
+        private final TextView dishCountryTagText;
         private final TextView cookingTagsText;
         private final ViewPager2 postViewPager;
         private final TextView postDescText;
@@ -84,6 +85,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
             postDateText = itemView.findViewById(R.id.item_post_date);
             snsTagText = itemView.findViewById(R.id.item_sns_tag);
             postTitleText = itemView.findViewById(R.id.item_post_title);
+            dishCountryTagText = itemView.findViewById(R.id.item_dish_country_tag);
             cookingTagsText = itemView.findViewById(R.id.item_cooking_tags);
             postViewPager = itemView.findViewById(R.id.item_post_view_pager);
             postDescText = itemView.findViewById(R.id.item_post_description);
@@ -109,6 +111,14 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
                     : "無題の料理投稿";
             postTitleText.setText(title);
 
+            // 料理の国バッジ表示（例: 🍽️ Italy 🇮🇹）
+            if (post.getCountry() != null && !post.getCountry().trim().isEmpty()) {
+                dishCountryTagText.setVisibility(View.VISIBLE);
+                dishCountryTagText.setText("🍽️ " + LanguageUtils.formatCountry(itemView.getContext(), post.getCountry()));
+            } else {
+                dishCountryTagText.setVisibility(View.GONE);
+            }
+
             // 調理時間 ＆ 難易度タグ表示（言語別動的フォーマット）
             String timeStr = LanguageUtils.formatCookingTime(itemView.getContext(), post.getCookingTime());
             String diffStr = LanguageUtils.formatDifficulty(itemView.getContext(), post.getDifficulty());
@@ -129,18 +139,22 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.PostViewHolder
                 cookingTagsText.setVisibility(View.GONE);
             }
 
-            // 説明文のプレビュー表示ロジック
+            // 説明文のプレビュー表示ロジック（未入力時は非表示）
             StringBuilder descBuilder = new StringBuilder();
-            if (post.getEpisode() != null && !post.getEpisode().isEmpty()) {
-                descBuilder.append(post.getEpisode());
-            } else if (post.getIngredients() != null && !post.getIngredients().isEmpty()) {
-                descBuilder.append("【材料】\n").append(post.getIngredients());
-            } else if (post.getSteps() != null && !post.getSteps().isEmpty()) {
-                descBuilder.append("【手順】\n").append(post.getSteps());
-            } else {
-                descBuilder.append("詳細説明なし");
+            if (post.getEpisode() != null && !post.getEpisode().trim().isEmpty()) {
+                descBuilder.append(post.getEpisode().trim());
+            } else if (post.getIngredients() != null && !post.getIngredients().trim().isEmpty()) {
+                descBuilder.append("【材料】\n").append(post.getIngredients().trim());
+            } else if (post.getSteps() != null && !post.getSteps().trim().isEmpty()) {
+                descBuilder.append("【手順】\n").append(post.getSteps().trim());
             }
-            postDescText.setText(descBuilder.toString());
+
+            if (descBuilder.length() > 0) {
+                postDescText.setVisibility(View.VISIBLE);
+                postDescText.setText(descBuilder.toString());
+            } else {
+                postDescText.setVisibility(View.GONE);
+            }
 
             // 左右スライド写真 (ViewPager2)
             ImagePagerAdapter pagerAdapter = new ImagePagerAdapter(post.getImageUrls());
