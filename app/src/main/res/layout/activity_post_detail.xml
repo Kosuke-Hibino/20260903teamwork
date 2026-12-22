@@ -4,42 +4,72 @@
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/foodlink_warm_ivory">
 
     <LinearLayout android:id="@+id/detail_header" style="@style/Widget.FoodLink.ScreenHeader" android:layout_width="0dp" android:layout_height="wrap_content"
-        android:background="@color/foodlink_warm_ivory" android:elevation="0dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="@dimen/space_3" android:paddingTop="@dimen/space_2" android:paddingEnd="@dimen/space_4" android:paddingBottom="@dimen/space_2"
+        android:background="@color/foodlink_warm_ivory" android:elevation="0dp" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="@dimen/space_3" android:paddingTop="@dimen/space_2" android:paddingEnd="@dimen/space_3" android:paddingBottom="@dimen/space_2"
         app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <com.google.android.material.button.MaterialButton android:id="@+id/detail_back_button" style="@style/Widget.FoodLink.Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back" />
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="レシピ詳細" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
+        <ImageButton android:id="@+id/detail_back_button" style="@style/Widget.FoodLink.Back" />
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/ui_recipe_detail" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/favorite_button" style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp" android:layout_height="48dp" android:visibility="invisible"
+            android:contentDescription="@string/save_to_favorites" android:padding="0dp"
+            app:icon="@drawable/ic_bookmark_outline" app:iconSize="24dp"
+            app:iconTint="@color/foodlink_indigo" app:iconGravity="textStart" app:iconPadding="0dp"/>
     </LinearLayout>
 
-    <FrameLayout android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintTop_toBottomOf="@id/detail_header"
+    <jp.ac.meijou.android.a20260903teamwork.TranslationBar android:id="@+id/translation_bar"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/detail_header"/>
+
+    <FrameLayout android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintTop_toBottomOf="@id/translation_bar"
         app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <androidx.core.widget.NestedScrollView android:id="@+id/detail_content" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:visibility="gone">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingBottom="@dimen/space_8">
-                <ImageView android:id="@+id/detail_image" android:layout_width="match_parent" android:layout_height="280dp" android:background="@color/foodlink_warm_sand" android:contentDescription="@string/food_card_image_description" android:scaleType="centerCrop" />
+                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <ImageView android:id="@+id/detail_image" android:layout_width="0dp" android:layout_height="0dp" app:layout_constraintDimensionRatio="H,4:3" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+                    android:background="@color/foodlink_warm_sand"
+                    android:contentDescription="@string/food_card_image_description" android:scaleType="centerCrop" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_6">
-                    <TextView android:id="@+id/detail_country" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.FoodLink.Meta" android:textColor="@color/foodlink_herb_green" android:textStyle="bold" />
+                    <TextView android:id="@+id/detail_country" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.FoodLink.Meta"
+                        android:textStyle="bold" android:textColor="@color/foodlink_herb_green"/>
                     <TextView android:id="@+id/detail_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_2" android:textAppearance="@style/TextAppearance.FoodLink.Title" />
                     <TextView android:id="@+id/detail_local_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_1" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
                     <TextView android:id="@+id/detail_pronunciation" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_1" android:textAppearance="@style/TextAppearance.FoodLink.Meta" />
                     <TextView android:id="@+id/detail_region" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_2" android:textAppearance="@style/TextAppearance.FoodLink.Meta" />
-                    <LinearLayout android:id="@+id/recipe_info" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4" android:background="@color/foodlink_surface" android:gravity="center" android:orientation="horizontal" android:paddingVertical="@dimen/space_3">
-                        <TextView android:id="@+id/detail_time" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" />
-                        <View android:layout_width="1dp" android:layout_height="28dp" android:background="@color/foodlink_outline" />
-                        <TextView android:id="@+id/detail_difficulty" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" />
-                        <View android:layout_width="1dp" android:layout_height="28dp" android:background="@color/foodlink_outline" />
-                        <TextView android:id="@+id/detail_servings" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:gravity="center_vertical" android:orientation="horizontal">
+                        <LinearLayout android:id="@+id/author_button"
+                            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                            android:background="?attr/selectableItemBackground" android:minHeight="48dp"
+                            android:orientation="horizontal" android:gravity="center_vertical">
+                            <ImageView android:id="@+id/author_avatar" android:layout_width="38dp"
+                                android:layout_height="38dp" android:importantForAccessibility="no"
+                                android:src="@drawable/ic_nav_profile"/>
+                            <TextView android:id="@+id/author_name" android:layout_width="match_parent"
+                                android:layout_height="wrap_content" android:layout_marginHorizontal="10dp"
+                                android:maxLines="2" android:ellipsize="end"
+                                android:textAppearance="@style/TextAppearance.FoodLink.Meta"
+                                android:textColor="@color/foodlink_charcoal" android:textStyle="bold"
+                                android:text="@string/foodlink_member"/>
+                        </LinearLayout>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/detail_follow" style="@style/Widget.FoodLink.Button.Secondary"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone"/>
                     </LinearLayout>
-                    <com.google.android.material.button.MaterialButton android:id="@+id/author_button" style="@style/Widget.FoodLink.Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_3" android:text="@string/sample_author" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_3" android:orientation="horizontal">
-                        <com.google.android.material.button.MaterialButton android:id="@+id/favorite_button" style="@style/Widget.FoodLink.Button.Secondary" android:layout_width="52dp" android:layout_height="48dp" android:contentDescription="@string/save_to_favorites" android:insetLeft="0dp" android:insetRight="0dp" android:minWidth="0dp" android:padding="0dp" android:text="" app:icon="@drawable/ic_heart_outline" app:iconGravity="textStart" app:iconPadding="0dp" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/comments_button" style="@style/Widget.FoodLink.Button.Secondary" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="@dimen/space_2" android:layout_weight="1" android:text="@string/comments" />
-                    </LinearLayout>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:text="@string/about_this_dish" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
                     <TextView android:id="@+id/detail_category" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_3" android:background="@color/foodlink_warm_sand" android:paddingStart="@dimen/space_3" android:paddingTop="@dimen/space_2" android:paddingEnd="@dimen/space_3" android:paddingBottom="@dimen/space_2" android:textAppearance="@style/TextAppearance.FoodLink.Meta" />
                     <TextView android:id="@+id/detail_occasions" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_3" android:textAppearance="@style/TextAppearance.FoodLink.Meta" />
                     <TextView android:id="@+id/detail_story" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4" android:textAppearance="@style/TextAppearance.FoodLink.Body" />
 
                     <LinearLayout android:id="@+id/ingredients_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:orientation="vertical">
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ingredients_title" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:orientation="horizontal" android:gravity="center_vertical">
+                            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                                android:text="@string/ingredients_title" android:textAppearance="@style/TextAppearance.FoodLink.Section"/>
+                            <TextView android:id="@+id/detail_servings" android:layout_width="wrap_content"
+                                android:layout_height="wrap_content" android:textAppearance="@style/TextAppearance.FoodLink.Meta"/>
+                        </LinearLayout>
                         <LinearLayout android:id="@+id/ingredients_container" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_3" android:orientation="vertical" />
                     </LinearLayout>
                     <LinearLayout android:id="@+id/steps_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:orientation="vertical">
@@ -54,7 +84,25 @@
                         </LinearLayout>
                     </com.google.android.material.card.MaterialCardView>
                     <TextView android:id="@+id/no_recipe_message" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:gravity="center" android:text="@string/no_recipe_message" android:textAppearance="@style/TextAppearance.FoodLink.Meta" android:visibility="gone" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/report_post_button" style="@style/Widget.FoodLink.Button.Text" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_6" android:text="@string/report_post" android:textColor="@color/foodlink_error" />
+                    <LinearLayout android:id="@+id/detail_tips_section" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8"
+                        android:orientation="vertical" android:visibility="gone">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="@string/made_it_tips" android:textAppearance="@style/TextAppearance.FoodLink.Section"/>
+                        <TextView android:id="@+id/detail_tips" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:layout_marginTop="10dp"
+                            android:textAppearance="@style/TextAppearance.FoodLink.Body"/>
+                    </LinearLayout>
+                    <View android:layout_width="match_parent" android:layout_height="1dp"
+                        android:layout_marginVertical="24dp" android:background="@color/foodlink_outline"/>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/made_it_title" android:textAppearance="@style/TextAppearance.FoodLink.Section"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/create_review" style="@style/Widget.FoodLink.Button.Primary"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp" android:text="@string/made_it_create"/>
+                    <androidx.fragment.app.FragmentContainerView android:id="@+id/detail_reviews"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"/>
                     <LinearLayout android:id="@+id/owner_actions" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_8" android:orientation="vertical" android:visibility="gone">
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/manage_your_post" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
                         <com.google.android.material.button.MaterialButton android:id="@+id/edit_post_button" style="@style/Widget.FoodLink.Button.Secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_3" android:text="@string/edit_post" />
