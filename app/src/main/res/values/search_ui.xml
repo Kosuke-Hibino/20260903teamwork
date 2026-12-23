@@ -8,7 +8,7 @@
     <string name="explore_history">最近の検索</string>
     <string name="explore_remove_history">「%1$s」を履歴から削除</string>
     <string name="explore_clear_history">すべて消去</string>
-    <string name="explore_food_hint">料理名・食材・国名で検索</string>
+    <string name="explore_food_hint">料理・食材・国で検索</string>
     <string name="explore_input_hint">料理・食材・国・ユーザーを検索</string>
     <string name="explore_user_hint">名前・アカウントIDで検索</string>
     <string name="explore_user_empty">一致する公開プロフィールがありません。</string>
@@ -46,4 +46,8 @@
     <string name="gacha">料理ガチャ</string>
     <string name="gacha_failed">料理を読み込めませんでした。通信を確認して、もう一度お試しください。</string>
     <string name="gacha_empty">選べる料理がまだありません。</string>
+    <string name="filter_title">絞り込み・並び替え</string>
+    <string name="filter_reset">リセット</string>
+    <string name="filter_apply">この条件で見る</string>
+    <string name="filter_remove">「%1$s」を外す</string>
 </resources>
