@@ -28,4 +28,9 @@
     <string name="share_ingredients">%1$s（%2$s）</string>
     <string name="share_footer">FoodLink のレシピより</string>
     <string name="share_translated">translated by Google</string>
+    <string name="sort_liked">いいねの多い順</string>
+    <string name="like_on">いいね済み、%1$d件。押すと取り消します</string>
+    <string name="like_off">いいねする、%1$d件</string>
+    <string name="like_own_dish">自分の料理にはいいねできません。</string>
+    <string name="like_failed">いいねを更新できませんでした。通信を確認して、もう一度お試しください。</string>
 </resources>

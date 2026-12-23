@@ -5,6 +5,7 @@ import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.firestore.DocumentReference;
+import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.Query;
 import com.google.firebase.firestore.Source;
@@ -33,6 +34,7 @@ public final class AccountDeletion {
             removeRows(db.collection("favorites").document(uid).collection("items"));
             removeRows(db.collection("follows").whereEqualTo("followerId", uid));
             removeRows(db.collection("follows").whereEqualTo("targetUserId", uid));
+            removeLikes();
             removePublished("madeItPosts", db.collection("madeItPosts").whereEqualTo("authorId", uid)
                     .whereEqualTo("publicReview", true).orderBy("createdAt", Query.Direction.DESCENDING));
             removePublished("posts", db.collection("posts").whereEqualTo("authorId", uid)
@@ -63,6 +65,22 @@ public final class AccountDeletion {
             var batch = db.batch();
             for (var row : page) batch.delete(row.getReference());
             await(batch.commit());
+        }
+    }
+
+    private void removeLikes() throws Exception {
+        while (true) {
+            ensureCurrentUser();
+            var page = await(db.collection("likes").whereEqualTo("userId", uid).limit(20).get(Source.SERVER));
+            if (page.isEmpty()) return;
+            for (var row : page) {
+                ensureCurrentUser();
+                var post = db.collection("posts").document(row.getString("postId"));
+                var batch = db.batch();
+                batch.delete(row.getReference());
+                if (await(post.get(Source.SERVER)).exists()) batch.update(post, "likeCount", FieldValue.increment(-1));
+                await(batch.commit());
+            }
         }
     }
 

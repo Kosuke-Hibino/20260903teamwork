@@ -51,6 +51,15 @@ public class DishOrderTest {
         }
     }
 
+    @Test public void ranksByLikes() {
+        var none = dish("none");
+        var one = dish("one"); one.likeCount = 1;
+        var three = dish("three"); three.likeCount = 3;
+        var posts = new ArrayList<>(List.of(none, one, three));
+        DishOrder.LIKED.sort(posts, Map.of());
+        assertEquals(List.of(three, one, none), posts);
+    }
+
     @Test public void ownReviewsDoNotCount() {
         var rating = new DishOrder.Rating();
         rating.add(5L, "cook", "cook");

@@ -92,6 +92,8 @@ service cloud.firestore {
       return visible(d) && owner(d.authorId) && text(d.title, 100)
         && d.get("tips", "") is string && d.get("tips", "").size() <= 1000
         && d.story is string && d.story.size() <= 2000
+        && d.get("cookingTime", "") is string && d.get("cookingTime", "").size() <= 100
+        && d.get("difficulty", "") is string && d.get("difficulty", "").size() <= 100
         && d.countryCodes is list && (d.countryCodes.size() == 0
           || (d.countryCodes.size() == 1 && d.countryCodes[0].matches('[A-Z]{2}')))
         && d.servings is int && d.servings >= 1 && d.servings <= 100
@@ -105,18 +107,48 @@ service cloud.firestore {
       return id.matches('[A-Za-z0-9_-]{1,128}') && d.imageUrls is list && d.imageUrls.size() == 1
         && image(d.imageUrls[0], 'post_images%2F' + request.auth.uid + '%2F' + id + '%2Fmain(_alt)?');
     }
+    // A like and the dish's total must change together, by exactly one.
+    function likePath(postId) {
+      return /databases/$(database)/documents/likes/$(request.auth.uid + '_' + postId);
+    }
+    function likeStep(postId) {
+      let before = exists(likePath(postId));
+      let after = existsAfter(likePath(postId));
+      return before != after
+        && request.resource.data.likeCount == resource.data.get('likeCount', 0) + (after ? 1 : -1);
+    }
+    function totalMoved(postId, step) {
+      let path = /databases/$(database)/documents/posts/$(postId);
+      return getAfter(path).data.get('likeCount', 0) == get(path).data.get('likeCount', 0) + step;
+    }
+    match /likes/{id} {
+      allow get: if signedIn() && id.matches(request.auth.uid + '_.+');
+      allow list: if owner(resource.data.userId);
+      allow create: if owner(request.resource.data.userId)
+        && request.resource.data.keys().hasOnly(['userId','postId','createdAt'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.postId.matches('[A-Za-z0-9_-]{1,128}')
+        && id == request.auth.uid + '_' + request.resource.data.postId
+        && canReadPost(request.resource.data.postId)
+        && totalMoved(request.resource.data.postId, 1);
+      allow delete: if owner(resource.data.userId)
+        && (!exists(/databases/$(database)/documents/posts/$(resource.data.postId))
+          || totalMoved(resource.data.postId, -1));
+    }
     match /posts/{postId} {
       allow get: if resource == null || visible(resource.data);
       allow list: if visible(resource.data) && request.query.limit <= 20;
       allow create: if signedIn() && post(request.resource.data) && cover(request.resource.data, postId)
         && request.resource.data.createdAt == request.time
         && request.resource.data.keys().hasOnly(['schemaVersion','authorId','title','countryCodes','story','tips',
-          'imageUrls','servings','visibility','hasRecipe','ingredients',
+          'imageUrls','servings','cookingTime','difficulty','visibility','hasRecipe','ingredients',
           'steps','status','createdAt','updatedAt']);
       allow update: if owner(resource.data.authorId) && post(request.resource.data)
         && changed(['title','countryCodes','story','tips','imageUrls','servings',
-          'hasRecipe','ingredients','steps','updatedAt'])
+          'cookingTime','difficulty','hasRecipe','ingredients','steps','updatedAt'])
         && (request.resource.data.imageUrls == resource.data.imageUrls || cover(request.resource.data, postId));
+      allow update: if signedIn() && visible(resource.data) && resource.data.authorId != request.auth.uid
+        && changed(['likeCount']) && likeStep(postId);
       allow delete: if owner(resource.data.authorId);
     }
     match /favorites/{uid}/items/{postId} {

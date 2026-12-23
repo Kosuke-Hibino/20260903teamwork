@@ -6,7 +6,9 @@ import java.util.Map;
 import jp.ac.meijou.android.a20260903teamwork.model.FoodPostSummary;
 
 enum DishOrder {
-    NEWEST, HIGHEST, MOST;
+    NEWEST, HIGHEST, MOST, LIKED;
+
+    boolean needsRatings() { return this == HIGHEST || this == MOST; }
 
     static final class Rating {
         private long sum;
@@ -41,6 +43,10 @@ enum DishOrder {
     // Input is newest first. Stable sorting preserves that order on ties.
     void sort(List<FoodPostSummary> posts, Map<String, Rating> ratings) {
         if (this == NEWEST) return;
+        if (this == LIKED) {
+            posts.sort((a, b) -> Integer.compare(b.likeCount, a.likeCount));
+            return;
+        }
         posts.sort((a, b) -> {
             Rating left = ratings.get(a.id), right = ratings.get(b.id);
             if (this == HIGHEST) {
