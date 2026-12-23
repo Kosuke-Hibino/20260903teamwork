@@ -256,7 +256,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
             if (tagBuilder.length() > 0) {
                 b.postRating.setVisibility(View.VISIBLE);
                 b.postRating.setText(tagBuilder.toString());
-                b.postRating.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.foodlink_terracotta));
+                b.postRating.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.foodlink_warm_gray));
             } else {
                 var rating = ratings.get(post.id);
                 String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));

@@ -49,7 +49,7 @@
                     <TextView android:id="@+id/detail_cooking_tags" android:layout_width="match_parent"
                         android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_1"
                         android:textAppearance="@style/TextAppearance.FoodLink.Meta"
-                        android:textColor="@color/foodlink_terracotta" android:textStyle="bold" android:visibility="gone"/>
+                        android:textColor="@color/foodlink_warm_gray" android:textStyle="bold" android:visibility="gone"/>
                     <TextView android:id="@+id/detail_local_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_1" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
                     <TextView android:id="@+id/detail_pronunciation" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_1" android:textAppearance="@style/TextAppearance.FoodLink.Meta" />
                     <TextView android:id="@+id/detail_region" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_2" android:textAppearance="@style/TextAppearance.FoodLink.Meta" />
