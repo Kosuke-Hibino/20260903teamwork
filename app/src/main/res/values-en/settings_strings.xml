@@ -277,4 +277,8 @@
     <string name="gacha">Random dish</string>
     <string name="gacha_failed">Could not load dishes. Check your connection and try again.</string>
     <string name="gacha_empty">There are no dishes to choose from yet.</string>
+    <string name="share_recipe">Share recipe</string>
+    <string name="share_ingredients">%1$s (%2$s)</string>
+    <string name="share_footer">Shared from FoodLink</string>
+    <string name="share_translated">translated by Google</string>
 </resources>

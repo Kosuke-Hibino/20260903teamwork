@@ -24,4 +24,8 @@
     <string name="made_it_detail_servings">%1$d人分</string>
     <string name="made_it_rating_desc">5点満点中%1$d点</string>
     <string name="made_it_public">評価・感想・写真はゲストにも公開されます。</string>
+    <string name="share_recipe">レシピを共有</string>
+    <string name="share_ingredients">%1$s（%2$s）</string>
+    <string name="share_footer">FoodLink のレシピより</string>
+    <string name="share_translated">translated by Google</string>
 </resources>

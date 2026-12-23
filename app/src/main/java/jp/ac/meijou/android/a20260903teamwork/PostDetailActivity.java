@@ -1,5 +1,6 @@
 package jp.ac.meijou.android.a20260903teamwork;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -72,6 +73,7 @@ public class PostDetailActivity extends AppCompatActivity {
 
         binding.detailRetryButton.setOnClickListener(view -> loadPost());
         binding.favoriteButton.setOnClickListener(view -> toggleFavorite());
+        binding.shareButton.setOnClickListener(view -> shareRecipe());
         binding.authorButton.setOnClickListener(view -> openAuthorProfile());
         binding.createReview.setOnClickListener(view -> {
             if (!requireAccount() || post == null) return;
@@ -126,6 +128,7 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailError.setVisibility(View.GONE);
         binding.detailNotFound.setVisibility(View.GONE);
         binding.detailContent.setVisibility(View.VISIBLE);
+        binding.shareButton.setVisibility(View.VISIBLE);
         binding.translationBar.setAvailable(true);
         Glide.with(this).load(post.imageUrl).placeholder(R.drawable.ic_food_placeholder)
                 .error(R.drawable.ic_food_placeholder).centerCrop().into(binding.detailImage);
@@ -154,6 +157,30 @@ public class PostDetailActivity extends AppCompatActivity {
         boolean owner = currentUser != null && currentUser.getUid().equals(post.authorId);
         binding.ownerActions.setVisibility(owner ? View.VISIBLE : View.GONE);
         binding.createReview.setVisibility(owner ? View.GONE : View.VISIBLE);
+    }
+
+    // Shares the text on the screen, so the reader's choice of original or translation is kept.
+    private void shareRecipe() {
+        String title = binding.detailTitle.getText().toString();
+        java.util.List<String> steps = lines(binding.stepsContainer);
+        boolean translated = !title.equals(post.title)
+                || !steps.isEmpty() && !steps.get(0).endsWith(post.steps.get(0).body);
+        String footer = getString(R.string.share_footer);
+        if (translated) footer += "\n" + getString(R.string.share_translated);
+        String text = RecipeShare.text(title, binding.detailCountry.getText().toString(),
+                getString(R.string.share_ingredients, getString(R.string.ingredients_title), binding.detailServings.getText()),
+                lines(binding.ingredientsContainer), getString(R.string.how_to_make), steps, footer);
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text);
+        startActivity(Intent.createChooser(send, getString(R.string.share_recipe)));
+    }
+
+    private static java.util.List<String> lines(LinearLayout container) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (int i = 0; i < container.getChildCount(); i++) {
+            if (container.getChildAt(i) instanceof TextView line) lines.add(line.getText().toString());
+        }
+        return lines;
     }
 
     private void bindRecipe(PostTranslation translation) {
@@ -377,6 +404,7 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailContent.setVisibility(View.GONE);
         binding.translationBar.setAvailable(false);
         binding.favoriteButton.setVisibility(View.INVISIBLE);
+        binding.shareButton.setVisibility(View.INVISIBLE);
         binding.detailError.setVisibility(View.GONE);
         binding.detailNotFound.setVisibility(View.GONE);
     }
@@ -386,6 +414,7 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailContent.setVisibility(View.GONE);
         binding.translationBar.setAvailable(false);
         binding.favoriteButton.setVisibility(View.INVISIBLE);
+        binding.shareButton.setVisibility(View.INVISIBLE);
         binding.detailError.setVisibility(View.VISIBLE);
         binding.detailNotFound.setVisibility(View.GONE);
     }
@@ -395,6 +424,7 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailContent.setVisibility(View.GONE);
         binding.translationBar.setAvailable(false);
         binding.favoriteButton.setVisibility(View.INVISIBLE);
+        binding.shareButton.setVisibility(View.INVISIBLE);
         binding.detailError.setVisibility(View.GONE);
         binding.detailNotFound.setVisibility(View.VISIBLE);
     }
