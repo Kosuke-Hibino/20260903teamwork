@@ -32,6 +32,14 @@
                 android:singleLine="true" android:imeOptions="actionDone"/>
         </com.google.android.material.textfield.TextInputLayout>
         <CheckBox android:id="@+id/termsCheck" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginTop="14dp" android:buttonTint="@color/foodlink_terracotta" android:text="@string/ui_consent" android:textColor="@color/foodlink_warm_gray" android:textSize="13sp"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <Button android:id="@+id/readTerms" style="@style/Widget.FoodLink.Button.Text"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/settings_terms"/>
+            <Button android:id="@+id/readPrivacy" style="@style/Widget.FoodLink.Button.Text"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/settings_privacy"/>
+        </LinearLayout>
         <TextView android:id="@+id/errorText" style="@style/TextAppearance.FoodLink.Error"
             android:accessibilityLiveRegion="polite"/>
         <Button android:id="@+id/submitButton" style="@style/Widget.FoodLink.Button.Primary"

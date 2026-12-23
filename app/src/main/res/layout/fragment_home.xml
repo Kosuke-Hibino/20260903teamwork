@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="@color/foodlink_surface"
     android:focusableInTouchMode="true" android:paddingTop="12dp">
@@ -12,7 +13,7 @@
             android:visibility="gone" android:background="?attr/selectableItemBackgroundBorderless"/>
         <Space android:id="@+id/search_inset" android:layout_width="16dp" android:layout_height="1dp"/>
         <LinearLayout android:id="@+id/search_field" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:layout_marginEnd="16dp"
+            android:orientation="horizontal" android:layout_marginEnd="4dp"
             android:background="@drawable/bg_search_field" android:gravity="center_vertical">
             <ImageButton android:id="@+id/submit" android:layout_width="48dp" android:layout_height="48dp"
                 android:contentDescription="@string/explore_search" android:src="@drawable/ic_nav_explore"
@@ -27,6 +28,24 @@
                 android:contentDescription="@string/explore_clear" android:src="@drawable/ic_search_clear"
                 android:background="?attr/selectableItemBackgroundBorderless" android:visibility="gone" />
         </LinearLayout>
+        <ImageButton android:id="@+id/filter_button" android:layout_width="48dp" android:layout_height="48dp"
+            android:src="@drawable/ic_filter" android:contentDescription="@string/filter_title"
+            android:tooltipText="@string/filter_title" tools:targetApi="26"
+            android:background="?attr/selectableItemBackgroundBorderless"/>
+        <Space android:id="@+id/search_end" android:layout_width="12dp" android:layout_height="1dp" android:visibility="gone"/>
+        <FrameLayout android:id="@+id/gacha" android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_marginEnd="4dp">
+            <ImageButton android:id="@+id/gacha_button" android:layout_width="match_parent"
+                android:layout_height="match_parent" android:src="@drawable/ic_gacha"
+                android:contentDescription="@string/gacha"
+                android:tooltipText="@string/gacha" tools:targetApi="26"
+                android:background="?attr/selectableItemBackgroundBorderless"/>
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/gacha_progress" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_gravity="center"
+                android:indeterminate="true" app:indicatorSize="24dp" app:trackThickness="3dp"
+                app:indicatorColor="@color/foodlink_terracotta" android:visibility="gone"/>
+        </FrameLayout>
     </LinearLayout>
 
     <com.google.android.material.tabs.TabLayout android:id="@+id/mode" android:layout_width="match_parent"
@@ -70,24 +89,18 @@
         </LinearLayout>
     </ScrollView>
 
-    <LinearLayout android:id="@+id/results" android:layout_width="match_parent"
+    <LinearLayout android:id="@+id/results" android:layout_width="match_parent" android:paddingTop="4dp"
         android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical">
-        <LinearLayout android:id="@+id/filters" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:orientation="horizontal"
-            android:paddingHorizontal="14dp" android:gravity="center_vertical">
-            <FrameLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
+        <HorizontalScrollView android:id="@+id/filters" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:scrollbars="none" android:visibility="gone">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:paddingHorizontal="14dp">
                 <com.google.android.material.chip.Chip android:id="@+id/country" style="@style/Widget.FoodLink.SearchChip"
-                    android:text="@string/explore_country" android:checkable="false" android:ellipsize="end"
-                    app:chipIcon="@drawable/ic_world" app:chipIconSize="16dp"
-                    app:chipIconTint="@color/foodlink_warm_gray" app:chipIconVisible="true"/>
-            </FrameLayout>
-            <TextView android:id="@+id/sort_order" android:layout_width="wrap_content"
-                android:layout_height="wrap_content" android:minHeight="48dp" android:gravity="center_vertical"
-                android:textSize="14sp" android:textColor="@color/foodlink_charcoal"
-                android:drawableEnd="@drawable/ic_country_down" android:drawablePadding="4dp"
-                android:paddingStart="8dp" android:background="?attr/selectableItemBackground"
-                android:focusable="true" android:text="@string/sort_newest"/>
-        </LinearLayout>
+                    android:checkable="false" app:closeIconVisible="true"/>
+                <com.google.android.material.chip.Chip android:id="@+id/sort_order" style="@style/Widget.FoodLink.SearchChip"
+                    android:checkable="false" app:closeIconVisible="true"/>
+            </LinearLayout>
+        </HorizontalScrollView>
 
         <jp.ac.meijou.android.a20260903teamwork.TranslationBar android:id="@+id/translation_bar"
             android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"/>

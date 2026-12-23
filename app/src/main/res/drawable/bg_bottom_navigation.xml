@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><color android:color="@color/foodlink_outline"/></item>
+    <item android:top="1dp"><color android:color="@color/foodlink_surface"/></item>
+</layer-list>

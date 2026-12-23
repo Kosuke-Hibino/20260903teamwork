@@ -34,7 +34,7 @@
     <string name="ui_steps">作り方（必須）</string>
     <string name="ui_step_note">手順ごとに説明し、必要なら写真を追加できます</string>
     <string name="ui_add_step">＋ 作り方を追加</string>
-    <string name="ui_tips">コツ・ポイント・代替の材料（任意）</string>
+    <string name="ui_tips">コツ・ポイント・代替材料（任意）</string>
     <string name="ui_visibility">写真やレシピはゲストを含むすべての人に公開されます。</string>
     <string name="ui_publish">この内容で公開する</string>
     <string name="ui_delete_data">公開した料理、あなたのレビュー・保存・フォロー関係、プロフィールとログイン情報を削除します。ほかの人が投稿したレビューは残ります。</string>
@@ -115,4 +115,7 @@
     <string name="delete_photo_error">投稿は削除されましたが画像の削除を確認できませんでした。</string>
     <string name="show_original">原文を表示</string>
     <string name="show_translation">翻訳を表示</string>
+    <string name="settings_theme">画面の明るさ</string>
+    <string name="theme_light">明るい</string>
+    <string name="theme_dark">暗い</string>
 </resources>

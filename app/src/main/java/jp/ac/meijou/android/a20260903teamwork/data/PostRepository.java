@@ -151,6 +151,8 @@ public class PostRepository {
         post.regionalFeature = value(document.getString("regionalFeature"));
         post.schemaVersion = intValue(document.get("schemaVersion"), 0);
         post.servings = intValue(document.get("servings"), 0);
+        post.likeCount = intValue(document.get("likeCount"), 0);
+        LikeRepository.remember(post.id, post.likeCount);
         post.visibility = value(document.getString("visibility"));
         post.status = value(document.getString("status"));
         post.completedStep = intValue(document.get("completedStep"), 0);
@@ -231,6 +233,8 @@ public class PostRepository {
         post.story = value(document.getString("story"));
         post.hasRecipe = Boolean.TRUE.equals(document.getBoolean("hasRecipe"));
         post.servings = intValue(document.get("servings"), 2);
+        post.likeCount = intValue(document.get("likeCount"), 0);
+        LikeRepository.forget(post.id);
         Object countries = document.get("countryCodes");
         if (countries instanceof List<?>) {
             for (Object code : (List<?>) countries) if (code instanceof String) post.countryCodes.add((String) code);

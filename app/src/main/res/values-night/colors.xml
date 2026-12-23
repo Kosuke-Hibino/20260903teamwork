@@ -1,0 +1,20 @@
+<resources>
+    <!-- Same roles as values/colors.xml, for the dark theme. -->
+    <color name="foodlink_indigo">#ECEEF1</color>
+    <color name="foodlink_indigo_soft">#4A2A20</color>
+    <color name="foodlink_terracotta">#FF8A65</color>
+    <color name="foodlink_terracotta_dark">#FFAB91</color>
+    <color name="foodlink_on_primary">#2B1008</color>
+    <color name="foodlink_herb_green">#8CC7AC</color>
+    <color name="foodlink_on_secondary">#0E2A1E</color>
+    <color name="foodlink_saffron">#F0B452</color>
+    <color name="foodlink_warm_ivory">#15171A</color>
+    <color name="foodlink_surface">#15171A</color>
+    <color name="foodlink_warm_sand">#24282D</color>
+    <color name="foodlink_charcoal">#ECEEF1</color>
+    <color name="foodlink_warm_gray">#A9B0BA</color>
+    <color name="foodlink_outline">#383D44</color>
+    <color name="foodlink_input_outline">#6B737E</color>
+    <color name="foodlink_error">#F2B8B5</color>
+    <color name="foodlink_on_error">#601410</color>
+</resources>

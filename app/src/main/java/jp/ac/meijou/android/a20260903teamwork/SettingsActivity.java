@@ -36,12 +36,22 @@ public final class SettingsActivity extends AppCompatActivity {
                             index == 0 ? "" : index == 1 ? "ja" : "en"));
                 }).setNegativeButton(android.R.string.cancel, null).show());
 
+        String[] themes = {getString(R.string.settings_system), getString(R.string.theme_light),
+                getString(R.string.theme_dark)};
+        binding.themeValue.setText(themes[AppTheme.selected(this)]);
+        binding.theme.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_theme)
+                .setSingleChoiceItems(themes, AppTheme.selected(this), (dialog, index) -> {
+                    dialog.dismiss();
+                    binding.themeValue.setText(themes[index]);
+                    AppTheme.select(this, AppTheme.MODES[index]);
+                }).setNegativeButton(android.R.string.cancel, null).show());
+
         binding.translate.setChecked(PostTranslation.enabled(this));
         binding.translate.setOnCheckedChangeListener((button, enabled) ->
                 PostTranslation.setEnabled(this, enabled));
-        binding.terms.setOnClickListener(v -> info(R.string.settings_terms, getString(R.string.settings_terms_info)));
-        binding.privacy.setOnClickListener(v -> info(R.string.settings_privacy,
-                getString(R.string.settings_privacy_info) + "\n\n" + getString(R.string.settings_privacy_detail)));
+        binding.terms.setOnClickListener(v -> showTerms(this));
+        binding.privacy.setOnClickListener(v -> showPrivacy(this));
         binding.deleteAccount.setOnClickListener(v -> startActivity(new Intent(this, DeleteAccountActivity.class)));
     }
 
@@ -60,8 +70,17 @@ public final class SettingsActivity extends AppCompatActivity {
         });
     }
 
-    private void info(int title, String body) {
-        new MaterialAlertDialogBuilder(this).setTitle(title).setMessage(body)
+    static void showTerms(Activity activity) {
+        info(activity, R.string.settings_terms, activity.getString(R.string.settings_terms_info));
+    }
+
+    static void showPrivacy(Activity activity) {
+        info(activity, R.string.settings_privacy, activity.getString(R.string.settings_privacy_info)
+                + "\n\n" + activity.getString(R.string.settings_privacy_detail));
+    }
+
+    private static void info(Activity activity, int title, String body) {
+        new MaterialAlertDialogBuilder(activity).setTitle(title).setMessage(body)
                 .setPositiveButton(android.R.string.ok, null).show();
     }
 

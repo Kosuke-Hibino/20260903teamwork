@@ -10,6 +10,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,10 +27,12 @@ import com.google.firebase.firestore.Query;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.ac.meijou.android.a20260903teamwork.data.LikeRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.PostRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
 import jp.ac.meijou.android.a20260903teamwork.databinding.FragmentHomeBinding;
 import jp.ac.meijou.android.a20260903teamwork.databinding.ItemSearchHistoryBinding;
+import jp.ac.meijou.android.a20260903teamwork.databinding.SheetFilterBinding;
 import jp.ac.meijou.android.a20260903teamwork.model.FoodPostSummary;
 import jp.ac.meijou.android.a20260903teamwork.util.CountryNames;
 
@@ -41,7 +44,9 @@ public class HomeFragment extends Fragment {
     private boolean profilesLoaded, morePeople;
     private DishOrder order = DishOrder.NEWEST;
     private final java.util.Map<String, DishOrder.Rating> scores = new java.util.HashMap<>();
-    private com.google.android.material.bottomsheet.BottomSheetDialog sortSheet;
+    private com.google.android.material.bottomsheet.BottomSheetDialog filterSheet;
+    private SheetFilterBinding filter;
+    private String sheetCountry = "";
     private FragmentHomeBinding binding;
     private PostAdapter dishes;
     private SearchUserAdapter people;
@@ -61,6 +66,10 @@ public class HomeFragment extends Fragment {
     private String searchText = "";
     private long revision = -1;
     private int generation;
+    // Every dish of the chosen country. Null until the first roll after a reload.
+    private List<FoodPostSummary> gachaDishes;
+    private String lastGacha;
+    private int gachaRequest;
 
     public HomeFragment() { super(R.layout.fragment_home); }
 
@@ -68,10 +77,9 @@ public class HomeFragment extends Fragment {
 
     private final androidx.activity.result.ActivityResultLauncher<android.content.Intent> countryPicker =
             CountryPickerActivity.register(this, code -> {
-                if (binding == null || country.equals(code)) return;
-                country = code;
-                updateCountry();
-                reload();
+                if (binding == null) return;
+                if (filter != null) showSheetCountry(code);
+                else applyFilter(code, order);
             });
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
@@ -129,7 +137,11 @@ public class HomeFragment extends Fragment {
             submit();
             return true;
         });
-        binding.country.setOnClickListener(v -> chooseCountry());
+        binding.filterButton.setOnClickListener(v -> openFilter());
+        binding.country.setOnClickListener(v -> openFilter());
+        binding.sortOrder.setOnClickListener(v -> openFilter());
+        binding.country.setOnCloseIconClickListener(v -> applyFilter("", order));
+        binding.sortOrder.setOnCloseIconClickListener(v -> applyFilter(country, DishOrder.NEWEST));
         if (state != null) {
             searchText = state.getString("query", "");
             country = state.getString("country", "");
@@ -138,10 +150,8 @@ public class HomeFragment extends Fragment {
             editing = state.getBoolean("editing");
         }
         if (state != null) order = DishOrder.valueOf(state.getString("order", DishOrder.NEWEST.name()));
-        binding.sortOrder.setOnClickListener(v -> chooseOrder());
-        updateOrderLabel();
+        binding.gachaButton.setOnClickListener(v -> rollGacha());
         renderSearchMode();
-        updateCountry();
         if (usersMode) binding.mode.selectTab(binding.mode.getTabAt(1));
         binding.mode.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
             @Override public void onTabSelected(TabLayout.Tab tab) { switchMode(tab.getPosition() == 1); }
@@ -300,7 +310,8 @@ public class HomeFragment extends Fragment {
         binding.historyPanel.setVisibility(input ? View.VISIBLE : View.GONE);
         binding.results.setVisibility(input ? View.GONE : View.VISIBLE);
         binding.translationBar.setAvailable(!editing && !usersMode);
-        binding.filters.setVisibility(!editing && !usersMode ? View.VISIBLE : View.GONE);
+        binding.gacha.setVisibility(!editing && !results && !usersMode ? View.VISIBLE : View.GONE);
+        showFilters();
         binding.resultCount.setVisibility(results && !busy && !failed ? View.VISIBLE : View.GONE);
         if (!input) return;
         translations.request(loaded);
@@ -438,31 +449,76 @@ public class HomeFragment extends Fragment {
         return results;
     }
 
-    private void updateOrderLabel() {
-        binding.sortOrder.setText(order == DishOrder.NEWEST ? R.string.sort_newest
-                : order == DishOrder.HIGHEST ? R.string.sort_highest : R.string.sort_most);
+    private String orderLabel() {
+        return getString(switch (order) {
+            case NEWEST -> R.string.sort_newest;
+            case HIGHEST -> R.string.sort_highest;
+            case MOST -> R.string.sort_most;
+            case LIKED -> R.string.sort_liked;
+        });
     }
 
-    private void chooseOrder() {
-        var sheet = jp.ac.meijou.android.a20260903teamwork.databinding.SheetDishOrderBinding.inflate(getLayoutInflater());
-        var dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
-        sortSheet = dialog;
-        sheet.options.check(order == DishOrder.NEWEST ? R.id.newest
-                : order == DishOrder.HIGHEST ? R.id.highest : R.id.most);
-        sheet.newest.setOnClickListener(v -> selectOrder(DishOrder.NEWEST));
-        sheet.highest.setOnClickListener(v -> selectOrder(DishOrder.HIGHEST));
-        sheet.most.setOnClickListener(v -> selectOrder(DishOrder.MOST));
-        dialog.setContentView(sheet.getRoot());
-        dialog.setOnDismissListener(d -> sortSheet = null);
-        dialog.show();
+    private String countryLabel(String code) {
+        return code.isEmpty() ? getString(R.string.explore_all_countries)
+                : CountryNames.name(code, getResources().getConfiguration().getLocales().get(0));
     }
 
-    private void selectOrder(DishOrder next) {
-        sortSheet.dismiss();
-        if (order == next) return;
-        order = next;
-        updateOrderLabel();
-        if (failed || dishCursor == null && busy) reload();
+    // Choices in the sheet take effect together when the apply button is pressed.
+    private void openFilter() {
+        if (filterSheet != null) return;
+        hideKeyboard();
+        filter = SheetFilterBinding.inflate(getLayoutInflater());
+        filterSheet = new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
+        filter.sheetCountry.setOnClickListener(v -> countryPicker.launch(CountryPickerActivity.intent(
+                requireContext(), CountryPickerActivity.Mode.FILTER, sheetCountry)));
+        filter.reset.setOnClickListener(v -> showSheetChoices("", DishOrder.NEWEST));
+        filter.apply.setOnClickListener(v -> {
+            int id = filter.options.getCheckedRadioButtonId();
+            DishOrder next = id == R.id.highest ? DishOrder.HIGHEST : id == R.id.most ? DishOrder.MOST
+                    : id == R.id.liked ? DishOrder.LIKED : DishOrder.NEWEST;
+            filterSheet.dismiss();
+            applyFilter(sheetCountry, next);
+        });
+        showSheetChoices(country, order);
+        filterSheet.setContentView(filter.getRoot());
+        View sheet = (View) filter.getRoot().getParent();
+        sheet.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                requireContext().getColor(R.color.foodlink_surface)));
+        // Elevation would mix the primary colour into the background.
+        filterSheet.setOnShowListener(d -> {
+            if (sheet.getBackground() instanceof com.google.android.material.shape.MaterialShapeDrawable shape) shape.setElevation(0);
+        });
+        filterSheet.getBehavior().setSkipCollapsed(true);
+        filterSheet.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
+        filterSheet.setOnDismissListener(d -> {
+            filterSheet = null;
+            filter = null;
+        });
+        filterSheet.show();
+    }
+
+    private void showSheetChoices(String code, DishOrder choice) {
+        showSheetCountry(code);
+        filter.options.check(switch (choice) {
+            case NEWEST -> R.id.newest;
+            case HIGHEST -> R.id.highest;
+            case MOST -> R.id.most;
+            case LIKED -> R.id.liked;
+        });
+    }
+
+    private void showSheetCountry(String code) {
+        sheetCountry = code;
+        filter.sheetCountry.setText(countryLabel(code));
+    }
+
+    private void applyFilter(String nextCountry, DishOrder nextOrder) {
+        boolean countryChanged = !country.equals(nextCountry);
+        if (!countryChanged && order == nextOrder) return;
+        country = nextCountry;
+        order = nextOrder;
+        showFilters();
+        if (countryChanged || failed || dishCursor == null && busy) reload();
         else {
             cancelPending();
             showDishes();
@@ -470,25 +526,27 @@ public class HomeFragment extends Fragment {
         binding.postList.scrollToPosition(0);
     }
 
-    private void chooseCountry() {
-        hideKeyboard();
-        countryPicker.launch(CountryPickerActivity.intent(requireContext(), CountryPickerActivity.Mode.FILTER, country));
-    }
-
-    private void updateCountry() {
-        binding.country.setSelected(!country.isEmpty());
-        binding.country.setText(country.isEmpty() ? getString(R.string.explore_country) : CountryNames.name(country, getResources().getConfiguration().getLocales().get(0)));
-        binding.country.setCloseIconVisible(!country.isEmpty());
-        binding.country.setOnCloseIconClickListener(v -> {
-            country = "";
-            updateCountry();
-            reload();
-        });
+    /** Shows only the choices that differ from the default, each with a button to remove it. */
+    private void showFilters() {
+        boolean active = !country.isEmpty() || order != DishOrder.NEWEST;
+        boolean dishesShown = !editing && !usersMode;
+        binding.filterButton.setVisibility(dishesShown ? View.VISIBLE : View.GONE);
+        binding.searchEnd.setVisibility(dishesShown ? View.GONE : View.VISIBLE);
+        binding.filterButton.setImageTintList(android.content.res.ColorStateList.valueOf(
+                requireContext().getColor(active ? R.color.foodlink_terracotta : R.color.foodlink_charcoal)));
+        binding.filters.setVisibility(dishesShown && active ? View.VISIBLE : View.GONE);
+        binding.country.setVisibility(country.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.country.setText(countryLabel(country));
+        binding.country.setCloseIconContentDescription(getString(R.string.filter_remove, countryLabel(country)));
+        binding.sortOrder.setVisibility(order == DishOrder.NEWEST ? View.GONE : View.VISIBLE);
+        binding.sortOrder.setText(orderLabel());
+        binding.sortOrder.setCloseIconContentDescription(getString(R.string.filter_remove, orderLabel()));
     }
 
     @Override public void onResume() {
         super.onResume();
         binding.translationBar.refreshSetting();
+        if (binding.gachaProgress.getVisibility() != View.VISIBLE) binding.gachaButton.setEnabled(true);
         dishes.refreshFavorites();
         if (!usersMode && revision != PostRepository.revision()) reload();
     }
@@ -503,6 +561,8 @@ public class HomeFragment extends Fragment {
             loadPeople();
             return;
         }
+        gachaDishes = null;
+        stopGacha();
         loaded.clear();
         translations.reset();
         scores.clear();
@@ -545,6 +605,64 @@ public class HomeFragment extends Fragment {
             }
             @Override public void onFailure() { error(request); }
         });
+    }
+
+    private void rollGacha() {
+        binding.gachaButton.setEnabled(false);
+        if (gachaDishes != null) {
+            openGacha();
+            return;
+        }
+        binding.gachaButton.setVisibility(View.INVISIBLE);
+        binding.gachaProgress.setVisibility(View.VISIBLE);
+        // Continue from the pages that the list already has.
+        List<FoodPostSummary> all = new ArrayList<>(loaded);
+        if (dishCursor != null && !moreDishes) finishGacha(all);
+        else loadGacha(all, dishCursor, ++gachaRequest);
+    }
+
+    private void loadGacha(List<FoodPostSummary> all, DocumentSnapshot after, int request) {
+        posts.loadPublishedPage(country, after, new PostRepository.PageCallback() {
+            @Override public void onSuccess(List<FoodPostSummary> page, DocumentSnapshot last, boolean more) {
+                if (binding == null || request != gachaRequest) return;
+                all.addAll(page);
+                if (more) loadGacha(all, last, request);
+                else finishGacha(all);
+            }
+            @Override public void onFailure() {
+                if (binding == null || request != gachaRequest) return;
+                stopGacha();
+                Toast.makeText(requireContext(), R.string.gacha_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void finishGacha(List<FoodPostSummary> all) {
+        stopGacha();
+        gachaDishes = all;
+        // The user may have started a search or left the screen while the dishes were loading.
+        if (isResumed() && binding.gacha.getVisibility() == View.VISIBLE) openGacha();
+    }
+
+    private void openGacha() {
+        FoodPostSummary dish = DishGacha.pick(gachaDishes, lastGacha, new java.util.Random());
+        if (dish == null) {
+            binding.gachaButton.setEnabled(true);
+            Toast.makeText(requireContext(), R.string.gacha_empty, Toast.LENGTH_LONG).show();
+            return;
+        }
+        lastGacha = dish.id;
+        // Stays disabled until this screen is shown again, so a double tap opens one dish.
+        binding.gachaButton.setEnabled(false);
+        startActivity(new Intent(requireContext(), PostDetailActivity.class)
+                .putExtra(PostDetailActivity.EXTRA_POST_ID, dish.id));
+    }
+
+    private void stopGacha() {
+        gachaRequest++;
+        binding.gachaProgress.setVisibility(View.GONE);
+        binding.gachaButton.setVisibility(View.VISIBLE);
+        binding.gachaButton.setEnabled(true);
     }
 
     private void loadPeople() {
@@ -620,7 +738,10 @@ public class HomeFragment extends Fragment {
                 return;
             }
             List<FoodPostSummary> missing = new ArrayList<>();
-            for (FoodPostSummary post : results) if (!scores.containsKey(post.id)) missing.add(post);
+            for (FoodPostSummary post : results) {
+                post.likeCount = LikeRepository.count(post.id, post.likeCount);
+                if (order.needsRatings() && !scores.containsKey(post.id)) missing.add(post);
+            }
             if (!missing.isEmpty()) {
                 collectRatings(missing, 0, loading());
                 return;
@@ -669,10 +790,12 @@ public class HomeFragment extends Fragment {
     }
 
     @Override public void onDestroyView() {
-        if (sortSheet != null) sortSheet.dismiss();
+        if (filterSheet != null) filterSheet.dismiss();
         if (editing) ((MainActivity) requireActivity()).setBottomNavigationVisible(true);
         cancelPending();
         profileRequest++;
+        gachaRequest++;
+        gachaDishes = null;
         requestingProfiles = false;
         translations.close();
         binding.getRoot().removeCallbacks(applyTranslations);

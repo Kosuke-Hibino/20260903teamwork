@@ -99,9 +99,11 @@ final class PostTranslation implements ScreenTranslation.Item {
                         translator.close();
                         return;
                     }
-                    var tasks = new ArrayList<com.google.android.gms.tasks.Task<String>>();
-                    for (var field : fields) tasks.add(translator.translate(field.source()));
-                    Tasks.<String>whenAllSuccess(tasks).addOnCompleteListener(result -> {
+                    TranslationGate.load(translator, fields.get(0).source()).onSuccessTask(first -> {
+                        var tasks = new ArrayList<com.google.android.gms.tasks.Task<String>>();
+                        for (var field : fields) tasks.add(translator.translate(field.source()));
+                        return Tasks.<String>whenAllSuccess(tasks);
+                    }).addOnCompleteListener(result -> {
                         translator.close();
                         if (!current()) return;
                         if (!result.isSuccessful()) { started = false; return; }

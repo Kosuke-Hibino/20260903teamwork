@@ -102,6 +102,8 @@ public final class MadeItFragment extends Fragment {
         int request = generation;
         binding.reviewsLoading.setVisibility(View.VISIBLE);
         binding.reviewsStatus.setVisibility(View.GONE);
+        // 空の一覧が場所を取ると、読み込み中や空の表示が画面の下に押し出される。
+        binding.reviewsList.setVisibility(reports.isEmpty() ? View.GONE : View.VISIBLE);
         binding.reviewsMore.setVisibility(View.GONE);
         String field = byAuthor ? "authorId" : "sourcePostId";
         Query query = db.collection("madeItPosts")
@@ -126,6 +128,7 @@ public final class MadeItFragment extends Fragment {
                 reports.addAll(page);
                 cursor = reports.get(reports.size()-1);
                 adapter.notifyItemRangeInserted(start, page.size());
+                binding.reviewsList.setVisibility(View.VISIBLE);
                 for (DocumentSnapshot report : page) loadLink(request, linkId(report));
             }
             binding.reviewsMore.setText(R.string.made_it_more);

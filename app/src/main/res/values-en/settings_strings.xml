@@ -274,4 +274,23 @@
     <string name="delete_photo_error">The post was deleted, but photo removal could not be confirmed.</string>
     <string name="show_original">Show original</string>
     <string name="show_translation">Translate</string>
+    <string name="gacha">Random dish</string>
+    <string name="gacha_failed">Could not load dishes. Check your connection and try again.</string>
+    <string name="gacha_empty">There are no dishes to choose from yet.</string>
+    <string name="share_recipe">Share recipe</string>
+    <string name="share_ingredients">%1$s (%2$s)</string>
+    <string name="share_footer">Shared from FoodLink</string>
+    <string name="share_translated">translated by Google</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="sort_liked">Most liked</string>
+    <string name="like_on">Liked, %1$d in total. Tap to undo</string>
+    <string name="like_off">Like, %1$d in total</string>
+    <string name="like_own_dish">You can’t like your own dish.</string>
+    <string name="like_failed">Couldn’t update your like. Check your connection and try again.</string>
+    <string name="filter_title">Filter and sort</string>
+    <string name="filter_reset">Reset</string>
+    <string name="filter_apply">Show dishes</string>
+    <string name="filter_remove">Remove %1$s</string>
 </resources>

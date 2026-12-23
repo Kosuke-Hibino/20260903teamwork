@@ -19,6 +19,7 @@ public class FoodPostDetail {
     public String imageUrl = "";
     public int schemaVersion = 1;
     public int servings = 2;
+    public int likeCount;
     public String visibility = "public";
     public String status = "published";
     public int completedStep;

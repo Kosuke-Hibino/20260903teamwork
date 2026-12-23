@@ -84,7 +84,7 @@ final class SearchTranslations {
         closed = true;
         reset();
         detector.close();
-        for (Channel channel : channels.values()) channel.translator.close();
+        for (Channel channel : channels.values()) TranslationGate.close(channel.translator);
     }
 
     private static List<String> source(FoodPostSummary post) {
@@ -200,9 +200,12 @@ final class SearchTranslations {
                 running = false;
                 return;
             }
-            List<Task<String>> tasks = new ArrayList<>();
-            for (String field : source(post)) tasks.add(translator.translate(field));
-            Tasks.<String>whenAllSuccess(tasks).addOnCompleteListener(result -> {
+            List<String> fields = source(post);
+            TranslationGate.load(translator, fields.isEmpty() ? "" : fields.get(0)).onSuccessTask(first -> {
+                List<Task<String>> tasks = new ArrayList<>();
+                for (String field : fields) tasks.add(translator.translate(field));
+                return Tasks.<String>whenAllSuccess(tasks);
+            }).addOnCompleteListener(result -> {
                 if (closed) return;
                 running = false;
                 if (result.isSuccessful()) finish(post, result.getResult());
