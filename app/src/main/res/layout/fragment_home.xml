@@ -31,7 +31,7 @@
         <FrameLayout android:id="@+id/gacha" android:layout_width="48dp" android:layout_height="48dp"
             android:layout_marginStart="-12dp" android:layout_marginEnd="4dp">
             <ImageButton android:id="@+id/gacha_button" android:layout_width="match_parent"
-                android:layout_height="match_parent" android:src="@drawable/ic_dice"
+                android:layout_height="match_parent" android:src="@drawable/ic_gacha"
                 android:contentDescription="@string/gacha"
                 android:tooltipText="@string/gacha" tools:targetApi="26"
                 android:background="?attr/selectableItemBackgroundBorderless"/>
