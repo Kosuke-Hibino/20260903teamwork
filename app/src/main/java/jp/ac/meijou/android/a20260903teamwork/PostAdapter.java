@@ -31,6 +31,7 @@ import jp.ac.meijou.android.a20260903teamwork.databinding.ItemSearchPostBinding;
 import jp.ac.meijou.android.a20260903teamwork.model.FoodPostSummary;
 import jp.ac.meijou.android.a20260903teamwork.model.UserProfile;
 import jp.ac.meijou.android.a20260903teamwork.util.CountryNames;
+import jp.ac.meijou.android.a20260903teamwork.LanguageUtils;
 
 public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
     private final List<FoodPostSummary> posts = new ArrayList<>();
@@ -244,17 +245,31 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
         }
 
         void showRating() {
+            String timeStr = LanguageUtils.formatCookingTime(itemView.getContext(), post.cookingTime);
+            String diffStr = LanguageUtils.formatDifficulty(itemView.getContext(), post.difficulty);
+            StringBuilder tagBuilder = new StringBuilder();
+            if (timeStr != null && !timeStr.isEmpty()) tagBuilder.append(timeStr);
+            if (diffStr != null && !diffStr.isEmpty()) {
+                if (tagBuilder.length() > 0) tagBuilder.append("  |  ");
+                tagBuilder.append(diffStr);
+            }
+
             var rating = ratings.get(post.id);
             String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
-            b.postRating.setVisibility(label != null ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
-            if (label == null) {
+
+            if (tagBuilder.length() > 0) {
+                b.postRating.setVisibility(View.VISIBLE);
+                b.postRating.setText(tagBuilder.toString());
+            } else if (label != null) {
+                b.postRating.setVisibility(View.VISIBLE);
+                android.text.SpannableString line = new android.text.SpannableString(label);
+                if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
+                        ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
+                b.postRating.setText(line);
+            } else {
+                b.postRating.setVisibility(search == null ? View.INVISIBLE : View.GONE);
                 loadRating(post);
-                return;
             }
-            android.text.SpannableString line = new android.text.SpannableString(label);
-            if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
-                    ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
-            b.postRating.setText(line);
         }
 
         void showFavorite() {

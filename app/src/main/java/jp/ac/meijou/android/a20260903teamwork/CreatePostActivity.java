@@ -5,6 +5,7 @@ import android.os.Bundle;
 import androidx.core.os.BundleCompat;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ArrayAdapter;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -70,6 +71,7 @@ public class CreatePostActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         ScreenInsets.apply(this);
         CountryPickerActivity.display(binding.countrySelect, countryCode);
+        setupSpinners();
         binding.backButton.setOnClickListener(v -> finish());
         binding.photoCard.setOnClickListener(v -> coverPicker.launch("image/*"));
         binding.countrySelect.setOnClickListener(v -> countryPicker.launch(
@@ -87,6 +89,18 @@ public class CreatePostActivity extends AppCompatActivity {
         } else {
             loadPostForEditing();
         }
+    }
+
+    private void setupSpinners() {
+        ArrayAdapter<CharSequence> timeAdapter = ArrayAdapter.createFromResource(
+                this, R.array.cooking_time_array, android.R.layout.simple_spinner_item);
+        timeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.cookingTimeSpinner.setAdapter(timeAdapter);
+
+        ArrayAdapter<CharSequence> diffAdapter = ArrayAdapter.createFromResource(
+                this, R.array.difficulty_array, android.R.layout.simple_spinner_item);
+        diffAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        binding.difficultySpinner.setAdapter(diffAdapter);
     }
 
     // Repeated rows share view IDs, so their text is saved here instead of by the framework.
@@ -247,10 +261,18 @@ public class CreatePostActivity extends AppCompatActivity {
         }
         if (servings <= 0) { showError(getString(R.string.msg_need_servings)); return; }
 
+        String cookingTime = binding.cookingTimeSpinner.getSelectedItem() != null ? binding.cookingTimeSpinner.getSelectedItem().toString() : "";
+        if (cookingTime.contains("指定なし") || cookingTime.contains("Any")) cookingTime = "";
+
+        String difficulty = binding.difficultySpinner.getSelectedItem() != null ? binding.difficultySpinner.getSelectedItem().toString() : "";
+        if (difficulty.contains("指定なし") || difficulty.contains("Any")) difficulty = "";
+
         FoodPost post = new FoodPost();
         post.authorId = user.getUid(); post.title = title; post.countryCode = countryCode;
         post.servings = servings; post.story = text(binding.storyInput);
         post.tips = text(binding.tipsInput);
+        post.cookingTime = cookingTime;
+        post.difficulty = difficulty;
         post.localName = ""; post.pronunciation = ""; post.region = ""; post.category = "";
         if (!readRecipe(post)) return;
         if (post.story.length() > 2000 || post.steps.size() > 20 || post.ingredients.size() > 50) {
@@ -338,6 +360,7 @@ public class CreatePostActivity extends AppCompatActivity {
     }
 
 
+    @SuppressWarnings("unchecked")
     private void loadPostForEditing() {
         setPublishing(true);
         posts.loadPost(editPostId, new PostRepository.DetailCallback() {
@@ -353,6 +376,23 @@ public class CreatePostActivity extends AppCompatActivity {
                 binding.storyInput.setText(post.story);
                 binding.tipsInput.setText(post.tips);
                 binding.servingsInput.setText(String.valueOf(post.servings));
+
+                if (post.cookingTime != null && !post.cookingTime.isEmpty()) {
+                    ArrayAdapter<CharSequence> adapter = (ArrayAdapter<CharSequence>) binding.cookingTimeSpinner.getAdapter();
+                    if (adapter != null) {
+                        int pos = adapter.getPosition(post.cookingTime);
+                        if (pos >= 0) binding.cookingTimeSpinner.setSelection(pos);
+                    }
+                }
+
+                if (post.difficulty != null && !post.difficulty.isEmpty()) {
+                    ArrayAdapter<CharSequence> adapter = (ArrayAdapter<CharSequence>) binding.difficultySpinner.getAdapter();
+                    if (adapter != null) {
+                        int pos = adapter.getPosition(post.difficulty);
+                        if (pos >= 0) binding.difficultySpinner.setSelection(pos);
+                    }
+                }
+
                 countryCode = post.countryCodes.isEmpty() ? "" : post.countryCodes.get(0);
                 CountryPickerActivity.display(binding.countrySelect, countryCode);
                 existingCoverUrl = post.imageUrl;
