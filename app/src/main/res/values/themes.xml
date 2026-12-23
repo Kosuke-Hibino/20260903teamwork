@@ -1,5 +1,5 @@
 <resources>
-    <style name="Base.Theme._20260903teamwork" parent="Theme.Material3.Light.NoActionBar">
+    <style name="Base.Theme._20260903teamwork" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/foodlink_indigo</item>
         <item name="colorOnPrimary">@color/foodlink_on_primary</item>
         <item name="colorPrimaryContainer">@color/foodlink_indigo_soft</item>
@@ -19,7 +19,7 @@
         <item name="android:colorBackground">@color/foodlink_warm_ivory</item>
         <item name="android:navigationBarColor">@color/foodlink_surface</item>
         <item name="android:statusBarColor">@color/foodlink_warm_ivory</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
         <item name="android:fontFamily">sans</item>
         <item name="textAppearanceDisplayLarge">@style/TextAppearance.FoodLink.Display</item>
         <item name="textAppearanceHeadlineMedium">@style/TextAppearance.FoodLink.Title</item>
@@ -95,7 +95,7 @@
         <item name="boxCornerRadiusTopEnd">@dimen/corner_input</item>
         <item name="boxCornerRadiusBottomStart">@dimen/corner_input</item>
         <item name="boxCornerRadiusBottomEnd">@dimen/corner_input</item>
-        <item name="boxStrokeColor">@color/foodlink_outline</item>
+        <item name="boxStrokeColor">@color/input_stroke</item>
         <item name="hintTextColor">@color/foodlink_warm_gray</item>
     </style>
 

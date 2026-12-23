@@ -36,6 +36,17 @@ public final class SettingsActivity extends AppCompatActivity {
                             index == 0 ? "" : index == 1 ? "ja" : "en"));
                 }).setNegativeButton(android.R.string.cancel, null).show());
 
+        String[] themes = {getString(R.string.settings_system), getString(R.string.theme_light),
+                getString(R.string.theme_dark)};
+        binding.themeValue.setText(themes[AppTheme.selected(this)]);
+        binding.theme.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.settings_theme)
+                .setSingleChoiceItems(themes, AppTheme.selected(this), (dialog, index) -> {
+                    dialog.dismiss();
+                    binding.themeValue.setText(themes[index]);
+                    AppTheme.select(this, AppTheme.MODES[index]);
+                }).setNegativeButton(android.R.string.cancel, null).show());
+
         binding.translate.setChecked(PostTranslation.enabled(this));
         binding.translate.setOnCheckedChangeListener((button, enabled) ->
                 PostTranslation.setEnabled(this, enabled));

@@ -115,4 +115,7 @@
     <string name="delete_photo_error">投稿は削除されましたが画像の削除を確認できませんでした。</string>
     <string name="show_original">原文を表示</string>
     <string name="show_translation">翻訳を表示</string>
+    <string name="settings_theme">画面の明るさ</string>
+    <string name="theme_light">明るい</string>
+    <string name="theme_dark">暗い</string>
 </resources>

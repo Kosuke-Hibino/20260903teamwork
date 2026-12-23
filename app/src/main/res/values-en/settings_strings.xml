@@ -274,4 +274,14 @@
     <string name="delete_photo_error">The post was deleted, but photo removal could not be confirmed.</string>
     <string name="show_original">Show original</string>
     <string name="show_translation">Translate</string>
+    <string name="gacha">Random dish</string>
+    <string name="gacha_failed">Could not load dishes. Check your connection and try again.</string>
+    <string name="gacha_empty">There are no dishes to choose from yet.</string>
+    <string name="share_recipe">Share recipe</string>
+    <string name="share_ingredients">%1$s (%2$s)</string>
+    <string name="share_footer">Shared from FoodLink</string>
+    <string name="share_translated">translated by Google</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 </resources>

@@ -25,7 +25,6 @@ public class MainActivity extends AppCompatActivity {
 
         ScreenInsets.apply(this);
         // The middle action opens an editor; the selected destination remains unchanged.
-        binding.bottomNavigation.setItemIconTintList(null);
         binding.bottomNavigation.setOnItemSelectedListener(item -> {
             if (item.getItemId() == R.id.navigation_create) {
                 if (com.google.firebase.auth.FirebaseAuth.getInstance().getCurrentUser() == null) {

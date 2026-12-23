@@ -14,6 +14,7 @@
     <color name="foodlink_charcoal">#191B1E</color>
     <color name="foodlink_warm_gray">#626973</color>
     <color name="foodlink_outline">#E5E7EB</color>
+    <color name="foodlink_input_outline">#6B000000</color>
     <color name="foodlink_error">#B3261E</color>
     <color name="foodlink_on_error">#FFFFFF</color>
     <color name="foodlink_scrim">#52000000</color>
