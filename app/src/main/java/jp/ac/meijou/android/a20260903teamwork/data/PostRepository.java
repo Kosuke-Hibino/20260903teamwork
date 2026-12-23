@@ -137,7 +137,7 @@ public class PostRepository {
 
     private FoodPostDetail toDetail(DocumentSnapshot document) {
         FoodPostDetail post = new FoodPostDetail();
-        post.tips = value(document.getString("tips"));
+        post.tips = cleanTips(value(document.getString("tips")));
         post.cookingTime = value(document.getString("cookingTime"));
         post.difficulty = value(document.getString("difficulty"));
         post.id = document.getId();
@@ -201,6 +201,11 @@ public class PostRepository {
             }
         }
         return post;
+    }
+
+    private String cleanTips(String rawTips) {
+        if (rawTips == null || rawTips.isEmpty()) return "";
+        return rawTips.replaceAll("\\[(CookTime|Diff):[^\\]]+\\]", "").trim();
     }
 
     private void addStrings(Object source, List<String> destination) {
