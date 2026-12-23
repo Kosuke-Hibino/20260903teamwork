@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -13,7 +14,7 @@ public final class TranslationBar extends LinearLayout {
     private static final String ORIGINAL = "translation.original";
     private final ScreenTranslation mode = new ScreenTranslation();
     private final TextView action;
-    private final View badge;
+    private final ImageView badge;
     private boolean available = true;
 
     public TranslationBar(Context context, AttributeSet attrs) {
@@ -24,6 +25,10 @@ public final class TranslationBar extends LinearLayout {
         setPaddingRelative(2 * inset, 0, 2 * inset, 0);
         action = findViewById(R.id.translation_action);
         badge = findViewById(R.id.translation_badge);
+        // The gray logo is hard to read on dark, so use a single light color there.
+        if (!getResources().getBoolean(R.bool.light_system_bars)) {
+            badge.setColorFilter(context.getColor(R.color.foodlink_charcoal));
+        }
         action.setOnClickListener(v -> {
             mode.select(mode.enabled(), !mode.original());
             update();

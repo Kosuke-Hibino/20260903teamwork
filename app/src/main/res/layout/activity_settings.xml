@@ -25,6 +25,15 @@
                     android:drawablePadding="6dp" android:gravity="center_vertical" android:maxWidth="170dp"
                     android:textAppearance="@style/TextAppearance.FoodLink.Caption"/>
             </LinearLayout>
+            <LinearLayout android:id="@+id/theme" style="@style/SettingsRow"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Body" android:text="@string/settings_theme"/>
+                <TextView android:id="@+id/theme_value" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:drawableEnd="@drawable/ic_settings_next"
+                    android:drawablePadding="6dp" android:gravity="center_vertical" android:maxWidth="170dp"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Caption"/>
+            </LinearLayout>
             <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/translate"
                 style="@style/SettingsRow" android:text="@string/settings_translate"
                 android:saveEnabled="false" android:contentDescription="@string/settings_translate"/>
