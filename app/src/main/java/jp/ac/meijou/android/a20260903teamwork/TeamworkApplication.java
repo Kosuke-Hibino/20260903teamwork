@@ -7,10 +7,10 @@ import com.google.firebase.FirebaseApp;
 import jp.ac.meijou.android.a20260903teamwork.util.ThemeManager;
 
 /**
- * 【カスタムApplicationクラス (FoodLink)】
+ * 【カスタムApplicationクラス】
  * アプリ起動時に FirebaseApp および保存されたテーマ設定を安全に復元・適用する
  */
-public class FoodLinkApplication extends Application {
+public class TeamworkApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
