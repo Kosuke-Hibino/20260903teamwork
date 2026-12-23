@@ -118,8 +118,35 @@ const upload = (name,uid='alice',size=20,type='image/jpeg') => fetch(storage+'?n
   await check('only public reviews',run(lookup('madeItPosts','publicReview',true)),true);
   await check('comment query disabled',run(lookup('comments','authorId','bob',true),'bob'),false);
   await check('other comments for deletion',run(lookup('comments','authorId','bob',true),'alice'),false);
-  await check('no cooking time',edit('posts/p',{cookingMinutes:value(10)},'alice'),false);
-  await check('no difficulty',edit('posts/p',{difficulty:value('easy')},'alice'),false);
+  await check('cooking time and difficulty',edit('posts/p',{cookingTime:value('30分'),difficulty:value('普通 ★★☆')},'alice'),true);
+  await check('cooking time too long',edit('posts/p',{cookingTime:value('a'.repeat(101))},'alice'),false);
+  await check('publish with likes',create('posts/r',{...post,likeCount:5,
+    imageUrls:[post.imageUrls[0].replace('%2Fp%2F','%2Fr%2F')]}),false);
+  const total = (n,id='p') => ({update:{name:pathOf('posts/'+id),fields:{likeCount:value(n)}},updateMask:{fieldPaths:['likeCount']}});
+  const like = (uid,id='p',owner=uid) => put('likes/'+uid+'_'+id,{userId:owner,postId:id},['createdAt']);
+  const unlike = (uid,id='p') => ({delete:pathOf('likes/'+uid+'_'+id)});
+  await check('like without total',commit('bob',[like('bob')]),false);
+  await check('total without like',commit('bob',[total(1)]),false);
+  await check('like counted twice',commit('bob',[like('bob'),total(2)]),false);
+  await check('guest like',commit(null,[like('bob'),total(1)]),false);
+  await check('own dish like',commit('alice',[like('alice'),total(1)]),false);
+  await check('like for someone else',commit('dana',[like('bob'),total(1)]),false);
+  await check('like',commit('bob',[like('bob'),total(1)]),true);
+  await check('second like by same member',commit('bob',[like('bob'),total(2)]),false);
+  await check('like by another member',commit('dana',[like('dana'),total(2)]),true);
+  await check('like with other changes',commit('charlie',[like('charlie'),{update:{name:pathOf('posts/p'),
+    fields:{likeCount:value(3),title:value('x')}},updateMask:{fieldPaths:['likeCount','title']}}]),false);
+  await check('author cannot set total',edit('posts/p',{likeCount:value(99)},'alice'),false);
+  await check('author can still edit',edit('posts/p',{story:value('after likes')},'alice'),true);
+  await check('own like',get('likes/bob_p','bob'),true);
+  await check('own missing like',fetch(db+'/likes/charlie_p',{headers:headers('charlie')}).then(r=>({ok:r.status===404,status:r.status,text:()=>r.text()})),true);
+  await check('foreign like hidden',get('likes/bob_p','alice'),false);
+  await check('guest cannot read likes',get('likes/bob_p'),false);
+  await check('own likes list',run(lookup('likes','userId','bob'),'bob'),true);
+  await check('likes of a dish hidden',run(lookup('likes','postId','p'),'alice'),false);
+  await check('unlike without total',commit('bob',[unlike('bob')]),false);
+  await check('foreign unlike',commit('alice',[unlike('bob'),total(1)]),false);
+  await check('unlike',commit('bob',[unlike('bob'),total(1)]),true);
   await check('unused collection',get('conversations/other','bob'),false);
   await check('upload',upload('main.jpg'),true);
   const reviewPhoto = (uid,name) => fetch(storage+'?name='+encodeURIComponent('made_it_images/bob/test/'+name),
@@ -139,6 +166,7 @@ const upload = (name,uid='alice',size=20,type='image/jpeg') => fetch(storage+'?n
   await check('image delete',remove('alice'),true);
   await check('no comments read',get('posts/p/comments/c','alice'),false);
   await check('owner delete',get('posts/p','alice','DELETE'),true);
+  await check('remove like of deleted dish',commit('dana',[unlike('dana')]),true);
   await check('delete incoming follow',get('follows/alice_bob','bob','DELETE'),true);
   await check('delete profile and handle',commit('alice',[{delete:pathOf('users/alice')},{delete:pathOf('handles/alice')}]),true);
   await check('handle can be reused',signup('charlie','alice'),true);

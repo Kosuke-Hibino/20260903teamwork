@@ -13,5 +13,7 @@
             android:buttonTint="@color/foodlink_terracotta" android:text="@string/sort_highest"/>
         <RadioButton android:id="@+id/most" android:layout_width="match_parent" android:layout_height="56dp"
             android:buttonTint="@color/foodlink_terracotta" android:text="@string/sort_most"/>
+        <RadioButton android:id="@+id/liked" android:layout_width="match_parent" android:layout_height="56dp"
+            android:buttonTint="@color/foodlink_terracotta" android:text="@string/sort_liked"/>
     </RadioGroup>
 </LinearLayout>

@@ -27,6 +27,7 @@ import com.google.firebase.firestore.Query;
 import java.util.ArrayList;
 import java.util.List;
 
+import jp.ac.meijou.android.a20260903teamwork.data.LikeRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.PostRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
 import jp.ac.meijou.android.a20260903teamwork.databinding.FragmentHomeBinding;
@@ -446,19 +447,28 @@ public class HomeFragment extends Fragment {
     }
 
     private void updateOrderLabel() {
-        binding.sortOrder.setText(order == DishOrder.NEWEST ? R.string.sort_newest
-                : order == DishOrder.HIGHEST ? R.string.sort_highest : R.string.sort_most);
+        binding.sortOrder.setText(switch (order) {
+            case NEWEST -> R.string.sort_newest;
+            case HIGHEST -> R.string.sort_highest;
+            case MOST -> R.string.sort_most;
+            case LIKED -> R.string.sort_liked;
+        });
     }
 
     private void chooseOrder() {
         var sheet = jp.ac.meijou.android.a20260903teamwork.databinding.SheetDishOrderBinding.inflate(getLayoutInflater());
         var dialog = new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
         sortSheet = dialog;
-        sheet.options.check(order == DishOrder.NEWEST ? R.id.newest
-                : order == DishOrder.HIGHEST ? R.id.highest : R.id.most);
+        sheet.options.check(switch (order) {
+            case NEWEST -> R.id.newest;
+            case HIGHEST -> R.id.highest;
+            case MOST -> R.id.most;
+            case LIKED -> R.id.liked;
+        });
         sheet.newest.setOnClickListener(v -> selectOrder(DishOrder.NEWEST));
         sheet.highest.setOnClickListener(v -> selectOrder(DishOrder.HIGHEST));
         sheet.most.setOnClickListener(v -> selectOrder(DishOrder.MOST));
+        sheet.liked.setOnClickListener(v -> selectOrder(DishOrder.LIKED));
         dialog.setContentView(sheet.getRoot());
         dialog.setOnDismissListener(d -> sortSheet = null);
         dialog.show();
@@ -688,7 +698,10 @@ public class HomeFragment extends Fragment {
                 return;
             }
             List<FoodPostSummary> missing = new ArrayList<>();
-            for (FoodPostSummary post : results) if (!scores.containsKey(post.id)) missing.add(post);
+            for (FoodPostSummary post : results) {
+                post.likeCount = LikeRepository.count(post.id, post.likeCount);
+                if (order.needsRatings() && !scores.containsKey(post.id)) missing.add(post);
+            }
             if (!missing.isEmpty()) {
                 collectRatings(missing, 0, loading());
                 return;
