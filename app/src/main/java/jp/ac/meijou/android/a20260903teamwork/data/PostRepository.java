@@ -137,7 +137,8 @@ public class PostRepository {
 
     private FoodPostDetail toDetail(DocumentSnapshot document) {
         FoodPostDetail post = new FoodPostDetail();
-        post.tips = value(document.getString("tips"));
+        String rawTips = value(document.getString("tips"));
+        post.tips = extractTipsAndMeta(rawTips, post);
         post.id = document.getId();
         post.authorId = value(document.getString("authorId"));
         post.title = value(document.getString("title"));
@@ -151,8 +152,6 @@ public class PostRepository {
         post.regionalFeature = value(document.getString("regionalFeature"));
         post.schemaVersion = intValue(document.get("schemaVersion"), 0);
         post.servings = intValue(document.get("servings"), 0);
-        post.cookingTime = value(document.getString("cookingTime"));
-        post.difficulty = value(document.getString("difficulty"));
         post.visibility = value(document.getString("visibility"));
         post.status = value(document.getString("status"));
         post.completedStep = intValue(document.get("completedStep"), 0);
@@ -203,6 +202,50 @@ public class PostRepository {
         return post;
     }
 
+    private String extractTipsAndMeta(String rawTips, FoodPostDetail post) {
+        if (rawTips == null || rawTips.isEmpty()) return "";
+        String result = rawTips;
+        if (result.contains("[CookTime:")) {
+            int start = result.indexOf("[CookTime:");
+            int end = result.indexOf("]", start);
+            if (end > start) {
+                post.cookingTime = result.substring(start + 10, end);
+                result = result.substring(0, start) + result.substring(end + 1);
+            }
+        }
+        if (result.contains("[Diff:")) {
+            int start = result.indexOf("[Diff:");
+            int end = result.indexOf("]", start);
+            if (end > start) {
+                post.difficulty = result.substring(start + 6, end);
+                result = result.substring(0, start) + result.substring(end + 1);
+            }
+        }
+        return result.trim();
+    }
+
+    private String extractTipsAndMetaSummary(String rawTips, FoodPostSummary post) {
+        if (rawTips == null || rawTips.isEmpty()) return "";
+        String result = rawTips;
+        if (result.contains("[CookTime:")) {
+            int start = result.indexOf("[CookTime:");
+            int end = result.indexOf("]", start);
+            if (end > start) {
+                post.cookingTime = result.substring(start + 10, end);
+                result = result.substring(0, start) + result.substring(end + 1);
+            }
+        }
+        if (result.contains("[Diff:")) {
+            int start = result.indexOf("[Diff:");
+            int end = result.indexOf("]", start);
+            if (end > start) {
+                post.difficulty = result.substring(start + 6, end);
+                result = result.substring(0, start) + result.substring(end + 1);
+            }
+        }
+        return result.trim();
+    }
+
     private void addStrings(Object source, List<String> destination) {
         if (!(source instanceof List<?>)) return;
         for (Object value : (List<?>) source) if (value instanceof String) destination.add((String) value);
@@ -231,10 +274,9 @@ public class PostRepository {
         post.category = value(document.getString("category"));
         post.region = value(document.getString("region"));
         post.story = value(document.getString("story"));
+        extractTipsAndMetaSummary(value(document.getString("tips")), post);
         post.hasRecipe = Boolean.TRUE.equals(document.getBoolean("hasRecipe"));
         post.servings = intValue(document.get("servings"), 2);
-        post.cookingTime = value(document.getString("cookingTime"));
-        post.difficulty = value(document.getString("difficulty"));
         Object countries = document.get("countryCodes");
         if (countries instanceof List<?>) {
             for (Object code : (List<?>) countries) if (code instanceof String) post.countryCodes.add((String) code);

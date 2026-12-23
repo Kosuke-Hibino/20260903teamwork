@@ -43,12 +43,10 @@ public class FoodPost {
         value.put("countryCodes", countryCode == null || countryCode.isBlank()
                 ? new ArrayList<String>() : List.of(countryCode));
         value.put("story", story);
-        value.put("tips", tips);
+        value.put("tips", buildTipsWithMeta());
         value.put("imageUrls", imageUrl == null || imageUrl.isBlank()
                 ? new ArrayList<String>() : List.of(imageUrl));
         value.put("servings", servings);
-        value.put("cookingTime", cookingTime == null ? "" : cookingTime);
-        value.put("difficulty", difficulty == null ? "" : difficulty);
         value.put("visibility", visibility);
         value.put("hasRecipe", !ingredients.isEmpty() || !steps.isEmpty());
         value.put("ingredients", mapIngredients());
@@ -62,8 +60,23 @@ public class FoodPost {
     public Map<String, Object> toUpdateMap() {
         Map<String, Object> value = toMap();
         value.keySet().retainAll(List.of("title", "countryCodes", "story", "tips", "imageUrls", "servings",
-                "cookingTime", "difficulty", "hasRecipe", "ingredients", "steps", "updatedAt"));
+                "hasRecipe", "ingredients", "steps", "updatedAt"));
         return value;
+    }
+
+    private String buildTipsWithMeta() {
+        StringBuilder builder = new StringBuilder();
+        if (cookingTime != null && !cookingTime.isBlank()) {
+            builder.append("[CookTime:").append(cookingTime).append("]");
+        }
+        if (difficulty != null && !difficulty.isBlank()) {
+            builder.append("[Diff:").append(difficulty).append("]");
+        }
+        if (tips != null && !tips.isBlank()) {
+            if (builder.length() > 0) builder.append("\n");
+            builder.append(tips);
+        }
+        return builder.toString();
     }
 
     private List<Map<String, Object>> mapIngredients() {
