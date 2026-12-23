@@ -1,0 +1,24 @@
+<resources>
+    <color name="foodlink_indigo">#E5E7EB</color>
+    <color name="foodlink_indigo_soft">#374151</color>
+    <color name="foodlink_terracotta">#FF7043</color>
+    <color name="foodlink_terracotta_dark">#F4511E</color>
+    <color name="foodlink_on_primary">#121212</color>
+    <color name="foodlink_herb_green">#81C784</color>
+    <color name="foodlink_on_secondary">#121212</color>
+    <color name="foodlink_saffron">#FFB74D</color>
+    <color name="foodlink_warm_ivory">#121212</color>
+    <color name="foodlink_surface">#1E1E1E</color>
+    <color name="foodlink_warm_sand">#2A2A2A</color>
+    <color name="foodlink_charcoal">#F3F4F6</color>
+    <color name="foodlink_warm_gray">#9CA3AF</color>
+    <color name="foodlink_outline">#374151</color>
+    <color name="foodlink_error">#EF5350</color>
+    <color name="foodlink_on_error">#FFFFFF</color>
+    <color name="foodlink_scrim">#80000000</color>
+
+    <color name="black">#FFFFFFFF</color>
+    <color name="white">#FF121212</color>
+    <color name="menu_back">#2A2A2A</color>
+    <color name="menu2_back">#374151</color>
+</resources>

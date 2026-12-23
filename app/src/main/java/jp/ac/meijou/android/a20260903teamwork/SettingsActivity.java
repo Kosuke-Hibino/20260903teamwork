@@ -12,6 +12,7 @@ import androidx.core.os.LocaleListCompat;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FirebaseAuth;
 import jp.ac.meijou.android.a20260903teamwork.databinding.ActivitySettingsBinding;
+import jp.ac.meijou.android.a20260903teamwork.util.ThemeManager;
 
 public final class SettingsActivity extends AppCompatActivity {
     private ActivitySettingsBinding binding;
@@ -23,6 +24,19 @@ public final class SettingsActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
         ScreenInsets.apply(this);
         binding.back.setOnClickListener(v -> finish());
+
+        // テーマ設定の初期化
+        int currentTheme = ThemeManager.getSavedTheme(this);
+        String[] themeNames = {"ライトモード", "ダークモード", "システム設定に従う"};
+        binding.themeValue.setText(themeNames[currentTheme]);
+        binding.themeSetting.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setTitle("アプリテーマ設定")
+                .setSingleChoiceItems(themeNames, currentTheme, (dialog, index) -> {
+                    dialog.dismiss();
+                    ThemeManager.saveAndApplyTheme(this, index);
+                    binding.themeValue.setText(themeNames[index]);
+                    recreate();
+                }).setNegativeButton(android.R.string.cancel, null).show());
 
         var locales = AppCompatDelegate.getApplicationLocales();
         int selected = locales.isEmpty() ? 0 : "en".equals(locales.get(0).getLanguage()) ? 2 : 1;

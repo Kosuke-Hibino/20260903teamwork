@@ -16,6 +16,18 @@
             android:orientation="vertical" android:paddingBottom="36dp">
 
             <TextView style="@style/SettingsHeading" android:text="@string/settings_display"/>
+
+            <!-- App Theme Setting -->
+            <LinearLayout android:id="@+id/theme_setting" style="@style/SettingsRow"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Body" android:text="アプリテーマ"/>
+                <TextView android:id="@+id/theme_value" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:drawableEnd="@drawable/ic_settings_next"
+                    android:drawablePadding="6dp" android:gravity="center_vertical" android:maxWidth="170dp"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Caption"/>
+            </LinearLayout>
+
             <LinearLayout android:id="@+id/language" style="@style/SettingsRow"
                 android:orientation="horizontal" android:gravity="center_vertical">
                 <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
