@@ -1,11 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="foodlink_indigo">#202327</color>
+    <color name="foodlink_indigo_soft">#FFEAE3</color>
+    <color name="foodlink_terracotta">#D64520</color>
+    <color name="foodlink_terracotta_dark">#B73514</color>
+    <color name="foodlink_on_primary">#FFFFFF</color>
+    <color name="foodlink_herb_green">#3D6B57</color>
+    <color name="foodlink_on_secondary">#FFFFFF</color>
+    <color name="foodlink_saffron">#E5A13A</color>
+    <color name="foodlink_warm_ivory">#FFFFFF</color>
+    <color name="foodlink_surface">#FFFFFF</color>
+    <color name="foodlink_warm_sand">#F5F6F8</color>
+    <color name="foodlink_charcoal">#191B1E</color>
+    <color name="foodlink_warm_gray">#626973</color>
+    <color name="foodlink_outline">#E5E7EB</color>
+    <color name="foodlink_error">#B3261E</color>
+    <color name="foodlink_on_error">#FFFFFF</color>
+    <color name="foodlink_scrim">#52000000</color>
+
+    <!-- 古い画面を置き換えるまで残す互換用カラー -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="orange_primary">#FF7043</color>
-    <color name="orange_secondary">#F57C00</color>
-    <color name="orange_light">#FFF3E0</color>
-    <color name="background_warm">#FFF8F0</color>
-    <color name="menu_back">#FF7043</color>
-    <color name="menu2_back">#FFE0B2</color>
+    <color name="menu_back">#E7E7E7</color>
+    <color name="menu2_back">#D0D0D0</color>
 </resources>

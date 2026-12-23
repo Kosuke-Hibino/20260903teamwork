@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground" android:orientation="horizontal"
+    android:gravity="center_vertical" android:paddingHorizontal="16dp" android:paddingVertical="10dp">
+    <ImageView android:id="@+id/avatar" android:layout_width="48dp" android:layout_height="48dp"
+        android:src="@drawable/ic_nav_profile" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:orientation="vertical" android:layout_marginStart="12dp" android:layout_marginEnd="8dp">
+        <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.FoodLink.Body" android:textStyle="bold"
+            android:ellipsize="end" android:maxLines="1"/>
+        <TextView android:id="@+id/handle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.FoodLink.Meta" android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+    <Button android:id="@+id/follow" style="@style/Widget.FoodLink.Button.Secondary"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:paddingHorizontal="12dp" android:textSize="12sp" android:minWidth="84dp"
+        android:visibility="gone"/>
+</LinearLayout>

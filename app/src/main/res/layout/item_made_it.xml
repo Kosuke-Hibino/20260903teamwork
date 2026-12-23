@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:paddingTop="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical" android:orientation="horizontal">
+        <LinearLayout android:id="@+id/review_link"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:gravity="center_vertical" android:minHeight="48dp" android:orientation="horizontal">
+            <ImageView android:id="@+id/review_avatar" android:layout_width="36dp"
+                android:layout_height="36dp" android:layout_marginEnd="10dp"
+                android:importantForAccessibility="no" android:src="@drawable/ic_nav_profile"/>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView android:id="@+id/review_label"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Body"
+                    android:textStyle="bold" android:maxLines="2" android:ellipsize="end"/>
+                <TextView android:id="@+id/review_date"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Caption"/>
+            </LinearLayout>
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/review_delete" style="@style/Widget.FoodLink.Button.Text"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/delete_short" android:textColor="@color/foodlink_error"
+            android:visibility="gone"/>
+    </LinearLayout>
+    <RatingBar android:id="@+id/review_stars" style="?android:attr/ratingBarStyleIndicator"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:numStars="5" android:stepSize="1"
+        android:progressTint="@color/foodlink_saffron" android:isIndicator="true"/>
+    <TextView android:id="@+id/review_body" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp"
+        android:textAppearance="@style/TextAppearance.FoodLink.Body"/>
+    <ImageView android:id="@+id/review_photo" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:maxHeight="260dp"
+        android:layout_marginTop="10dp" android:adjustViewBounds="true"
+        android:scaleType="fitStart" android:contentDescription="@string/made_it_image"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp"
+        android:layout_marginTop="18dp" android:background="@color/foodlink_outline"/>
+</LinearLayout>

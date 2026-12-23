@@ -1,0 +1,18 @@
+<resources>
+    <string name="country_choose">国・地域を選択</string>
+    <string name="country_dish">料理の国・地域</string>
+    <string name="country_search">国名・英語名・国コードで検索</string>
+    <string name="country_reset">選択を解除</string>
+    <string name="country_empty">一致する国・地域がありません。\n別の名前や国コードで検索してください。</string>
+    <string name="country_selected">選択中</string>
+    <style name="Widget.FoodLink.Country" parent="Widget.FoodLink.AuthInput">
+        <item name="android:drawableEnd">@drawable/ic_country_down</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:hint">@string/country_choose</item>
+    </style>
+</resources>

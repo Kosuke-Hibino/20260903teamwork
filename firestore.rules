@@ -1,0 +1,129 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+    function changed(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function visible(d) {
+      return d.schemaVersion == 2 && d.status == 'published' && d.visibility == 'public';
+    }
+    function canReadPost(id) {
+      return signedIn() && visible(get(/databases/$(database)/documents/posts/$(id)).data);
+    }
+    function image(url, path) {
+      return text(url, 2048) && url.matches('https://firebasestorage[.]googleapis[.]com/v0/b/hello-world-bdbcc[.]firebasestorage[.]app/o/' + path + '[.]jpg[?].+');
+    }
+    function socialLink(url) {
+      return url is string && url.size() <= 300
+        && (url == '' || url.matches('https://[a-zA-Z0-9.-]+[.][a-zA-Z0-9-]+(:[0-9]+)?([/?#].*)?'));
+    }
+    function profile(d, uid) {
+      return d.keys().hasOnly(['publicProfile','accountId','snsUrl','snsUrl2','snsUrl3','displayName','bio',
+          'residenceCountryCode','photoUrl','onboardingCompleted','createdAt','updatedAt'])
+        && d.publicProfile == true && text(d.displayName, 30) && d.bio is string && d.bio.size() <= 300
+        && d.residenceCountryCode.matches('[A-Z]{2}') && d.onboardingCompleted == true
+        && d.updatedAt == request.time && d.createdAt is timestamp
+        && d.accountId.matches('[a-z0-9_]{3,24}')
+        && getAfter(/databases/$(database)/documents/handles/$(d.accountId)).data.uid == uid
+        && socialLink(d.snsUrl) && socialLink(d.get('snsUrl2', '')) && socialLink(d.get('snsUrl3', ''))
+        && (d.photoUrl == '' || image(d.photoUrl, 'profile_images%2F' + uid + '%2Favatar(_alt)?'));
+    }
+    function releasedHandle(uid) {
+      let old = resource.data.get('accountId', '');
+      return old == '' || !existsAfter(/databases/$(database)/documents/handles/$(old))
+        || getAfter(/databases/$(database)/documents/handles/$(old)).data.uid != uid;
+    }
+    match /users/{uid} {
+      allow get: if owner(uid) || resource == null || resource.data.get('publicProfile', false) == true
+        || (signedIn() && resource.data.get('onboardingCompleted', false) == true
+          && resource.data.keys().hasOnly(['displayName','bio','photoUrl','residenceCountryCode','homeCountryCode',
+            'languages','interestedCountryCodes','interestedFoodCultures','excludedCountryCodes',
+            'excludeHomeCountry','onboardingCompleted','createdAt','updatedAt'])
+          && resource.data.get('interestedCountryCodes', []) == []
+          && resource.data.get('interestedFoodCultures', []) == []
+          && resource.data.get('excludedCountryCodes', []) == []);
+      allow list: if resource.data.publicProfile == true && request.query.limit <= 20;
+      allow create: if owner(uid) && profile(request.resource.data, uid)
+        && request.resource.data.createdAt == request.time;
+      allow update: if owner(uid) && profile(request.resource.data, uid)
+        && request.resource.data.createdAt == resource.data.get('createdAt',request.time)
+        && (resource.data.get('accountId','') == request.resource.data.accountId || releasedHandle(uid));
+      allow delete: if owner(uid) && releasedHandle(uid);
+    }
+    match /handles/{handle} {
+      allow get: if signedIn();
+      allow create: if signedIn() && handle.matches('[a-z0-9_]{3,24}')
+        && request.resource.data.keys().hasOnly(['uid']) && owner(request.resource.data.uid)
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountId == handle;
+      allow delete: if owner(resource.data.uid)
+        && (!existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+            || getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountId != handle);
+    }
+    match /follows/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && owner(request.resource.data.followerId)
+        && request.resource.data.keys().hasOnly(['followerId','targetUserId','createdAt'])
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.targetUserId.matches('[A-Za-z0-9_-]{1,128}')
+        && request.resource.data.targetUserId != request.auth.uid
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.targetUserId))
+        && id == request.auth.uid + '_' + request.resource.data.targetUserId;
+      allow delete: if owner(resource.data.followerId) || owner(resource.data.targetUserId);
+    }
+    match /madeItPosts/{id} {
+      allow get: if resource.data.publicReview == true;
+      allow list: if request.query.limit <= 20 && resource.data.publicReview == true;
+      allow create: if signedIn() && id.matches('[A-Za-z0-9_-]{1,128}')
+        && request.resource.data.keys().hasOnly(['authorId','sourcePostId','rating','body','imageUrl','publicReview','createdAt'])
+        && request.resource.data.publicReview == true && owner(request.resource.data.authorId)
+        && request.resource.data.sourcePostId.matches('[A-Za-z0-9_-]{1,128}')
+        && canReadPost(request.resource.data.sourcePostId)
+        && get(/databases/$(database)/documents/posts/$(request.resource.data.sourcePostId)).data.authorId != request.auth.uid
+        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && text(request.resource.data.body, 1000) && request.resource.data.createdAt == request.time
+        && (request.resource.data.imageUrl == ''
+          || image(request.resource.data.imageUrl, 'made_it_images%2F' + request.auth.uid + '%2F' + id + '%2Fmain'));
+      allow delete: if owner(resource.data.authorId);
+    }
+    function post(d) {
+      return visible(d) && owner(d.authorId) && text(d.title, 100)
+        && d.get("tips", "") is string && d.get("tips", "").size() <= 1000
+        && d.story is string && d.story.size() <= 2000
+        && d.countryCodes is list && (d.countryCodes.size() == 0
+          || (d.countryCodes.size() == 1 && d.countryCodes[0].matches('[A-Z]{2}')))
+        && d.servings is int && d.servings >= 1 && d.servings <= 100
+        && d.updatedAt == request.time
+        && d.ingredients is list && d.ingredients.size() <= 50
+        && d.steps is list && d.steps.size() <= 20 && d.hasRecipe is bool
+        && (d.hasRecipe ? d.ingredients.size() > 0 && d.steps.size() > 0
+                        : d.ingredients.size() == 0 && d.steps.size() == 0);
+    }
+    function cover(d, id) {
+      return id.matches('[A-Za-z0-9_-]{1,128}') && d.imageUrls is list && d.imageUrls.size() == 1
+        && image(d.imageUrls[0], 'post_images%2F' + request.auth.uid + '%2F' + id + '%2Fmain(_alt)?');
+    }
+    match /posts/{postId} {
+      allow get: if resource == null || visible(resource.data);
+      allow list: if visible(resource.data) && request.query.limit <= 20;
+      allow create: if signedIn() && post(request.resource.data) && cover(request.resource.data, postId)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.keys().hasOnly(['schemaVersion','authorId','title','countryCodes','story','tips',
+          'imageUrls','servings','visibility','hasRecipe','ingredients',
+          'steps','status','createdAt','updatedAt']);
+      allow update: if owner(resource.data.authorId) && post(request.resource.data)
+        && changed(['title','countryCodes','story','tips','imageUrls','servings',
+          'hasRecipe','ingredients','steps','updatedAt'])
+        && (request.resource.data.imageUrls == resource.data.imageUrls || cover(request.resource.data, postId));
+      allow delete: if owner(resource.data.authorId);
+    }
+    match /favorites/{uid}/items/{postId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && canReadPost(postId)
+        && request.resource.data.keys().hasOnly(['postId','createdAt'])
+        && request.resource.data.postId == postId && request.resource.data.createdAt == request.time;
+    }
+  }
+}

@@ -1,0 +1,54 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/foodlink_surface">
+
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp">
+        <ImageButton android:id="@+id/back" style="@style/Widget.FoodLink.Back"
+            android:layout_gravity="start|center_vertical" android:layout_marginStart="8dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center" android:text="@string/settings_title"
+            android:textAppearance="@style/TextAppearance.FoodLink.Section"/>
+    </FrameLayout>
+    <View style="@style/SettingsDivider"/>
+
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingBottom="36dp">
+
+            <TextView style="@style/SettingsHeading" android:text="@string/settings_display"/>
+            <LinearLayout android:id="@+id/language" style="@style/SettingsRow"
+                android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Body" android:text="@string/settings_language"/>
+                <TextView android:id="@+id/language_value" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:drawableEnd="@drawable/ic_settings_next"
+                    android:drawablePadding="6dp" android:gravity="center_vertical" android:maxWidth="170dp"
+                    android:textAppearance="@style/TextAppearance.FoodLink.Caption"/>
+            </LinearLayout>
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/translate"
+                style="@style/SettingsRow" android:text="@string/settings_translate"
+                android:saveEnabled="false" android:contentDescription="@string/settings_translate"/>
+            <TextView style="@style/SettingsNote" android:text="@string/settings_translate_note"/>
+
+            <LinearLayout android:id="@+id/account" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <View style="@style/SettingsDivider"/>
+                <TextView style="@style/SettingsHeading" android:text="@string/settings_account"/>
+                <TextView android:id="@+id/email" style="@style/SettingsRow" android:textIsSelectable="true"
+                    android:background="@null" android:textDirection="ltr"/>
+                <TextView style="@style/SettingsNote" android:text="@string/settings_private"/>
+                <TextView android:id="@+id/password" style="@style/SettingsLink" android:text="@string/settings_password"/>
+            </LinearLayout>
+
+            <View style="@style/SettingsDivider"/>
+            <TextView style="@style/SettingsHeading" android:text="@string/settings_about"/>
+            <TextView android:id="@+id/terms" style="@style/SettingsLink" android:text="@string/settings_terms"/>
+            <TextView android:id="@+id/privacy" style="@style/SettingsLink" android:text="@string/settings_privacy"/>
+            <View style="@style/SettingsDivider"/>
+            <TextView android:id="@+id/session" style="@style/SettingsRow" android:text="@string/login"
+                android:textStyle="bold"/>
+            <TextView android:id="@+id/delete_account" style="@style/SettingsLink"
+                android:visibility="gone" android:textColor="@color/foodlink_error" android:text="@string/profile_delete_account"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
