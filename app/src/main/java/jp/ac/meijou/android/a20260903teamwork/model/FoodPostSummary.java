@@ -16,6 +16,8 @@ public class FoodPostSummary {
     public boolean hasSubstitutions;
     public int servings = 2;
     public int likeCount;
+    public String cookingTime = "";
+    public String difficulty = "";
     public List<String> countryCodes = new ArrayList<>();
     public List<String> mealOccasions = new ArrayList<>();
     public List<String> ingredientNames = new ArrayList<>();

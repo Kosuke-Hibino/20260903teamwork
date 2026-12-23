@@ -1,6 +1,5 @@
 package jp.ac.meijou.android.a20260903teamwork;
 
-import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -23,7 +22,6 @@ import java.util.HashMap;
 import java.util.Map;
 
 import jp.ac.meijou.android.a20260903teamwork.data.FavoriteRepository;
-import jp.ac.meijou.android.a20260903teamwork.data.LikeRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.PostRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.StorageRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
@@ -41,14 +39,12 @@ public class PostDetailActivity extends AppCompatActivity {
     private final PostRepository postRepository = new PostRepository();
     private final UserRepository userRepository = new UserRepository();
     private final FavoriteRepository favoriteRepository = new FavoriteRepository();
-    private final LikeRepository likeRepository = new LikeRepository();
     private final StorageRepository storageRepository = new StorageRepository();
     private ActivityPostDetailBinding binding;
     private FirebaseUser currentUser;
     private String postId;
     private FoodPostDetail post;
     private boolean favorite;
-    private boolean liked;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,8 +72,6 @@ public class PostDetailActivity extends AppCompatActivity {
 
         binding.detailRetryButton.setOnClickListener(view -> loadPost());
         binding.favoriteButton.setOnClickListener(view -> toggleFavorite());
-        binding.likeButton.setOnClickListener(view -> toggleLike());
-        binding.shareButton.setOnClickListener(view -> shareRecipe());
         binding.authorButton.setOnClickListener(view -> openAuthorProfile());
         binding.createReview.setOnClickListener(view -> {
             if (!requireAccount() || post == null) return;
@@ -100,7 +94,6 @@ public class PostDetailActivity extends AppCompatActivity {
                 bindPost();
                 loadAuthor();
                 loadFavorite();
-                loadLike();
                 showReports();
             }
 
@@ -133,13 +126,29 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailError.setVisibility(View.GONE);
         binding.detailNotFound.setVisibility(View.GONE);
         binding.detailContent.setVisibility(View.VISIBLE);
-        binding.shareButton.setVisibility(View.VISIBLE);
         binding.translationBar.setAvailable(true);
         Glide.with(this).load(post.imageUrl).placeholder(R.drawable.ic_food_placeholder)
                 .error(R.drawable.ic_food_placeholder).centerCrop().into(binding.detailImage);
-        binding.detailCountry.setVisibility(post.countryCodes.isEmpty() ? View.INVISIBLE : View.VISIBLE);
+        binding.detailCountry.setVisibility(post.countryCodes.isEmpty() ? View.GONE : View.VISIBLE);
         binding.detailCountry.setText(CountryNames.join(post.countryCodes, getResources().getConfiguration().getLocales().get(0)));
         binding.detailTitle.setText(post.title);
+
+        // 調理時間 ＆ 難易度タグ表示
+        String timeStr = LanguageUtils.formatCookingTime(this, post.cookingTime);
+        String diffStr = LanguageUtils.formatDifficulty(this, post.difficulty);
+        StringBuilder tags = new StringBuilder();
+        if (!timeStr.isEmpty()) tags.append(timeStr);
+        if (!diffStr.isEmpty()) {
+            if (tags.length() > 0) tags.append("  |  ");
+            tags.append(diffStr);
+        }
+        if (tags.length() > 0) {
+            binding.detailCookingTags.setVisibility(View.VISIBLE);
+            binding.detailCookingTags.setText(tags.toString());
+        } else {
+            binding.detailCookingTags.setVisibility(View.GONE);
+        }
+
         binding.detailLocalName.setText(post.localName);
         binding.detailLocalName.setVisibility(post.localName.isBlank() ? View.GONE : View.VISIBLE);
         binding.detailPronunciation.setText(post.pronunciation);
@@ -162,30 +171,6 @@ public class PostDetailActivity extends AppCompatActivity {
         boolean owner = currentUser != null && currentUser.getUid().equals(post.authorId);
         binding.ownerActions.setVisibility(owner ? View.VISIBLE : View.GONE);
         binding.createReview.setVisibility(owner ? View.GONE : View.VISIBLE);
-    }
-
-    // Shares the text on the screen, so the reader's choice of original or translation is kept.
-    private void shareRecipe() {
-        String title = binding.detailTitle.getText().toString();
-        java.util.List<String> steps = lines(binding.stepsContainer);
-        boolean translated = !title.equals(post.title)
-                || !steps.isEmpty() && !steps.get(0).endsWith(post.steps.get(0).body);
-        String footer = getString(R.string.share_footer);
-        if (translated) footer += "\n" + getString(R.string.share_translated);
-        String text = RecipeShare.text(title, binding.detailCountry.getText().toString(),
-                getString(R.string.share_ingredients, getString(R.string.ingredients_title), binding.detailServings.getText()),
-                lines(binding.ingredientsContainer), getString(R.string.how_to_make), steps, footer);
-        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain")
-                .putExtra(Intent.EXTRA_SUBJECT, title).putExtra(Intent.EXTRA_TEXT, text);
-        startActivity(Intent.createChooser(send, getString(R.string.share_recipe)));
-    }
-
-    private static java.util.List<String> lines(LinearLayout container) {
-        java.util.List<String> lines = new java.util.ArrayList<>();
-        for (int i = 0; i < container.getChildCount(); i++) {
-            if (container.getChildAt(i) instanceof TextView line) lines.add(line.getText().toString());
-        }
-        return lines;
     }
 
     private void bindRecipe(PostTranslation translation) {
@@ -323,48 +308,6 @@ public class PostDetailActivity extends AppCompatActivity {
                 });
     }
 
-    private boolean ownDish() {
-        return currentUser != null && currentUser.getUid().equals(post.authorId);
-    }
-
-    private void loadLike() {
-        liked = false;
-        showLike();
-        if (currentUser == null || ownDish()) return;
-        binding.likeButton.setEnabled(false);
-        likeRepository.isLiked(currentUser.getUid(), postId, new FavoriteRepository.StatusCallback() {
-            @Override public void onLoaded(boolean loaded) {
-                liked = loaded;
-                showLike();
-            }
-            @Override public void onFailure() { binding.likeButton.setEnabled(false); }
-        });
-    }
-
-    private void toggleLike() {
-        if (post == null || !requireAccount()) return;
-        if (ownDish()) {
-            Toast.makeText(this, R.string.like_own_dish, Toast.LENGTH_SHORT).show();
-            return;
-        }
-        FoodPostDetail target = post;
-        boolean requested = !liked;
-        binding.likeButton.setEnabled(false);
-        likeRepository.setLiked(currentUser.getUid(), postId, requested, successful -> {
-            if (successful) {
-                target.likeCount += requested ? 1 : -1;
-                LikeRepository.remember(postId, target.likeCount);
-                if (target == post) liked = requested;
-            } else Toast.makeText(this, R.string.like_failed, Toast.LENGTH_LONG).show();
-            showLike();
-        });
-    }
-
-    private void showLike() {
-        binding.likeButton.setEnabled(true);
-        LikeView.show(binding.likeButton, liked, post.likeCount);
-    }
-
     private void openAuthorProfile() {
         if (post == null || post.authorId.isBlank()) return;
         android.content.Intent intent = new android.content.Intent(this, ProfileActivity.class);
@@ -451,7 +394,6 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailContent.setVisibility(View.GONE);
         binding.translationBar.setAvailable(false);
         binding.favoriteButton.setVisibility(View.INVISIBLE);
-        binding.shareButton.setVisibility(View.INVISIBLE);
         binding.detailError.setVisibility(View.GONE);
         binding.detailNotFound.setVisibility(View.GONE);
     }
@@ -461,7 +403,6 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailContent.setVisibility(View.GONE);
         binding.translationBar.setAvailable(false);
         binding.favoriteButton.setVisibility(View.INVISIBLE);
-        binding.shareButton.setVisibility(View.INVISIBLE);
         binding.detailError.setVisibility(View.VISIBLE);
         binding.detailNotFound.setVisibility(View.GONE);
     }
@@ -471,7 +412,6 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailContent.setVisibility(View.GONE);
         binding.translationBar.setAvailable(false);
         binding.favoriteButton.setVisibility(View.INVISIBLE);
-        binding.shareButton.setVisibility(View.INVISIBLE);
         binding.detailError.setVisibility(View.GONE);
         binding.detailNotFound.setVisibility(View.VISIBLE);
     }

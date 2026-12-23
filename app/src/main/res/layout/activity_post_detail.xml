@@ -9,12 +9,6 @@
         <ImageButton android:id="@+id/detail_back_button" style="@style/Widget.FoodLink.Back" />
         <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="@string/ui_recipe_detail" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/share_button" style="@style/Widget.Material3.Button.IconButton"
-            android:layout_width="48dp" android:layout_height="48dp" android:visibility="invisible"
-            android:contentDescription="@string/share_recipe" android:padding="0dp"
-            app:icon="@drawable/ic_share" app:iconSize="24dp"
-            app:iconTint="@color/foodlink_indigo" app:iconGravity="textStart" app:iconPadding="0dp"/>
-        <com.google.android.material.button.MaterialButton
             android:id="@+id/favorite_button" style="@style/Widget.Material3.Button.IconButton"
             android:layout_width="48dp" android:layout_height="48dp" android:visibility="invisible"
             android:contentDescription="@string/save_to_favorites" android:padding="0dp"
@@ -52,6 +46,10 @@
                             app:drawableStartCompat="@drawable/ic_heart_outline"/>
                     </LinearLayout>
                     <TextView android:id="@+id/detail_title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_2" android:textAppearance="@style/TextAppearance.FoodLink.Title" />
+                    <TextView android:id="@+id/detail_cooking_tags" android:layout_width="match_parent"
+                        android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_1"
+                        android:textAppearance="@style/TextAppearance.FoodLink.Meta"
+                        android:textColor="@color/foodlink_warm_gray" android:textStyle="bold" android:visibility="gone"/>
                     <TextView android:id="@+id/detail_local_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_1" android:textAppearance="@style/TextAppearance.FoodLink.Section" />
                     <TextView android:id="@+id/detail_pronunciation" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_1" android:textAppearance="@style/TextAppearance.FoodLink.Meta" />
                     <TextView android:id="@+id/detail_region" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_2" android:textAppearance="@style/TextAppearance.FoodLink.Meta" />

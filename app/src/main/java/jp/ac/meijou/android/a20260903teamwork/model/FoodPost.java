@@ -23,6 +23,8 @@ public class FoodPost {
     public String regionalFeature = "";
     public String imageUrl;
     public int servings = 2;
+    public String cookingTime = "";
+    public String difficulty = "";
 
     public String visibility = "public";
     public String status = "published";
@@ -41,10 +43,12 @@ public class FoodPost {
         value.put("countryCodes", countryCode == null || countryCode.isBlank()
                 ? new ArrayList<String>() : List.of(countryCode));
         value.put("story", story);
-        value.put("tips", tips);
+        value.put("tips", tips == null ? "" : tips);
         value.put("imageUrls", imageUrl == null || imageUrl.isBlank()
                 ? new ArrayList<String>() : List.of(imageUrl));
         value.put("servings", servings);
+        value.put("cookingTime", cookingTime == null ? "" : cookingTime);
+        value.put("difficulty", difficulty == null ? "" : difficulty);
         value.put("visibility", visibility);
         value.put("hasRecipe", !ingredients.isEmpty() || !steps.isEmpty());
         value.put("ingredients", mapIngredients());
@@ -58,7 +62,7 @@ public class FoodPost {
     public Map<String, Object> toUpdateMap() {
         Map<String, Object> value = toMap();
         value.keySet().retainAll(List.of("title", "countryCodes", "story", "tips", "imageUrls", "servings",
-                "hasRecipe", "ingredients", "steps", "updatedAt"));
+                "cookingTime", "difficulty", "hasRecipe", "ingredients", "steps", "updatedAt"));
         return value;
     }
 

@@ -138,6 +138,8 @@ public class PostRepository {
     private FoodPostDetail toDetail(DocumentSnapshot document) {
         FoodPostDetail post = new FoodPostDetail();
         post.tips = value(document.getString("tips"));
+        post.cookingTime = value(document.getString("cookingTime"));
+        post.difficulty = value(document.getString("difficulty"));
         post.id = document.getId();
         post.authorId = value(document.getString("authorId"));
         post.title = value(document.getString("title"));
@@ -231,6 +233,8 @@ public class PostRepository {
         post.category = value(document.getString("category"));
         post.region = value(document.getString("region"));
         post.story = value(document.getString("story"));
+        post.cookingTime = value(document.getString("cookingTime"));
+        post.difficulty = value(document.getString("difficulty"));
         post.hasRecipe = Boolean.TRUE.equals(document.getBoolean("hasRecipe"));
         post.servings = intValue(document.get("servings"), 2);
         post.likeCount = intValue(document.get("likeCount"), 0);
