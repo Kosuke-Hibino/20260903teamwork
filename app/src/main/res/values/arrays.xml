@@ -7,11 +7,13 @@
 
     <string-array name="cooking_time_array">
         <item>調理時間: 指定なし</item>
-        <item>5分以内 ⏱️</item>
-        <item>15分 ⏱️</item>
-        <item>30分 ⏱️</item>
-        <item>45分 ⏱️</item>
-        <item>60分以上 ⏱️</item>
+        <item>5分以内</item>
+        <item>10分</item>
+        <item>15分</item>
+        <item>20分</item>
+        <item>30分</item>
+        <item>45分</item>
+        <item>60分以上</item>
     </string-array>
 
     <string-array name="difficulty_array">
