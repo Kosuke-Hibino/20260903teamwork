@@ -43,4 +43,7 @@
     <string name="sort_newest">新着順</string>
     <string name="sort_highest">評価の高い順</string>
     <string name="sort_most">評価数の多い順</string>
+    <string name="gacha">料理ガチャ</string>
+    <string name="gacha_failed">料理を読み込めませんでした。通信を確認して、もう一度お試しください。</string>
+    <string name="gacha_empty">選べる料理がまだありません。</string>
 </resources>

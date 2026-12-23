@@ -10,6 +10,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -61,6 +62,10 @@ public class HomeFragment extends Fragment {
     private String searchText = "";
     private long revision = -1;
     private int generation;
+    // Every dish of the chosen country. Null until the first roll after a reload.
+    private List<FoodPostSummary> gachaDishes;
+    private String lastGacha;
+    private int gachaRequest;
 
     public HomeFragment() { super(R.layout.fragment_home); }
 
@@ -138,6 +143,7 @@ public class HomeFragment extends Fragment {
             editing = state.getBoolean("editing");
         }
         if (state != null) order = DishOrder.valueOf(state.getString("order", DishOrder.NEWEST.name()));
+        binding.gachaButton.setOnClickListener(v -> rollGacha());
         binding.sortOrder.setOnClickListener(v -> chooseOrder());
         updateOrderLabel();
         renderSearchMode();
@@ -300,6 +306,7 @@ public class HomeFragment extends Fragment {
         binding.historyPanel.setVisibility(input ? View.VISIBLE : View.GONE);
         binding.results.setVisibility(input ? View.GONE : View.VISIBLE);
         binding.translationBar.setAvailable(!editing && !usersMode);
+        binding.gacha.setVisibility(!editing && !results && !usersMode ? View.VISIBLE : View.GONE);
         binding.filters.setVisibility(!editing && !usersMode ? View.VISIBLE : View.GONE);
         binding.resultCount.setVisibility(results && !busy && !failed ? View.VISIBLE : View.GONE);
         if (!input) return;
@@ -489,6 +496,7 @@ public class HomeFragment extends Fragment {
     @Override public void onResume() {
         super.onResume();
         binding.translationBar.refreshSetting();
+        if (binding.gachaProgress.getVisibility() != View.VISIBLE) binding.gachaButton.setEnabled(true);
         dishes.refreshFavorites();
         if (!usersMode && revision != PostRepository.revision()) reload();
     }
@@ -503,6 +511,8 @@ public class HomeFragment extends Fragment {
             loadPeople();
             return;
         }
+        gachaDishes = null;
+        stopGacha();
         loaded.clear();
         translations.reset();
         scores.clear();
@@ -545,6 +555,64 @@ public class HomeFragment extends Fragment {
             }
             @Override public void onFailure() { error(request); }
         });
+    }
+
+    private void rollGacha() {
+        binding.gachaButton.setEnabled(false);
+        if (gachaDishes != null) {
+            openGacha();
+            return;
+        }
+        binding.gachaButton.setVisibility(View.INVISIBLE);
+        binding.gachaProgress.setVisibility(View.VISIBLE);
+        // Continue from the pages that the list already has.
+        List<FoodPostSummary> all = new ArrayList<>(loaded);
+        if (dishCursor != null && !moreDishes) finishGacha(all);
+        else loadGacha(all, dishCursor, ++gachaRequest);
+    }
+
+    private void loadGacha(List<FoodPostSummary> all, DocumentSnapshot after, int request) {
+        posts.loadPublishedPage(country, after, new PostRepository.PageCallback() {
+            @Override public void onSuccess(List<FoodPostSummary> page, DocumentSnapshot last, boolean more) {
+                if (binding == null || request != gachaRequest) return;
+                all.addAll(page);
+                if (more) loadGacha(all, last, request);
+                else finishGacha(all);
+            }
+            @Override public void onFailure() {
+                if (binding == null || request != gachaRequest) return;
+                stopGacha();
+                Toast.makeText(requireContext(), R.string.gacha_failed, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void finishGacha(List<FoodPostSummary> all) {
+        stopGacha();
+        gachaDishes = all;
+        // The user may have started a search or left the screen while the dishes were loading.
+        if (isResumed() && binding.gacha.getVisibility() == View.VISIBLE) openGacha();
+    }
+
+    private void openGacha() {
+        FoodPostSummary dish = DishGacha.pick(gachaDishes, lastGacha, new java.util.Random());
+        if (dish == null) {
+            binding.gachaButton.setEnabled(true);
+            Toast.makeText(requireContext(), R.string.gacha_empty, Toast.LENGTH_LONG).show();
+            return;
+        }
+        lastGacha = dish.id;
+        // Stays disabled until this screen is shown again, so a double tap opens one dish.
+        binding.gachaButton.setEnabled(false);
+        startActivity(new Intent(requireContext(), PostDetailActivity.class)
+                .putExtra(PostDetailActivity.EXTRA_POST_ID, dish.id));
+    }
+
+    private void stopGacha() {
+        gachaRequest++;
+        binding.gachaProgress.setVisibility(View.GONE);
+        binding.gachaButton.setVisibility(View.VISIBLE);
+        binding.gachaButton.setEnabled(true);
     }
 
     private void loadPeople() {
@@ -673,6 +741,8 @@ public class HomeFragment extends Fragment {
         if (editing) ((MainActivity) requireActivity()).setBottomNavigationVisible(true);
         cancelPending();
         profileRequest++;
+        gachaRequest++;
+        gachaDishes = null;
         requestingProfiles = false;
         translations.close();
         binding.getRoot().removeCallbacks(applyTranslations);
