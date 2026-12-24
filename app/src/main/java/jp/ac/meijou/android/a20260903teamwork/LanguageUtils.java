@@ -8,6 +8,13 @@ import android.content.Context;
  */
 public class LanguageUtils {
 
+    /** 「30分  |  簡単 ★☆☆」のようにつなげる。どちらもなければ空文字 */
+    public static String tags(Context context, String rawTime, String rawDiff) {
+        String time = formatCookingTime(context, rawTime);
+        String difficulty = formatDifficulty(context, rawDiff);
+        return time.isEmpty() || difficulty.isEmpty() ? time + difficulty : time + "  |  " + difficulty;
+    }
+
     public static String formatCookingTime(Context context, String rawTime) {
         if (rawTime == null || rawTime.trim().isEmpty() || rawTime.contains("指定なし") || rawTime.contains("Any")) {
             return "";
