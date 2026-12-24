@@ -310,10 +310,34 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
                     .placeholder(R.drawable.ic_nav_profile).error(R.drawable.ic_nav_profile).into(search.searchAvatar);
         }
 
+        void showCookingTags() {
+            String timeStr = LanguageUtils.formatCookingTime(itemView.getContext(), post.cookingTime);
+            String diffStr = LanguageUtils.formatDifficulty(itemView.getContext(), post.difficulty);
+            StringBuilder tagBuilder = new StringBuilder();
+            if (!timeStr.isEmpty()) tagBuilder.append(timeStr);
+            if (!diffStr.isEmpty()) {
+                if (tagBuilder.length() > 0) tagBuilder.append("  |  ");
+                tagBuilder.append(diffStr);
+            }
+
+            if (tagBuilder.length() > 0) {
+                b.postCookingTags.setVisibility(View.VISIBLE);
+                b.postCookingTags.setText(tagBuilder.toString());
+                if (search != null) {
+                    search.postCookingTags.setVisibility(View.VISIBLE);
+                    search.postCookingTags.setText(tagBuilder.toString());
+                }
+            } else {
+                b.postCookingTags.setVisibility(View.GONE);
+                if (search != null) search.postCookingTags.setVisibility(View.GONE);
+            }
+        }
+
         void showRating() {
             var rating = ratings.get(post.id);
             String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
             b.postRating.setVisibility(label != null ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
+            if (search != null) search.postRating.setVisibility(label != null ? View.VISIBLE : View.GONE);
             if (label == null) {
                 loadRating(post);
                 return;
@@ -322,6 +346,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
             if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
                     ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
             b.postRating.setText(line);
+            if (search != null) search.postRating.setText(line);
         }
 
         void showLike() {
@@ -362,6 +387,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
             b.postTags.setVisibility(!tags.isEmpty() ? View.VISIBLE : search == null ? View.INVISIBLE : View.GONE);
             showFavorite();
             showLike();
+            showCookingTags();
             showRating();
             var photo = Glide.with(b.postImage).load(value.imageUrl).placeholder(R.drawable.ic_food_placeholder)
                     .error(R.drawable.ic_food_placeholder);

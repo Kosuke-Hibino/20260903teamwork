@@ -140,9 +140,23 @@ public class PostDetailActivity extends AppCompatActivity {
         binding.detailCountry.setVisibility(post.countryCodes.isEmpty() ? View.INVISIBLE : View.VISIBLE);
         binding.detailCountry.setText(CountryNames.join(post.countryCodes, getResources().getConfiguration().getLocales().get(0)));
         binding.detailTitle.setText(post.title);
-        String tags = LanguageUtils.tags(this, post.cookingTime, post.difficulty);
-        binding.detailCookingTags.setText(tags);
-        binding.detailCookingTags.setVisibility(tags.isEmpty() ? View.GONE : View.VISIBLE);
+
+        // 調理時間 ＆ 難易度タグ表示
+        String timeStr = LanguageUtils.formatCookingTime(this, post.cookingTime);
+        String diffStr = LanguageUtils.formatDifficulty(this, post.difficulty);
+        StringBuilder tags = new StringBuilder();
+        if (!timeStr.isEmpty()) tags.append(timeStr);
+        if (!diffStr.isEmpty()) {
+            if (tags.length() > 0) tags.append("  |  ");
+            tags.append(diffStr);
+        }
+        if (tags.length() > 0) {
+            binding.detailCookingTags.setVisibility(View.VISIBLE);
+            binding.detailCookingTags.setText(tags.toString());
+        } else {
+            binding.detailCookingTags.setVisibility(View.GONE);
+        }
+
         binding.detailLocalName.setText(post.localName);
         binding.detailLocalName.setVisibility(post.localName.isBlank() ? View.GONE : View.VISIBLE);
         binding.detailPronunciation.setText(post.pronunciation);
