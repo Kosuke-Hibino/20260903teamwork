@@ -82,7 +82,8 @@ service cloud.firestore {
         && request.resource.data.sourcePostId.matches('[A-Za-z0-9_-]{1,128}')
         && canReadPost(request.resource.data.sourcePostId)
         && get(/databases/$(database)/documents/posts/$(request.resource.data.sourcePostId)).data.authorId != request.auth.uid
-        && request.resource.data.rating is int && request.resource.data.rating >= 1 && request.resource.data.rating <= 5
+        && (!('rating' in request.resource.data) || (request.resource.data.rating is int
+          && request.resource.data.rating >= 1 && request.resource.data.rating <= 5))
         && text(request.resource.data.body, 1000) && request.resource.data.createdAt == request.time
         && (request.resource.data.imageUrl == ''
           || image(request.resource.data.imageUrl, 'made_it_images%2F' + request.auth.uid + '%2F' + id + '%2Fmain'));

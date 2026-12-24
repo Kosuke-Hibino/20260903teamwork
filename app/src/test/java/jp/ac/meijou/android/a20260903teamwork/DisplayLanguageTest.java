@@ -16,7 +16,9 @@ public class DisplayLanguageTest {
 
     @Test public void ratingLabelsUseTheSelectedLanguage() {
         var rating = new DishOrder.Rating();
-        assertEquals("☆ Not rated", rating.label(Locale.ENGLISH));
+        rating.add(null);
+        assertEquals("", rating.label(Locale.ENGLISH));
+        assertEquals("", rating.label(Locale.JAPAN));
         rating.add(5L);
         rating.add(4L);
         assertEquals("★ 4.5 (2)", rating.label(Locale.ENGLISH));

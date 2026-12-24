@@ -10,7 +10,7 @@ public class SocialLinkTest {
         assertEquals("https://x.com/cook_1", SocialLink.url(Site.X, "@cook_1"));
         assertEquals("https://www.youtube.com/@料理", SocialLink.url(Site.YOUTUBE, "料理"));
         assertEquals("https://www.tiktok.com/@cook", SocialLink.url(Site.TIKTOK, "cook"));
-        assertEquals("https://github.com/cook-1", SocialLink.url(Site.GITHUB, "cook-1"));
+        assertEquals("https://www.instagram.com/cook-1", SocialLink.url(Site.INSTAGRAM, "cook-1"));
         assertEquals("https://example.org/me?q=1", SocialLink.url(Site.OTHER, "https://example.org/me?q=1"));
     }
 
@@ -18,7 +18,7 @@ public class SocialLinkTest {
         assertEquals("https://www.instagram.com/cook",
                 SocialLink.url(Site.INSTAGRAM, "https://www.instagram.com/cook/?igsh=abc"));
         assertEquals("https://x.com/cook", SocialLink.url(Site.INSTAGRAM, "https://twitter.com/cook"));
-        assertEquals("https://github.com/cook", SocialLink.url(Site.OTHER, "https://github.com/cook"));
+        assertEquals("https://x.com/cook", SocialLink.url(Site.OTHER, "https://x.com/cook"));
     }
 
     @Test public void rejectsUnusableInput() {
@@ -32,13 +32,13 @@ public class SocialLinkTest {
     }
 
     @Test public void recognizesStoredLinks() {
-        assertEquals(new SocialLink(Site.GITHUB, "cook"), SocialLink.parse("https://github.com/cook"));
+        assertEquals(new SocialLink(Site.TIKTOK, "cook"), SocialLink.parse("https://www.tiktok.com/@cook"));
         assertEquals(new SocialLink(Site.X, "cook"), SocialLink.parse("https://mobile.twitter.com/cook"));
         assertEquals(new SocialLink(Site.YOUTUBE, "料理"),
                 SocialLink.parse("https://youtube.com/@%E6%96%99%E7%90%86"));
         for (String url : new String[]{"https://www.instagram.com/p/abc/", "https://www.youtube.com/watch?v=1",
-                "https://github.com/", "https://notgithub.com/cook", "https://github.com.example.org/cook",
-                "https://github.com:8443/cook"}) {
+                "https://x.com/", "https://notx.com/cook", "https://x.com.example.org/cook",
+                "https://x.com:8443/cook", "https://github.com/cook"}) {
             assertEquals(new SocialLink(Site.OTHER, url), SocialLink.parse(url));
         }
     }

@@ -312,14 +312,14 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
 
         void showRating() {
             var rating = ratings.get(post.id);
-            String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
-            b.postRating.setVisibility(label != null ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
-            if (label == null) {
+            String label = rating == null ? "" : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
+            b.postRating.setVisibility(!label.isEmpty() ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
+            if (label.isEmpty()) {
                 loadRating(post);
                 return;
             }
             android.text.SpannableString line = new android.text.SpannableString(label);
-            if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
+            line.setSpan(new android.text.style.ForegroundColorSpan(
                     ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
             b.postRating.setText(line);
         }

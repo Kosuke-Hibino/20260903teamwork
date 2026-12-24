@@ -77,12 +77,13 @@
     <string name="made_it_save">Post</string>
     <string name="made_it_saving">Posting…</string>
     <string name="made_it_success">Review posted</string>
-    <string name="made_it_rating">Rating</string>
+    <string name="made_it_rating">Star rating (optional)</string>
+    <string name="made_it_rating_clear">Clear stars</string>
     <string name="made_it_body">How did it turn out?</string>
     <string name="made_it_choose_image">Add a photo (optional)</string>
     <string name="made_it_remove_image">Remove photo</string>
     <string name="made_it_image">Photo of your dish</string>
-    <string name="made_it_error_needed">Choose 1 to 5 stars and write a review.</string>
+    <string name="made_it_error_needed">Write a review.</string>
     <string name="made_it_image_error">Could not save the photo.</string>
     <string name="made_it_error">Could not post. Check your connection.</string>
     <string name="made_it_empty">No reviews yet.</string>

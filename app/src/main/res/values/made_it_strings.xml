@@ -4,12 +4,13 @@
     <string name="made_it_save">投稿する</string>
     <string name="made_it_saving">投稿中…</string>
     <string name="made_it_success">レビューを投稿しました</string>
-    <string name="made_it_rating">評価</string>
+    <string name="made_it_rating">星の評価（任意）</string>
+    <string name="made_it_rating_clear">星を外す</string>
     <string name="made_it_body">作ってみた感想</string>
     <string name="made_it_choose_image">写真を追加（任意）</string>
     <string name="made_it_remove_image">写真を外す</string>
     <string name="made_it_image">作ってみた料理の写真</string>
-    <string name="made_it_error_needed">星を1〜5個選び、感想を入力してください。</string>
+    <string name="made_it_error_needed">感想を入力してください。</string>
     <string name="made_it_image_error">写真を保存できませんでした。写真を外して投稿することもできます。</string>
     <string name="made_it_error">投稿できませんでした。接続と元の投稿をご確認ください。</string>
     <string name="made_it_empty">まだレビューはありません。</string>

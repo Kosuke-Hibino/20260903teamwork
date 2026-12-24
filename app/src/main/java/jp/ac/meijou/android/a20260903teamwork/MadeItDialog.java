@@ -58,6 +58,8 @@ public final class MadeItDialog extends DialogFragment {
                 renderPhoto();
             }
         });
+        binding.reviewRating.setOnRatingBarChangeListener((bar, stars, byUser) -> renderClear());
+        binding.reviewClear.setOnClickListener(v -> binding.reviewRating.setRating(0));
         renderPhoto();
         AlertDialog dialog = new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.made_it_create)
@@ -67,6 +69,7 @@ public final class MadeItDialog extends DialogFragment {
                 .create();
         dialog.setOnShowListener(ignored -> {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> publish());
+            renderClear();
             composer.status.observe(this, status -> {
                 if (binding == null) return;
                 if (status == R.string.made_it_success) {
@@ -81,6 +84,7 @@ public final class MadeItDialog extends DialogFragment {
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!busy);
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setText(busy ? status : R.string.made_it_save);
                 binding.reviewRating.setEnabled(!busy);
+                binding.reviewClear.setEnabled(!busy);
                 binding.reviewInput.setEnabled(!busy);
                 binding.reviewPhotoButton.setEnabled(!busy);
                 binding.reviewError.setVisibility(status == 0 || busy ? View.GONE : View.VISIBLE);
@@ -88,6 +92,11 @@ public final class MadeItDialog extends DialogFragment {
             });
         });
         return dialog;
+    }
+
+    private void renderClear() {
+        if (binding != null) binding.reviewClear.setVisibility(
+                binding.reviewRating.getRating() > 0 ? View.VISIBLE : View.INVISIBLE);
     }
 
     private void renderPhoto() {
@@ -108,7 +117,7 @@ public final class MadeItDialog extends DialogFragment {
         }
         int rating = Math.round(binding.reviewRating.getRating());
         String body = binding.reviewInput.getText().toString().trim();
-        if (rating < 1 || rating > 5 || body.isEmpty()) {
+        if (body.isEmpty()) {
             composer.status.setValue(R.string.made_it_error_needed);
             return;
         }
@@ -133,11 +142,11 @@ public final class MadeItDialog extends DialogFragment {
             var document = FirebaseFirestore.getInstance().collection("madeItPosts").document();
             StorageRepository.UploadCallback callback = new StorageRepository.UploadCallback() {
                 @Override public void onSuccess(String url) {
-                    document.set(Map.of(
+                    Map<String, Object> review = new java.util.HashMap<>(Map.of(
                             "authorId", uid, "sourcePostId", postId, "publicReview", true,
-                            "rating", rating, "body", body, "imageUrl", url,
-                            "createdAt", FieldValue.serverTimestamp()
-                    )).addOnCompleteListener(result -> {
+                            "body", body, "imageUrl", url, "createdAt", FieldValue.serverTimestamp()));
+                    if (rating > 0) review.put("rating", rating);
+                    document.set(review).addOnCompleteListener(result -> {
                         if (!result.isSuccessful() && !url.isEmpty()) {
                             storage.deleteMadeItImage(uid, document.getId());
                         }

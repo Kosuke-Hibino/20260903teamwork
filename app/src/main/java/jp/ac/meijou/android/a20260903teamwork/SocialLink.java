@@ -12,7 +12,6 @@ record SocialLink(Site site, String name) {
         X("X", "https://x.com/"),
         YOUTUBE("YouTube", "https://www.youtube.com/@"),
         TIKTOK("TikTok", "https://www.tiktok.com/@"),
-        GITHUB("GitHub", "https://github.com/"),
         OTHER("", "");
 
         final String label;
@@ -35,7 +34,6 @@ record SocialLink(Site site, String name) {
             case "x.com", "twitter.com" -> Site.X;
             case "youtube.com" -> Site.YOUTUBE;
             case "tiktok.com" -> Site.TIKTOK;
-            case "github.com" -> Site.GITHUB;
             default -> Site.OTHER;
         };
         String name = uri.getPath().replaceFirst("^/", "").replaceFirst("/$", "");
