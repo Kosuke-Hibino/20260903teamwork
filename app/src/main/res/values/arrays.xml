@@ -4,4 +4,22 @@
         <item>主食</item><item>おかず</item><item>汁物</item><item>麺料理</item>
         <item>パン</item><item>軽食</item><item>お菓子・デザート</item><item>飲み物</item><item>その他</item>
     </string-array>
+
+    <string-array name="cooking_time_array">
+        <item>調理時間: 指定なし</item>
+        <item>5分以内</item>
+        <item>10分</item>
+        <item>15分</item>
+        <item>20分</item>
+        <item>30分</item>
+        <item>45分</item>
+        <item>60分以上</item>
+    </string-array>
+
+    <string-array name="difficulty_array">
+        <item>難易度: 指定なし</item>
+        <item>簡単 ★☆☆</item>
+        <item>普通 ★★☆</item>
+        <item>本格的 ★★★</item>
+    </string-array>
 </resources>

@@ -20,6 +20,8 @@ public class FoodPostDetail {
     public int schemaVersion = 1;
     public int servings = 2;
     public int likeCount;
+    public String cookingTime = "";
+    public String difficulty = "";
     public String visibility = "public";
     public String status = "published";
     public int completedStep;
