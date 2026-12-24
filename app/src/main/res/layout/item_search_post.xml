@@ -36,10 +36,10 @@
             <TextView android:id="@+id/post_title" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:lines="2" android:ellipsize="end"
                 android:textStyle="bold" android:textSize="17sp" android:textColor="@color/foodlink_charcoal"/>
-            <TextView android:id="@+id/post_cooking_tags" android:layout_width="match_parent"
+            <TextView android:id="@+id/post_tags" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="3dp"
-                android:textSize="12sp" android:textColor="@color/foodlink_warm_gray"
-                android:maxLines="1" android:ellipsize="end" android:visibility="gone"/>
+                android:textSize="13sp" android:textColor="@color/foodlink_warm_gray"
+                android:maxLines="1" android:ellipsize="end"/>
             <TextView android:id="@+id/post_rating" android:layout_width="match_parent"
                 android:layout_height="wrap_content" android:layout_marginTop="3dp"
                 android:textSize="13sp" android:textColor="@color/foodlink_warm_gray"
