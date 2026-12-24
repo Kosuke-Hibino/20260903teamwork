@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string-array name="food_categories">
-        <item>主食</item><item>おかず</item><item>汁物</item><item>麺料理</item>
-        <item>パン</item><item>軽食</item><item>お菓子・デザート</item><item>飲み物</item><item>その他</item>
-    </string-array>
 
     <string-array name="cooking_time_array">
         <item>5分以内</item>

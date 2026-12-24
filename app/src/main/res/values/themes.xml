@@ -132,45 +132,15 @@
         <item name="android:minHeight">64dp</item>
     </style>
 
-    <style name="Widget.FoodLink.ScreenFooter" parent="">
-        <item name="android:background">@color/foodlink_surface</item>
-        <item name="android:elevation">1dp</item>
-    </style>
 
-    <style name="Widget.FoodLink.CountryShortcut" parent="TextAppearance.FoodLink.Meta">
-        <item name="android:layout_width">72dp</item>
-        <item name="android:layout_height">72dp</item>
-        <item name="android:layout_marginEnd">8dp</item>
-        <item name="android:background">@drawable/bg_country_shortcut</item>
-        <item name="android:gravity">center</item>
-        <item name="android:textColor">@color/foodlink_indigo</item>
-        <item name="android:textSize">13sp</item>
-        <item name="android:textStyle">bold</item>
-    </style>
 
-    <style name="Widget.FoodLink.IngredientShortcut" parent="TextAppearance.FoodLink.Meta">
-        <item name="android:layout_width">76dp</item><item name="android:layout_height">76dp</item>
-        <item name="android:layout_marginEnd">8dp</item><item name="android:background">@drawable/bg_ingredient_shortcut</item>
-        <item name="android:gravity">center</item><item name="android:padding">6dp</item>
-        <item name="android:textColor">@color/foodlink_indigo</item><item name="android:textSize">13sp</item><item name="android:textStyle">bold</item>
-    </style>
 
-    <style name="ShapeAppearance.FoodLink.Circle" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">50%</item>
-    </style>
 
     <style name="Widget.FoodLink.PrimaryButton" parent="Widget.AppCompat.Button.Borderless">
         <item name="android:layout_width">match_parent</item><item name="android:layout_height">50dp</item>
         <item name="android:background">@drawable/bg_primary_button</item><item name="android:backgroundTint">@null</item>
         <item name="android:textAllCaps">false</item><item name="android:textColor">@color/foodlink_on_primary</item>
         <item name="android:textSize">14sp</item><item name="android:textStyle">bold</item>
-    </style>
-    <style name="Widget.FoodLink.OutlineButton" parent="Widget.Material3.Button.OutlinedButton">
-        <item name="android:layout_width">match_parent</item><item name="android:layout_height">50dp</item>
-        <item name="android:textAllCaps">false</item><item name="android:textColor">@color/foodlink_indigo</item>
-        <item name="backgroundTint">@color/foodlink_surface</item><item name="strokeColor">@color/foodlink_indigo</item>
-        <item name="strokeWidth">1dp</item><item name="cornerRadius">12dp</item>
     </style>
     <style name="Widget.FoodLink.AuthInput" parent="Widget.AppCompat.EditText">
         <item name="android:layout_width">match_parent</item><item name="android:layout_height">50dp</item>
@@ -187,25 +157,6 @@
         <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">8dp</item><item name="android:textColor">@color/foodlink_error</item>
         <item name="android:textSize">12sp</item><item name="android:visibility">gone</item>
-    </style>
-    <style name="Widget.FoodLink.OnboardingSpinner" parent="Widget.AppCompat.Spinner">
-        <item name="android:layout_width">match_parent</item><item name="android:layout_height">50dp</item>
-        <item name="android:layout_marginTop">6dp</item><item name="android:background">@drawable/bg_auth_input</item>
-        <item name="android:paddingLeft">13dp</item><item name="android:paddingRight">13dp</item><item name="android:textColor">@color/foodlink_charcoal</item>
-    </style>
-    <style name="Widget.FoodLink.OnboardingChip" parent="Widget.Material3.Chip.Filter">
-        <item name="android:checkable">true</item><item name="checkedIconVisible">true</item>
-        <item name="chipBackgroundColor">@color/onboarding_chip_background</item><item name="chipStrokeColor">@color/onboarding_chip_stroke</item>
-        <item name="chipStrokeWidth">1dp</item><item name="android:textColor">@color/onboarding_chip_text</item>
-        <item name="chipMinHeight">34dp</item><item name="android:textSize">11sp</item>
-    </style>
-    <style name="Widget.FoodLink.Step" parent="TextAppearance.AppCompat">
-        <item name="android:layout_width">28dp</item><item name="android:layout_height">28dp</item>
-        <item name="android:background">@drawable/bg_step_pending</item><item name="android:gravity">center</item>
-        <item name="android:textColor">@color/foodlink_warm_gray</item><item name="android:textSize">11sp</item><item name="android:textStyle">bold</item>
-    </style>
-    <style name="Widget.FoodLink.StepLine" parent="">
-        <item name="android:layout_width">54dp</item><item name="android:layout_height">2dp</item><item name="android:background">@color/foodlink_outline</item>
     </style>
     <style name="Widget.FoodLink.Back" parent="">
         <item name="android:layout_width">48dp</item>

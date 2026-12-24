@@ -17,11 +17,4 @@
     <color name="foodlink_input_outline">#6B000000</color>
     <color name="foodlink_error">#B3261E</color>
     <color name="foodlink_on_error">#FFFFFF</color>
-    <color name="foodlink_scrim">#52000000</color>
-
-    <!-- 古い画面を置き換えるまで残す互換用カラー -->
-    <color name="black">#FF000000</color>
-    <color name="white">#FFFFFFFF</color>
-    <color name="menu_back">#E7E7E7</color>
-    <color name="menu2_back">#D0D0D0</color>
 </resources>

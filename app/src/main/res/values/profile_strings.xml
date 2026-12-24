@@ -1,5 +1,4 @@
 <resources>
-    <string name="profile_account_label">アカウント</string>
     <string name="profile_guest_title">お気に入りを、あなたの食卓に</string>
     <string name="profile_guest_body">ログインすると料理を保存したり、好きな投稿者をフォローしたりできます。</string>
     <string name="profile_guest_browse">料理を探す</string>
@@ -28,7 +27,6 @@
     <string name="profile_posts_tab">投稿</string>
     <string name="profile_saved_tab">保存した料理</string>
     <string name="profile_reports_tab">レビュー</string>
-    <string name="profile_account_actions">アカウントの操作</string>
     <string name="profile_delete_account">アカウントを削除</string>
     <string name="profile_logout_prompt">ログアウトしますか？</string>
     <string name="profile_not_found">このアカウントは見つかりません。</string>
