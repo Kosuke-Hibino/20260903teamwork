@@ -9,9 +9,17 @@
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.FoodLink.Meta" android:ellipsize="end"
             android:maxLines="2"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="@string/made_it_rating" android:textAppearance="@style/TextAppearance.FoodLink.Meta"/>
+            <Button android:id="@+id/review_clear" style="@style/Widget.FoodLink.Button.Text"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/made_it_rating_clear" android:visibility="invisible"/>
+        </LinearLayout>
         <RatingBar android:id="@+id/review_rating"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginVertical="12dp" android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="12dp" android:layout_gravity="center_horizontal"
             android:progressTint="@color/foodlink_saffron" android:numStars="5"
             android:stepSize="1" android:contentDescription="@string/made_it_rating"/>
         <com.google.android.material.textfield.TextInputLayout

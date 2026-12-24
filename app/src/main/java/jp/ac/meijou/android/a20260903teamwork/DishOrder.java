@@ -31,11 +31,9 @@ enum DishOrder {
         String label() { return label(java.util.Locale.JAPAN); }
 
         String label(java.util.Locale locale) {
-            if ("en".equals(locale.getLanguage())) {
-                return count == 0 ? "☆ Not rated"
-                        : String.format(java.util.Locale.ENGLISH, "★ %.1f (%d)", average(), count);
-            }
-            return count == 0 ? "☆ 評価なし"
+            if (count == 0) return "";
+            return "en".equals(locale.getLanguage())
+                    ? String.format(java.util.Locale.ENGLISH, "★ %.1f (%d)", average(), count)
                     : String.format(java.util.Locale.JAPAN, "★ %.1f（%d件）", average(), count);
         }
     }

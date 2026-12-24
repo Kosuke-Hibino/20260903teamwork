@@ -85,6 +85,10 @@ const upload = (name,uid='alice',size=20,type='image/jpeg') => fetch(storage+'?n
   await check('review',create('madeItPosts/test',review,'bob',['createdAt']),true);
   await check('guest review read',get('madeItPosts/test'),true);
   await check('foreign review deletion',get('madeItPosts/test','alice','DELETE'),false);
+  const {rating,...comment}=review;
+  await check('review without stars',create('madeItPosts/comment',comment,'bob',['createdAt']),true);
+  await check('zero rating',create('madeItPosts/zero',{...review,rating:0},'bob',['createdAt']),false);
+  await check('stars without comment',create('madeItPosts/stars',{...review,body:''},'bob',['createdAt']),false);
   await check('bad rating',create('madeItPosts/bad',{...review,rating:6},'bob',['createdAt']),false);
   await check('missing source',create('madeItPosts/missing',{...review,sourcePostId:'gone'},'bob',['createdAt']),false);
   await check('own dish review',create('madeItPosts/own',{...review,authorId:'alice'},'alice',['createdAt']),false);

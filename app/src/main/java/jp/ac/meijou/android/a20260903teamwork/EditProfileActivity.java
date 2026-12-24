@@ -11,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import com.bumptech.glide.Glide;
 
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 import jp.ac.meijou.android.a20260903teamwork.data.StorageRepository;
@@ -28,6 +29,10 @@ public class EditProfileActivity extends AppCompatActivity {
     private String residenceCode = "";
     private String currentPhotoUrl = "";
     private boolean loaded;
+    private android.widget.LinearLayout[] socialRows;
+    private android.widget.TextView[] socialTypes;
+    private TextInputLayout[] socialInputs;
+    private final SocialLink.Site[] sites = {SocialLink.Site.INSTAGRAM, SocialLink.Site.INSTAGRAM, SocialLink.Site.INSTAGRAM};
     private final ActivityResultLauncher<String> imagePicker = registerForActivityResult(
             new ActivityResultContracts.GetContent(), uri -> {
                 if (uri != null) { selectedImage = uri; showPhoto(uri); }
@@ -52,15 +57,18 @@ public class EditProfileActivity extends AppCompatActivity {
                 CountryPickerActivity.intent(this, CountryPickerActivity.Mode.RESIDENCE, residenceCode)));
         binding.editProfileBackButton.setOnClickListener(view -> finish());
         binding.chooseProfileImageButton.setOnClickListener(view -> imagePicker.launch("image/*"));
+        socialRows = new android.widget.LinearLayout[]{binding.editSocialRow, binding.editSocial2Row, binding.editSocial3Row};
+        socialTypes = new android.widget.TextView[]{binding.editSocialType, binding.editSocial2Type, binding.editSocial3Type};
+        socialInputs = new TextInputLayout[]{binding.editSocialLayout, binding.editSocial2Layout, binding.editSocial3Layout};
+        for (int i = 0; i < sites.length; i++) {
+            int row = i;
+            showSite(row, sites[row]);
+            socialTypes[row].setOnClickListener(v -> chooseSite(row));
+        }
         binding.addSocial.setOnClickListener(v -> {
-            if (binding.editSocial2Layout.getVisibility() != android.view.View.VISIBLE) {
-                binding.editSocial2Layout.setVisibility(android.view.View.VISIBLE);
-                binding.editSocial2.requestFocus();
-            } else {
-                binding.editSocial3Layout.setVisibility(android.view.View.VISIBLE);
-                binding.addSocial.setVisibility(android.view.View.GONE);
-                binding.editSocial3.requestFocus();
-            }
+            int next = binding.editSocial2Row.getVisibility() != View.VISIBLE ? 1 : 2;
+            showSocialFields(true, next == 2);
+            socialInputs[next].getEditText().requestFocus();
         });
         binding.saveProfileButton.setOnClickListener(view -> save());
         if (state != null && state.getBoolean("loaded")) restoreForm(state);
@@ -74,8 +82,9 @@ public class EditProfileActivity extends AppCompatActivity {
         out.putString("residence", residenceCode);
         out.putString("currentPhoto", currentPhotoUrl);
         out.putString("selectedImage", selectedImage == null ? "" : selectedImage.toString());
-        out.putBoolean("social2", binding != null && binding.editSocial2Layout.getVisibility() == View.VISIBLE);
-        out.putBoolean("social3", binding != null && binding.editSocial3Layout.getVisibility() == View.VISIBLE);
+        out.putBoolean("social2", binding != null && binding.editSocial2Row.getVisibility() == View.VISIBLE);
+        out.putBoolean("social3", binding != null && binding.editSocial3Row.getVisibility() == View.VISIBLE);
+        for (int i = 0; i < sites.length; i++) out.putString("site" + i, sites[i].name());
     }
 
     private void restoreForm(Bundle state) {
@@ -87,6 +96,9 @@ public class EditProfileActivity extends AppCompatActivity {
         if (!image.isEmpty()) selectedImage = Uri.parse(image);
         showPhoto(selectedImage == null ? currentPhotoUrl : selectedImage);
         showSocialFields(state.getBoolean("social2"), state.getBoolean("social3"));
+        for (int i = 0; i < sites.length; i++) {
+            showSite(i, SocialLink.Site.valueOf(state.getString("site" + i, SocialLink.Site.INSTAGRAM.name())));
+        }
         loaded = true;
         setLoading(false);
     }
@@ -96,10 +108,37 @@ public class EditProfileActivity extends AppCompatActivity {
                 .error(R.drawable.ic_nav_profile).circleCrop().into(binding.editProfileImage);
     }
 
+    private String siteLabel(SocialLink.Site site) {
+        return site == SocialLink.Site.OTHER ? getString(R.string.profile_social_other) : site.label;
+    }
+
+    private void showSite(int row, SocialLink.Site site) {
+        boolean other = site == SocialLink.Site.OTHER;
+        sites[row] = site;
+        socialTypes[row].setText(siteLabel(site));
+        socialInputs[row].setError(null);
+        socialInputs[row].setHint(getString(other ? R.string.profile_social_url : R.string.profile_social_name));
+        socialInputs[row].setPrefixText(other ? null : "@");
+    }
+
+    private void showSocial(int row, String url) {
+        if (url.isEmpty()) return;
+        SocialLink link = SocialLink.parse(url);
+        showSite(row, link.site());
+        socialInputs[row].getEditText().setText(link.name());
+    }
+
+    private void chooseSite(int row) {
+        var all = SocialLink.Site.values();
+        String[] labels = new String[all.length];
+        for (int i = 0; i < all.length; i++) labels[i] = siteLabel(all[i]);
+        ChoiceDialog.show(this, R.string.profile_social_type, labels, sites[row].ordinal(), which -> showSite(row, all[which]));
+    }
+
     private void showSocialFields(boolean second, boolean third) {
-        if (second) binding.editSocial2Layout.setVisibility(View.VISIBLE);
+        if (second) binding.editSocial2Row.setVisibility(View.VISIBLE);
         if (third) {
-            binding.editSocial3Layout.setVisibility(View.VISIBLE);
+            binding.editSocial3Row.setVisibility(View.VISIBLE);
             binding.addSocial.setVisibility(View.GONE);
         }
     }
@@ -111,9 +150,9 @@ public class EditProfileActivity extends AppCompatActivity {
                 if (isFinishing() || isDestroyed()) return;
                 currentPhotoUrl = profile.photoUrl;
                 binding.editHandle.setText(profile.accountId);
-                binding.editSocial.setText(profile.snsUrl);
-                binding.editSocial2.setText(profile.snsUrl2);
-                binding.editSocial3.setText(profile.snsUrl3);
+                showSocial(0, profile.snsUrl);
+                showSocial(1, profile.snsUrl2);
+                showSocial(2, profile.snsUrl3);
                 showSocialFields(!profile.snsUrl2.isEmpty(), !profile.snsUrl3.isEmpty());
                 storageRepository.rememberImage(currentPhotoUrl);
                 binding.editDisplayName.setText(profile.displayName);
@@ -139,7 +178,6 @@ public class EditProfileActivity extends AppCompatActivity {
         String handle = text(binding.editHandle).toLowerCase(Locale.ROOT);
         java.util.List<String> links = new java.util.ArrayList<>();
         binding.editHandleLayout.setError(null);
-        binding.editSocialLayout.setError(null);
         binding.editDisplayNameLayout.setError(null); binding.editBioLayout.setError(null);
         binding.editResidenceCountry.setError(null);
         if (name.length() > 30) { binding.editDisplayNameLayout.setError(getString(R.string.msg_name_limit)); return; }
@@ -149,13 +187,15 @@ public class EditProfileActivity extends AppCompatActivity {
             binding.editHandle.requestFocus();
             return;
         }
-        for (var field : new com.google.android.material.textfield.TextInputLayout[]{
-                binding.editSocialLayout, binding.editSocial2Layout, binding.editSocial3Layout}) {
+        for (int i = 0; i < sites.length; i++) {
+            TextInputLayout field = socialInputs[i];
             field.setError(null);
-            String link = text(field.getEditText());
-            if (link.isEmpty()) continue;
-            if (!UserRepository.validSocialLink(link) || links.contains(link)) {
-                field.setError(links.contains(link) ? getString(R.string.msg_duplicate) : getString(R.string.profile_social_hint));
+            String input = text(field.getEditText());
+            if (input.isEmpty()) continue;
+            String link = SocialLink.url(sites[i], input);
+            if (link == null || links.contains(link)) {
+                field.setError(getString(link != null ? R.string.msg_duplicate : sites[i] == SocialLink.Site.OTHER
+                        ? R.string.profile_social_hint : R.string.profile_social_name_error));
                 field.getEditText().requestFocus();
                 return;
             }
@@ -216,9 +256,8 @@ public class EditProfileActivity extends AppCompatActivity {
         binding.editHandle.setEnabled(!loading);
         binding.editBio.setEnabled(!loading);
         binding.editResidenceCountry.setEnabled(!loading);
-        binding.editSocial.setEnabled(!loading);
-        binding.editSocial2.setEnabled(!loading);
-        binding.editSocial3.setEnabled(!loading);
+        for (var type : socialTypes) type.setEnabled(!loading);
+        for (var input : socialInputs) input.getEditText().setEnabled(!loading);
         binding.addSocial.setEnabled(!loading);
         binding.saveProfileButton.setEnabled(!loading); binding.chooseProfileImageButton.setEnabled(!loading);
     }

@@ -236,6 +236,7 @@ public final class MadeItFragment extends Fragment {
             int stars = rating == null ? 0 : rating.intValue();
             new PostTranslation(translationBar).add(row.reviewBody).start();
             if (byAuthor && found) new PostTranslation(translationBar).add(row.reviewLabel).start();
+            row.reviewStars.setVisibility(stars == 0 ? View.GONE : View.VISIBLE);
             row.reviewStars.setRating(stars);
             row.reviewStars.setContentDescription(getString(R.string.made_it_rating_desc, stars));
             String url = StorageRepository.displayUrl(report.getString("imageUrl"));

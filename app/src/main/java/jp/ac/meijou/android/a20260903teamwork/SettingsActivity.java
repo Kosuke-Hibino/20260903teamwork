@@ -75,13 +75,15 @@ public final class SettingsActivity extends AppCompatActivity {
     }
 
     static void showPrivacy(Activity activity) {
-        info(activity, R.string.settings_privacy, activity.getString(R.string.settings_privacy_info)
-                + "\n\n" + activity.getString(R.string.settings_privacy_detail));
+        info(activity, R.string.settings_privacy, activity.getString(R.string.settings_privacy_info));
     }
 
     private static void info(Activity activity, int title, String body) {
-        new MaterialAlertDialogBuilder(activity).setTitle(title).setMessage(body)
-                .setPositiveButton(android.R.string.ok, null).show();
+        var text = new android.text.SpannableString(body);
+        android.text.util.Linkify.addLinks(text, android.text.util.Linkify.WEB_URLS);
+        android.widget.TextView message = new MaterialAlertDialogBuilder(activity).setTitle(title).setMessage(text)
+                .setPositiveButton(android.R.string.ok, null).show().findViewById(android.R.id.message);
+        if (message != null) message.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
     }
 
     private void resetPassword(String email) {

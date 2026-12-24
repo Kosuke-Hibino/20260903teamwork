@@ -104,17 +104,7 @@ public class CreatePostActivity extends AppCompatActivity {
         String[] labels = new String[values.size()];
         labels[0] = getString(R.string.not_set);
         for (int i = 1; i < labels.length; i++) labels[i] = label.apply(this, values.get(i));
-        var dialogs = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this);
-        dialogs.setTitle(title)
-                .setSingleChoiceItems(labels, values.indexOf(current), (dialog, which) -> {
-                    chosen.accept(values.get(which));
-                    dialog.dismiss();
-                }).show();
-        // Without elevation the plain surface color stays, as on the filter sheet.
-        if (dialogs.getBackground() instanceof com.google.android.material.shape.MaterialShapeDrawable shape) {
-            shape.setFillColor(android.content.res.ColorStateList.valueOf(getColor(R.color.foodlink_surface)));
-            shape.setElevation(0);
-        }
+        ChoiceDialog.show(this, title, labels, values.indexOf(current), which -> chosen.accept(values.get(which)));
     }
 
     private void showTags() {
