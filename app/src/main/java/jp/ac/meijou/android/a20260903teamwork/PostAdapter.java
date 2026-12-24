@@ -310,7 +310,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
                     .placeholder(R.drawable.ic_nav_profile).error(R.drawable.ic_nav_profile).into(search.searchAvatar);
         }
 
-        void showRating() {
+        void showCookingTags() {
             String timeStr = LanguageUtils.formatCookingTime(itemView.getContext(), post.cookingTime);
             String diffStr = LanguageUtils.formatDifficulty(itemView.getContext(), post.difficulty);
             StringBuilder tagBuilder = new StringBuilder();
@@ -320,31 +320,33 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
                 tagBuilder.append(diffStr);
             }
 
-            var rating = ratings.get(post.id);
-            if (rating == null) {
-                loadRating(post);
-            }
-            String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
-
-            StringBuilder fullText = new StringBuilder(tagBuilder);
-            if (label != null && !label.isEmpty()) {
-                if (fullText.length() > 0) fullText.append("  |  ");
-                fullText.append(label);
-            }
-
-            if (fullText.length() > 0) {
-                b.postRating.setVisibility(View.VISIBLE);
-                b.postRating.setText(fullText.toString());
-                b.postRating.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.foodlink_warm_gray));
+            if (tagBuilder.length() > 0) {
+                b.postCookingTags.setVisibility(View.VISIBLE);
+                b.postCookingTags.setText(tagBuilder.toString());
                 if (search != null) {
-                    search.postRating.setVisibility(View.VISIBLE);
-                    search.postRating.setText(fullText.toString());
-                    search.postRating.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.foodlink_warm_gray));
+                    search.postCookingTags.setVisibility(View.VISIBLE);
+                    search.postCookingTags.setText(tagBuilder.toString());
                 }
             } else {
-                b.postRating.setVisibility(search == null ? View.INVISIBLE : View.GONE);
-                if (search != null) search.postRating.setVisibility(View.GONE);
+                b.postCookingTags.setVisibility(View.GONE);
+                if (search != null) search.postCookingTags.setVisibility(View.GONE);
             }
+        }
+
+        void showRating() {
+            var rating = ratings.get(post.id);
+            String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
+            b.postRating.setVisibility(label != null ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
+            if (search != null) search.postRating.setVisibility(label != null ? View.VISIBLE : View.GONE);
+            if (label == null) {
+                loadRating(post);
+                return;
+            }
+            android.text.SpannableString line = new android.text.SpannableString(label);
+            if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
+                    ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
+            b.postRating.setText(line);
+            if (search != null) search.postRating.setText(line);
         }
 
         void showLike() {
@@ -382,6 +384,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
             b.postCountry.setText(value.countryCodes.isEmpty() ? "" : CountryNames.join(value.countryCodes, itemView.getResources().getConfiguration().getLocales().get(0)));
             showFavorite();
             showLike();
+            showCookingTags();
             showRating();
             var photo = Glide.with(b.postImage).load(value.imageUrl).placeholder(R.drawable.ic_food_placeholder)
                     .error(R.drawable.ic_food_placeholder);
