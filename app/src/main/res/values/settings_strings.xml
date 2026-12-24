@@ -27,6 +27,9 @@
     <string name="ui_name">料理名（必須）</string>
     <string name="ui_origin">料理の国・地域（任意）</string>
     <string name="ui_intro">料理の紹介（任意）</string>
+    <string name="cooking_time_optional">調理時間（任意）</string>
+    <string name="difficulty_optional">難易度（任意）</string>
+    <string name="not_set">指定なし</string>
     <string name="ui_serves">何人分（必須）</string>
     <string name="ui_ingredients">材料（必須）</string>
     <string name="ui_ingredient_note">材料名と分量を入力してください</string>

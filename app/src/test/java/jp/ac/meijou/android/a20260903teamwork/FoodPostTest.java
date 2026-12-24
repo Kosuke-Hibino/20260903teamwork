@@ -24,8 +24,8 @@ public class FoodPostTest {
         assertEquals(List.of(), fields.get("countryCodes"));
         assertEquals("", fields.get("story"));
         assertEquals("", fields.get("tips"));
-        assertFalse(fields.containsKey("difficulty"));
-        assertFalse(fields.containsKey("cookingMinutes"));
+        assertEquals("", fields.get("cookingTime"));
+        assertEquals("", fields.get("difficulty"));
         assertEquals(false, fields.get("hasRecipe"));
         assertEquals(List.of(), fields.get("steps"));
         assertEquals(List.of(), fields.get("ingredients"));
@@ -35,6 +35,8 @@ public class FoodPostTest {
         FoodPost post = basicPost();
         post.countryCode = "IT";
         post.tips = "生のトマトの代わりに缶詰でも作れます。";
+        post.cookingTime = "30分";
+        post.difficulty = "簡単 ★☆☆";
         Ingredient tomato = new Ingredient("トマト", "2個");
         RecipeStep step = new RecipeStep(1, "トマトを煮ます。");
         step.imageUrl = "step_1.jpg";
@@ -46,6 +48,8 @@ public class FoodPostTest {
         assertEquals(List.of(tomato.toMap()), fields.get("ingredients"));
         assertEquals(List.of(step.toMap()), fields.get("steps"));
         assertEquals(post.tips, fields.get("tips"));
+        assertEquals("30分", fields.get("cookingTime"));
+        assertEquals("簡単 ★☆☆", fields.get("difficulty"));
         assertTrue(fields.containsKey("updatedAt"));
         for (String key : List.of("authorId", "createdAt", "status", "visibility", "schemaVersion")) {
             assertFalse(key, fields.containsKey(key));

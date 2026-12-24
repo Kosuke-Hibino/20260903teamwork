@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Set;
 
 import jp.ac.meijou.android.a20260903teamwork.data.FavoriteRepository;
+import jp.ac.meijou.android.a20260903teamwork.data.LikeRepository;
 import jp.ac.meijou.android.a20260903teamwork.data.UserRepository;
 import jp.ac.meijou.android.a20260903teamwork.databinding.ItemFoodPostBinding;
 import jp.ac.meijou.android.a20260903teamwork.databinding.ItemSearchPostBinding;
@@ -45,6 +46,10 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
     private final Map<String, Boolean> saved = new HashMap<>();
     private final Set<String> reading = new HashSet<>();
     private final Set<String> writing = new HashSet<>();
+    private final LikeRepository likes = new LikeRepository();
+    private final Map<String, Boolean> liked = new HashMap<>();
+    private final Set<String> readingLikes = new HashSet<>();
+    private final Set<String> writingLikes = new HashSet<>();
     final DishRatings dishRatings = new DishRatings();
     private final Map<String, DishOrder.Rating> ratings = new HashMap<>();
     private final Set<String> pendingRatings = new HashSet<>();
@@ -88,6 +93,8 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
         generation++;
         reading.clear();
         saved.clear();
+        readingLikes.clear();
+        liked.clear();
         notifyItemRangeChanged(0, posts.size(), "favorite");
     }
 
@@ -97,6 +104,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
         pendingRatings.clear();
         generation++;
         reading.clear();
+        readingLikes.clear();
     }
 
     private void loadRating(FoodPostSummary post) {
@@ -159,10 +167,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
     private void toggle(FoodPostSummary post, View button) {
         Context context = button.getContext();
         if (uid == null) {
-            while (context instanceof ContextWrapper && !(context instanceof Activity)) {
-                context = ((ContextWrapper) context).getBaseContext();
-            }
-            if (context instanceof Activity) GuestGate.openLogin((Activity) context);
+            openLogin(context);
             return;
         }
         String id = post.id;
@@ -188,6 +193,66 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
         });
     }
 
+    private void openLogin(Context context) {
+        while (context instanceof ContextWrapper && !(context instanceof Activity)) {
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        if (context instanceof Activity) GuestGate.openLogin((Activity) context);
+    }
+
+    private void likeChanged(String id) {
+        for (int i = 0; i < posts.size(); i++) {
+            if (posts.get(i).id.equals(id)) notifyItemChanged(i, "like");
+        }
+    }
+
+    private void loadLike(FoodPostSummary post) {
+        String id = post.id;
+        if (uid == null || uid.equals(post.authorId) || liked.containsKey(id)
+                || writingLikes.contains(id) || !readingLikes.add(id)) return;
+        int request = generation;
+        likes.isLiked(uid, id, new FavoriteRepository.StatusCallback() {
+            public void onLoaded(boolean value) {
+                if (request != generation) return;
+                readingLikes.remove(id);
+                liked.put(id, value);
+                likeChanged(id);
+            }
+            public void onFailure() {
+                if (request == generation) readingLikes.remove(id);
+            }
+        });
+    }
+
+    private void toggleLike(FoodPostSummary post, View button) {
+        Context context = button.getContext(), app = context.getApplicationContext();
+        String id = post.id;
+        if (uid == null) {
+            openLogin(context);
+            return;
+        }
+        if (uid.equals(post.authorId)) {
+            Toast.makeText(app, R.string.like_own_dish, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!liked.containsKey(id)) {
+            loadLike(post);
+            Toast.makeText(app, R.string.like_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (!writingLikes.add(id)) return;
+        boolean next = !liked.get(id);
+        button.setEnabled(false);
+        likes.setLiked(uid, id, next, ok -> {
+            writingLikes.remove(id);
+            if (ok) {
+                liked.put(id, next);
+                LikeRepository.remember(id, LikeRepository.count(id, post.likeCount) + (next ? 1 : -1));
+            } else Toast.makeText(app, R.string.like_failed, Toast.LENGTH_LONG).show();
+            likeChanged(id);
+        });
+    }
+
     @Override public int getItemCount() { return posts.size(); }
 
     @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
@@ -210,6 +275,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
         }
         if (payloads.contains("author")) holder.showAuthor();
         if (payloads.contains("favorite")) holder.showFavorite();
+        if (payloads.contains("like") || payloads.contains("favorite")) holder.showLike();
         if (payloads.contains("rating") || payloads.contains("favorite")) holder.showRating();
     }
 
@@ -233,6 +299,7 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
             }
             b.getRoot().setOnClickListener(v -> listener.onPostClick(post));
             b.postSaveButton.setOnClickListener(v -> toggle(post, v));
+            b.postLike.setOnClickListener(v -> toggleLike(post, v));
         }
 
         void showAuthor() {
@@ -244,33 +311,24 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
         }
 
         void showRating() {
-            String timeStr = LanguageUtils.formatCookingTime(itemView.getContext(), post.cookingTime);
-            String diffStr = LanguageUtils.formatDifficulty(itemView.getContext(), post.difficulty);
-            StringBuilder tagBuilder = new StringBuilder();
-            if (!timeStr.isEmpty()) tagBuilder.append(timeStr);
-            if (!diffStr.isEmpty()) {
-                if (tagBuilder.length() > 0) tagBuilder.append("  |  ");
-                tagBuilder.append(diffStr);
+            var rating = ratings.get(post.id);
+            String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
+            b.postRating.setVisibility(label != null ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
+            if (label == null) {
+                loadRating(post);
+                return;
             }
+            android.text.SpannableString line = new android.text.SpannableString(label);
+            if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
+                    ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
+            b.postRating.setText(line);
+        }
 
-            if (tagBuilder.length() > 0) {
-                b.postRating.setVisibility(View.VISIBLE);
-                b.postRating.setText(tagBuilder.toString());
-                b.postRating.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.foodlink_warm_gray));
-            } else {
-                var rating = ratings.get(post.id);
-                String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
-                b.postRating.setVisibility(label != null ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
-                if (label == null) {
-                    loadRating(post);
-                    return;
-                }
-                android.text.SpannableString line = new android.text.SpannableString(label);
-                if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
-                        ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
-                b.postRating.setText(line);
-                b.postRating.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.foodlink_warm_gray));
-            }
+        void showLike() {
+            b.postLike.setEnabled(!writingLikes.contains(post.id));
+            LikeView.show(b.postLike, Boolean.TRUE.equals(liked.get(post.id)),
+                    LikeRepository.count(post.id, post.likeCount));
+            loadLike(post);
         }
 
         void showFavorite() {
@@ -296,9 +354,14 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
                 loadAuthor(value.authorId);
             }
             translation.start();
-            b.postCountry.setVisibility(value.countryCodes.isEmpty() ? View.GONE : View.VISIBLE);
+            // The list card keeps the space so that the heart stays on the right.
+            b.postCountry.setVisibility(!value.countryCodes.isEmpty() ? View.VISIBLE : search == null ? View.GONE : View.INVISIBLE);
             b.postCountry.setText(value.countryCodes.isEmpty() ? "" : CountryNames.join(value.countryCodes, itemView.getResources().getConfiguration().getLocales().get(0)));
+            String tags = LanguageUtils.tags(itemView.getContext(), value.cookingTime, value.difficulty);
+            b.postTags.setText(tags);
+            b.postTags.setVisibility(!tags.isEmpty() ? View.VISIBLE : search == null ? View.INVISIBLE : View.GONE);
             showFavorite();
+            showLike();
             showRating();
             var photo = Glide.with(b.postImage).load(value.imageUrl).placeholder(R.drawable.ic_food_placeholder)
                     .error(R.drawable.ic_food_placeholder);

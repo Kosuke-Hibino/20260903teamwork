@@ -38,6 +38,8 @@ public class CreatePostActivity extends AppCompatActivity {
     private Uri coverUri;
     private View pendingStep;
     private String countryCode = "";
+    private String cookingTime = "";
+    private String difficulty = "";
     private FoodPost publishingPost;
     private String publishingPostId;
     private String editPostId = "";
@@ -74,6 +76,10 @@ public class CreatePostActivity extends AppCompatActivity {
         binding.photoCard.setOnClickListener(v -> coverPicker.launch("image/*"));
         binding.countrySelect.setOnClickListener(v -> countryPicker.launch(
                 CountryPickerActivity.intent(this, CountryPickerActivity.Mode.DISH, countryCode)));
+        binding.cookingTimeSelect.setOnClickListener(v -> choose(R.string.cooking_time_optional, R.array.cooking_time_array,
+                cookingTime, LanguageUtils::formatCookingTime, value -> { cookingTime = value; showTags(); }));
+        binding.difficultySelect.setOnClickListener(v -> choose(R.string.difficulty_optional, R.array.difficulty_array,
+                difficulty, LanguageUtils::formatDifficulty, value -> { difficulty = value; showTags(); }));
         binding.addIngredientButton.setOnClickListener(v -> addIngredient());
         binding.addStepButton.setOnClickListener(v -> addStep());
         binding.publishButton.setOnClickListener(v -> publish());
@@ -89,11 +95,40 @@ public class CreatePostActivity extends AppCompatActivity {
         }
     }
 
+    // The Japanese text of the choice is what gets saved; only the label follows the app language.
+    private void choose(int title, int array, String current,
+            java.util.function.BiFunction<android.content.Context, String, String> label,
+            java.util.function.Consumer<String> chosen) {
+        List<String> values = new ArrayList<>(List.of(""));
+        values.addAll(List.of(getResources().getStringArray(array)));
+        String[] labels = new String[values.size()];
+        labels[0] = getString(R.string.not_set);
+        for (int i = 1; i < labels.length; i++) labels[i] = label.apply(this, values.get(i));
+        var dialogs = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this);
+        dialogs.setTitle(title)
+                .setSingleChoiceItems(labels, values.indexOf(current), (dialog, which) -> {
+                    chosen.accept(values.get(which));
+                    dialog.dismiss();
+                }).show();
+        // Without elevation the plain surface color stays, as on the filter sheet.
+        if (dialogs.getBackground() instanceof com.google.android.material.shape.MaterialShapeDrawable shape) {
+            shape.setFillColor(android.content.res.ColorStateList.valueOf(getColor(R.color.foodlink_surface)));
+            shape.setElevation(0);
+        }
+    }
+
+    private void showTags() {
+        binding.cookingTimeSelect.setText(LanguageUtils.formatCookingTime(this, cookingTime));
+        binding.difficultySelect.setText(LanguageUtils.formatDifficulty(this, difficulty));
+    }
+
     // Repeated rows share view IDs, so their text is saved here instead of by the framework.
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putBoolean("editLoaded", editLoaded);
         out.putString("country", countryCode);
+        out.putString("cookingTime", cookingTime);
+        out.putString("difficulty", difficulty);
         out.putString("cover", coverUri == null ? "" : coverUri.toString());
         out.putString("existingCover", existingCoverUrl);
         out.putStringArrayList("originalImages", originalImages);
@@ -125,6 +160,9 @@ public class CreatePostActivity extends AppCompatActivity {
     private void restoreForm(Bundle state) {
         editLoaded = state.getBoolean("editLoaded");
         countryCode = state.getString("country", "");
+        cookingTime = state.getString("cookingTime", "");
+        difficulty = state.getString("difficulty", "");
+        showTags();
         CountryPickerActivity.display(binding.countrySelect, countryCode);
         existingCoverUrl = state.getString("existingCover", "");
         String cover = state.getString("cover", "");
@@ -251,6 +289,8 @@ public class CreatePostActivity extends AppCompatActivity {
         post.authorId = user.getUid(); post.title = title; post.countryCode = countryCode;
         post.servings = servings; post.story = text(binding.storyInput);
         post.tips = text(binding.tipsInput);
+        post.cookingTime = cookingTime;
+        post.difficulty = difficulty;
         post.localName = ""; post.pronunciation = ""; post.region = ""; post.category = "";
         if (!readRecipe(post)) return;
         if (post.story.length() > 2000 || post.steps.size() > 20 || post.ingredients.size() > 50) {
@@ -355,6 +395,9 @@ public class CreatePostActivity extends AppCompatActivity {
                 binding.servingsInput.setText(String.valueOf(post.servings));
                 countryCode = post.countryCodes.isEmpty() ? "" : post.countryCodes.get(0);
                 CountryPickerActivity.display(binding.countrySelect, countryCode);
+                cookingTime = post.cookingTime;
+                difficulty = post.difficulty;
+                showTags();
                 existingCoverUrl = post.imageUrl;
                 rememberOriginal(post.imageUrl);
                 for (RecipeStep step : post.steps) rememberOriginal(step.imageUrl);
