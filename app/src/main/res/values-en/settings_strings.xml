@@ -15,9 +15,6 @@
     <string name="settings_about">About FoodLink</string>
     <string name="settings_terms">Terms of use</string>
     <string name="settings_privacy">Privacy policy</string>
-    <string name="settings_terms_info">This is a class prototype. Full terms are pending. Only share photos and content you have permission to use. Do not post personal information about others.</string>
-    <string name="settings_privacy_info">Data use in this prototype (full policy pending)</string>
-    <string name="settings_privacy_detail">Firebase stores sign-in information, posts and photos. Profiles, recipes and reviews may be visible to guests. Automatic translation runs on your device and keeps original posts intact.</string>
     <string name="settings_logout_note">Sign out on this device? Your posts and saved dishes will remain.</string>
     <string name="translation_credit">Google Translate</string>
     <string name="nav_explore">Explore</string>
@@ -104,7 +101,13 @@
     <string name="profile_handle_hint">3–24 lowercase letters, digits or underscores</string>
     <string name="profile_handle_taken">Username already taken</string>
     <string name="profile_social_label">Social links (optional)</string>
-    <string name="profile_social_hint">Up to 3 public links starting with https://. Clear a field to remove the link.</string>
+    <string name="profile_social_type">Service</string>
+    <string name="profile_social_name">Username</string>
+    <string name="profile_social_url">URL</string>
+    <string name="profile_social_other">Other</string>
+    <string name="profile_social_help">Choose a service and enter the username of a public account (up to 3). Clear a field to remove the link.</string>
+    <string name="profile_social_name_error">Check the username. Spaces and / are not allowed.</string>
+    <string name="profile_social_hint">Enter a URL starting with https://.</string>
     <string name="profile_social_failed">Could not open link</string>
     <string name="profile_unfollow">Unfollow</string>
     <string name="profile_unfollow_question">Unfollow this user?</string>
@@ -202,8 +205,6 @@
     <string name="ui_delete_data">Your dishes, reviews, saved items, follows, profile and login details will be deleted. Reviews by other users will remain.</string>
     <string name="ui_delete_warning">This is irreversible. Deleted data cannot be recovered even if the process is interrupted.</string>
     <string name="ui_current_password">Current password</string>
-    <string name="ui_social_two">Social link 2</string>
-    <string name="ui_social_three">Social link 3</string>
     <string name="ui_add_social">＋ Add social link</string>
     <string name="ui_login_intro">View your posts and saved dishes.</string>
     <string name="ui_forgot">Forgot password?</string>

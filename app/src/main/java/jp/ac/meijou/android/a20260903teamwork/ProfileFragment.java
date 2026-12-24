@@ -211,7 +211,7 @@ public class ProfileFragment extends Fragment {
 
     private void bindSocial(android.widget.TextView view, String url) {
         view.setVisibility(url.isEmpty() ? View.GONE : View.VISIBLE);
-        view.setText(url);
+        view.setText(SocialLink.parse(url).label());
         view.setOnClickListener(v -> {
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));

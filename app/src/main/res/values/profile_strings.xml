@@ -7,7 +7,13 @@
     <string name="profile_handle_hint">半角英小文字・数字・_ で3〜24文字</string>
     <string name="profile_handle_taken">このIDはすでに使われています</string>
     <string name="profile_social_label">SNSのリンク（任意）</string>
-    <string name="profile_social_hint">https:// で始まる公開用URL（最大3件）。空欄で保存すると削除できます。</string>
+    <string name="profile_social_type">種類</string>
+    <string name="profile_social_name">ユーザー名</string>
+    <string name="profile_social_url">URL</string>
+    <string name="profile_social_other">その他</string>
+    <string name="profile_social_help">種類を選んで、公開しているアカウントのユーザー名を入力します（最大3件）。空欄で保存すると削除できます。</string>
+    <string name="profile_social_name_error">ユーザー名を確認してください。空白や / は使えません。</string>
+    <string name="profile_social_hint">https:// で始まるURLを入力してください。</string>
     <string name="profile_social_failed">リンクを開けませんでした</string>
     <string name="profile_follow">フォローする</string>
     <string name="profile_following">フォロー中</string>

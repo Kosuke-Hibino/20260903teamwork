@@ -15,9 +15,6 @@
     <string name="settings_about">FoodLink について</string>
     <string name="settings_terms">利用規約</string>
     <string name="settings_privacy">プライバシーポリシー</string>
-    <string name="settings_terms_info">授業用の試作版です。正式な利用規約は準備中です。投稿する際は、自分で撮影した写真や利用許可のある素材を使い、他の人の個人情報を載せないでください。</string>
-    <string name="settings_privacy_info">試作版のデータの扱いについて（正式なポリシーは準備中）</string>
-    <string name="settings_privacy_detail">ログイン情報や投稿、画像は Firebase に保存します。プロフィール、料理、レビューは未ログインの人にも表示されます。自動翻訳は端末上で処理し、投稿の原文は変更しません。</string>
     <string name="settings_logout_note">この端末からログアウトします。投稿や保存した料理は残ります。</string>
     <string name="translation_credit">Google 翻訳</string>
     <string name="ui_post_title_label">料理を投稿</string>
@@ -43,8 +40,6 @@
     <string name="ui_delete_data">公開した料理、あなたのレビュー・保存・フォロー関係、プロフィールとログイン情報を削除します。ほかの人が投稿したレビューは残ります。</string>
     <string name="ui_delete_warning">この操作は取り消せません。処理が途中で止まっても、削除済みのデータは元に戻りません。</string>
     <string name="ui_current_password">現在のパスワード</string>
-    <string name="ui_social_two">SNSリンク 2</string>
-    <string name="ui_social_three">SNSリンク 3</string>
     <string name="ui_add_social">＋ SNSリンクを追加</string>
     <string name="ui_login_intro">保存した料理や自分の投稿を確認できます。</string>
     <string name="ui_forgot">パスワードを忘れた方</string>
@@ -118,7 +113,7 @@
     <string name="delete_photo_error">投稿は削除されましたが画像の削除を確認できませんでした。</string>
     <string name="show_original">原文を表示</string>
     <string name="show_translation">翻訳を表示</string>
-    <string name="settings_theme">画面の明るさ</string>
-    <string name="theme_light">明るい</string>
-    <string name="theme_dark">暗い</string>
+    <string name="settings_theme">テーマ</string>
+    <string name="theme_light">ライト</string>
+    <string name="theme_dark">ダーク</string>
 </resources>
