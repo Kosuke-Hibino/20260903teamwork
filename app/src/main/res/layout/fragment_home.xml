@@ -97,6 +97,10 @@
                 android:orientation="horizontal" android:paddingHorizontal="14dp">
                 <com.google.android.material.chip.Chip android:id="@+id/country" style="@style/Widget.FoodLink.SearchChip"
                     android:checkable="false" app:closeIconVisible="true"/>
+                <com.google.android.material.chip.Chip android:id="@+id/time" style="@style/Widget.FoodLink.SearchChip"
+                    android:checkable="false" app:closeIconVisible="true"/>
+                <com.google.android.material.chip.Chip android:id="@+id/difficulty" style="@style/Widget.FoodLink.SearchChip"
+                    android:checkable="false" app:closeIconVisible="true"/>
                 <com.google.android.material.chip.Chip android:id="@+id/sort_order" style="@style/Widget.FoodLink.SearchChip"
                     android:checkable="false" app:closeIconVisible="true"/>
             </LinearLayout>

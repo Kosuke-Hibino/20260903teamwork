@@ -292,6 +292,14 @@
     <string name="like_off">Like, %1$d in total</string>
     <string name="like_own_dish">You can’t like your own dish.</string>
     <string name="like_failed">Couldn’t update your like. Check your connection and try again.</string>
+    <string name="cooking_time">Cooking time</string>
+    <string name="difficulty">Difficulty</string>
+    <string name="time_within">≤ %1$d min</string>
+    <string name="difficulty_easy">Easy</string>
+    <string name="difficulty_medium">Medium</string>
+    <string name="difficulty_hard">Hard</string>
+    <string name="filter_separator">", "</string>
+    <string name="gacha_no_match">No dishes match your filters.</string>
     <string name="filter_title">Filter and sort</string>
     <string name="filter_reset">Reset</string>
     <string name="filter_apply">Show dishes</string>
