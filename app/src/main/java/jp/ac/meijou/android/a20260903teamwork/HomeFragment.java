@@ -63,6 +63,7 @@ public class HomeFragment extends Fragment {
     private DocumentSnapshot dishCursor, personCursor;
     private boolean usersMode, busy, failed, moreDishes;
     private String country = "";
+    private DishFilter tags = DishFilter.NONE;
     private String searchText = "";
     private long revision = -1;
     private int generation;
@@ -79,7 +80,7 @@ public class HomeFragment extends Fragment {
             CountryPickerActivity.register(this, code -> {
                 if (binding == null) return;
                 if (filter != null) showSheetCountry(code);
-                else applyFilter(code, order);
+                else applyFilter(code, tags, order);
             });
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
@@ -139,12 +140,19 @@ public class HomeFragment extends Fragment {
         });
         binding.filterButton.setOnClickListener(v -> openFilter());
         binding.country.setOnClickListener(v -> openFilter());
+        binding.time.setOnClickListener(v -> openFilter());
+        binding.difficulty.setOnClickListener(v -> openFilter());
         binding.sortOrder.setOnClickListener(v -> openFilter());
-        binding.country.setOnCloseIconClickListener(v -> applyFilter("", order));
-        binding.sortOrder.setOnCloseIconClickListener(v -> applyFilter(country, DishOrder.NEWEST));
+        binding.country.setOnCloseIconClickListener(v -> applyFilter("", tags, order));
+        binding.time.setOnCloseIconClickListener(v -> applyFilter(country, new DishFilter(0, tags.levels), order));
+        binding.difficulty.setOnCloseIconClickListener(v ->
+                applyFilter(country, new DishFilter(tags.minutes, java.util.Set.of()), order));
+        binding.sortOrder.setOnCloseIconClickListener(v -> applyFilter(country, tags, DishOrder.NEWEST));
         if (state != null) {
             searchText = state.getString("query", "");
             country = state.getString("country", "");
+            List<Integer> levels = state.getIntegerArrayList("levels");
+            tags = new DishFilter(state.getInt("minutes"), levels == null ? java.util.Set.of() : new java.util.HashSet<>(levels));
             appliedQuery = state.getString("appliedQuery", "");
             usersMode = !appliedQuery.isEmpty() && state.getBoolean("users");
             editing = state.getBoolean("editing");
@@ -333,7 +341,7 @@ public class HomeFragment extends Fragment {
         boolean id = SearchCriteria.isAccountQuery(term);
         addSuggestion(term, getString(R.string.search_for, term), id);
         if (!id) {
-            for (String candidate : SearchCriteria.suggestions(term, loaded)) {
+            for (String candidate : SearchCriteria.suggestions(term, tags.apply(loaded))) {
                 addSuggestion(candidate, candidate, false);
             }
         }
@@ -463,6 +471,13 @@ public class HomeFragment extends Fragment {
                 : CountryNames.name(code, getResources().getConfiguration().getLocales().get(0));
     }
 
+    private String difficultyLabel() {
+        List<String> names = new ArrayList<>();
+        for (int level : tags.levels) names.add(getString(level == 1 ? R.string.difficulty_easy
+                : level == 2 ? R.string.difficulty_medium : R.string.difficulty_hard));
+        return String.join(getString(R.string.filter_separator), names);
+    }
+
     // Choices in the sheet take effect together when the apply button is pressed.
     private void openFilter() {
         if (filterSheet != null) return;
@@ -471,15 +486,24 @@ public class HomeFragment extends Fragment {
         filterSheet = new com.google.android.material.bottomsheet.BottomSheetDialog(requireContext());
         filter.sheetCountry.setOnClickListener(v -> countryPicker.launch(CountryPickerActivity.intent(
                 requireContext(), CountryPickerActivity.Mode.FILTER, sheetCountry)));
-        filter.reset.setOnClickListener(v -> showSheetChoices("", DishOrder.NEWEST));
+        filter.reset.setOnClickListener(v -> showSheetChoices("", DishFilter.NONE, DishOrder.NEWEST));
         filter.apply.setOnClickListener(v -> {
             int id = filter.options.getCheckedRadioButtonId();
             DishOrder next = id == R.id.highest ? DishOrder.HIGHEST : id == R.id.most ? DishOrder.MOST
                     : id == R.id.liked ? DishOrder.LIKED : DishOrder.NEWEST;
+            int time = filter.times.getCheckedChipId();
+            int minutes = time == R.id.within_15 ? 15 : time == R.id.within_30 ? 30 : time == R.id.within_45 ? 45 : 0;
+            java.util.Set<Integer> levels = new java.util.HashSet<>();
+            if (filter.easy.isChecked()) levels.add(1);
+            if (filter.medium.isChecked()) levels.add(2);
+            if (filter.hard.isChecked()) levels.add(3);
             filterSheet.dismiss();
-            applyFilter(sheetCountry, next);
+            applyFilter(sheetCountry, new DishFilter(minutes, levels), next);
         });
-        showSheetChoices(country, order);
+        filter.within15.setText(getString(R.string.time_within, 15));
+        filter.within30.setText(getString(R.string.time_within, 30));
+        filter.within45.setText(getString(R.string.time_within, 45));
+        showSheetChoices(country, tags, order);
         filterSheet.setContentView(filter.getRoot());
         View sheet = (View) filter.getRoot().getParent();
         sheet.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
@@ -497,8 +521,14 @@ public class HomeFragment extends Fragment {
         filterSheet.show();
     }
 
-    private void showSheetChoices(String code, DishOrder choice) {
+    private void showSheetChoices(String code, DishFilter chosen, DishOrder choice) {
         showSheetCountry(code);
+        filter.within15.setChecked(chosen.minutes == 15);
+        filter.within30.setChecked(chosen.minutes == 30);
+        filter.within45.setChecked(chosen.minutes == 45);
+        filter.easy.setChecked(chosen.levels.contains(1));
+        filter.medium.setChecked(chosen.levels.contains(2));
+        filter.hard.setChecked(chosen.levels.contains(3));
         filter.options.check(switch (choice) {
             case NEWEST -> R.id.newest;
             case HIGHEST -> R.id.highest;
@@ -512,10 +542,11 @@ public class HomeFragment extends Fragment {
         filter.sheetCountry.setText(countryLabel(code));
     }
 
-    private void applyFilter(String nextCountry, DishOrder nextOrder) {
+    private void applyFilter(String nextCountry, DishFilter nextTags, DishOrder nextOrder) {
         boolean countryChanged = !country.equals(nextCountry);
-        if (!countryChanged && order == nextOrder) return;
+        if (!countryChanged && tags.equals(nextTags) && order == nextOrder) return;
         country = nextCountry;
+        tags = nextTags;
         order = nextOrder;
         showFilters();
         if (countryChanged || failed || dishCursor == null && busy) reload();
@@ -528,7 +559,7 @@ public class HomeFragment extends Fragment {
 
     /** Shows only the choices that differ from the default, each with a button to remove it. */
     private void showFilters() {
-        boolean active = !country.isEmpty() || order != DishOrder.NEWEST;
+        boolean active = !country.isEmpty() || !tags.isEmpty() || order != DishOrder.NEWEST;
         boolean dishesShown = !editing && !usersMode;
         binding.filterButton.setVisibility(dishesShown ? View.VISIBLE : View.GONE);
         binding.searchEnd.setVisibility(dishesShown ? View.GONE : View.VISIBLE);
@@ -538,6 +569,13 @@ public class HomeFragment extends Fragment {
         binding.country.setVisibility(country.isEmpty() ? View.GONE : View.VISIBLE);
         binding.country.setText(countryLabel(country));
         binding.country.setCloseIconContentDescription(getString(R.string.filter_remove, countryLabel(country)));
+        String time = getString(R.string.time_within, tags.minutes);
+        binding.time.setVisibility(tags.minutes == 0 ? View.GONE : View.VISIBLE);
+        binding.time.setText(time);
+        binding.time.setCloseIconContentDescription(getString(R.string.filter_remove, time));
+        binding.difficulty.setVisibility(tags.levels.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.difficulty.setText(difficultyLabel());
+        binding.difficulty.setCloseIconContentDescription(getString(R.string.filter_remove, difficultyLabel()));
         binding.sortOrder.setVisibility(order == DishOrder.NEWEST ? View.GONE : View.VISIBLE);
         binding.sortOrder.setText(orderLabel());
         binding.sortOrder.setCloseIconContentDescription(getString(R.string.filter_remove, orderLabel()));
@@ -645,10 +683,10 @@ public class HomeFragment extends Fragment {
     }
 
     private void openGacha() {
-        FoodPostSummary dish = DishGacha.pick(gachaDishes, lastGacha, new java.util.Random());
+        FoodPostSummary dish = DishGacha.pick(tags.apply(gachaDishes), lastGacha, new java.util.Random());
         if (dish == null) {
             binding.gachaButton.setEnabled(true);
-            Toast.makeText(requireContext(), R.string.gacha_empty, Toast.LENGTH_LONG).show();
+            Toast.makeText(requireContext(), tags.isEmpty() ? R.string.gacha_empty : R.string.gacha_no_match, Toast.LENGTH_LONG).show();
             return;
         }
         lastGacha = dish.id;
@@ -731,12 +769,13 @@ public class HomeFragment extends Fragment {
         if (filtered) translations.request(loaded);
         SearchCriteria criteria = new SearchCriteria(searchText, true);
         List<FoodPostSummary> results = new ArrayList<>();
-        for (FoodPostSummary post : loaded) if (criteria.matches(post)) results.add(post);
+        for (FoodPostSummary post : tags.apply(loaded)) if (criteria.matches(post)) results.add(post);
+        // Filtering and sorting happen here, so they need every dish and not just the first pages.
+        if (moreDishes && (order != DishOrder.NEWEST || !tags.isEmpty())) {
+            loadPosts();
+            return;
+        }
         if (order != DishOrder.NEWEST) {
-            if (moreDishes) {
-                loadPosts();
-                return;
-            }
             List<FoodPostSummary> missing = new ArrayList<>();
             for (FoodPostSummary post : results) {
                 post.likeCount = LikeRepository.count(post.id, post.likeCount);
@@ -786,6 +825,8 @@ public class HomeFragment extends Fragment {
         out.putBoolean("editing", editing);
         out.putString("query", searchText);
         out.putString("country", country);
+        out.putInt("minutes", tags.minutes);
+        out.putIntegerArrayList("levels", new ArrayList<>(tags.levels));
         out.putBoolean("users", usersMode);
     }
 

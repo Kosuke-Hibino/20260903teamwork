@@ -46,6 +46,14 @@
     <string name="gacha">料理ガチャ</string>
     <string name="gacha_failed">料理を読み込めませんでした。通信を確認して、もう一度お試しください。</string>
     <string name="gacha_empty">選べる料理がまだありません。</string>
+    <string name="cooking_time">調理時間</string>
+    <string name="difficulty">難易度</string>
+    <string name="time_within">%1$d分以内</string>
+    <string name="difficulty_easy">簡単</string>
+    <string name="difficulty_medium">普通</string>
+    <string name="difficulty_hard">本格的</string>
+    <string name="filter_separator">・</string>
+    <string name="gacha_no_match">条件に合う料理がありません。</string>
     <string name="filter_title">絞り込み・並び替え</string>
     <string name="filter_reset">リセット</string>
     <string name="filter_apply">この条件で見る</string>
