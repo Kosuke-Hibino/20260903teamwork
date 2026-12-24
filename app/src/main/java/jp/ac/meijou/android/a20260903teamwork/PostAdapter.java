@@ -320,29 +320,30 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
                 tagBuilder.append(diffStr);
             }
 
-            if (tagBuilder.length() > 0) {
+            var rating = ratings.get(post.id);
+            if (rating == null) {
+                loadRating(post);
+            }
+            String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
+
+            StringBuilder fullText = new StringBuilder(tagBuilder);
+            if (label != null && !label.isEmpty()) {
+                if (fullText.length() > 0) fullText.append("  |  ");
+                fullText.append(label);
+            }
+
+            if (fullText.length() > 0) {
                 b.postRating.setVisibility(View.VISIBLE);
-                b.postRating.setText(tagBuilder.toString());
+                b.postRating.setText(fullText.toString());
                 b.postRating.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.foodlink_warm_gray));
                 if (search != null) {
                     search.postRating.setVisibility(View.VISIBLE);
-                    search.postRating.setText(tagBuilder.toString());
+                    search.postRating.setText(fullText.toString());
                     search.postRating.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.foodlink_warm_gray));
                 }
             } else {
-                var rating = ratings.get(post.id);
-                String label = rating == null ? null : rating.label(itemView.getResources().getConfiguration().getLocales().get(0));
-                b.postRating.setVisibility(label != null ? View.VISIBLE : (search == null ? View.INVISIBLE : View.GONE));
-                if (search != null) search.postRating.setVisibility(label != null ? View.VISIBLE : View.GONE);
-                if (label == null) {
-                    loadRating(post);
-                    return;
-                }
-                android.text.SpannableString line = new android.text.SpannableString(label);
-                if (label.startsWith("★")) line.setSpan(new android.text.style.ForegroundColorSpan(
-                        ContextCompat.getColor(itemView.getContext(), R.color.foodlink_saffron)), 0, 1, 0);
-                b.postRating.setText(line);
-                if (search != null) search.postRating.setText(line);
+                b.postRating.setVisibility(search == null ? View.INVISIBLE : View.GONE);
+                if (search != null) search.postRating.setVisibility(View.GONE);
             }
         }
 
