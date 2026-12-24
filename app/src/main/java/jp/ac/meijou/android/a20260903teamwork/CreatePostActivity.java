@@ -39,6 +39,8 @@ public class CreatePostActivity extends AppCompatActivity {
     private Uri coverUri;
     private View pendingStep;
     private String countryCode = "";
+    private String cookingTime = "";
+    private String difficulty = "";
     private FoodPost publishingPost;
     private String publishingPostId;
     private String editPostId = "";
@@ -76,6 +78,10 @@ public class CreatePostActivity extends AppCompatActivity {
         binding.photoCard.setOnClickListener(v -> coverPicker.launch("image/*"));
         binding.countrySelect.setOnClickListener(v -> countryPicker.launch(
                 CountryPickerActivity.intent(this, CountryPickerActivity.Mode.DISH, countryCode)));
+        binding.cookingTimeSelect.setOnClickListener(v -> choose(R.string.cooking_time_optional, R.array.cooking_time_array,
+                cookingTime, LanguageUtils::formatCookingTime, value -> { cookingTime = value; showTags(); }));
+        binding.difficultySelect.setOnClickListener(v -> choose(R.string.difficulty_optional, R.array.difficulty_array,
+                difficulty, LanguageUtils::formatDifficulty, value -> { difficulty = value; showTags(); }));
         binding.addIngredientButton.setOnClickListener(v -> addIngredient());
         binding.addStepButton.setOnClickListener(v -> addStep());
         binding.publishButton.setOnClickListener(v -> publish());
@@ -108,6 +114,8 @@ public class CreatePostActivity extends AppCompatActivity {
         super.onSaveInstanceState(out);
         out.putBoolean("editLoaded", editLoaded);
         out.putString("country", countryCode);
+        out.putString("cookingTime", cookingTime);
+        out.putString("difficulty", difficulty);
         out.putString("cover", coverUri == null ? "" : coverUri.toString());
         out.putString("existingCover", existingCoverUrl);
         out.putStringArrayList("originalImages", originalImages);
@@ -139,6 +147,9 @@ public class CreatePostActivity extends AppCompatActivity {
     private void restoreForm(Bundle state) {
         editLoaded = state.getBoolean("editLoaded");
         countryCode = state.getString("country", "");
+        cookingTime = state.getString("cookingTime", "");
+        difficulty = state.getString("difficulty", "");
+        showTags();
         CountryPickerActivity.display(binding.countrySelect, countryCode);
         existingCoverUrl = state.getString("existingCover", "");
         String cover = state.getString("cover", "");
@@ -395,6 +406,9 @@ public class CreatePostActivity extends AppCompatActivity {
 
                 countryCode = post.countryCodes.isEmpty() ? "" : post.countryCodes.get(0);
                 CountryPickerActivity.display(binding.countrySelect, countryCode);
+                cookingTime = post.cookingTime;
+                difficulty = post.difficulty;
+                showTags();
                 existingCoverUrl = post.imageUrl;
                 rememberOriginal(post.imageUrl);
                 for (RecipeStep step : post.steps) rememberOriginal(step.imageUrl);

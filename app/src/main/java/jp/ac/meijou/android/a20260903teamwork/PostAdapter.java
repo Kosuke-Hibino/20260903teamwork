@@ -382,6 +382,9 @@ public class PostAdapter extends RecyclerView.Adapter<PostAdapter.Holder> {
             // The list card keeps the space so that the heart stays on the right.
             b.postCountry.setVisibility(!value.countryCodes.isEmpty() ? View.VISIBLE : search == null ? View.GONE : View.INVISIBLE);
             b.postCountry.setText(value.countryCodes.isEmpty() ? "" : CountryNames.join(value.countryCodes, itemView.getResources().getConfiguration().getLocales().get(0)));
+            String tags = LanguageUtils.tags(itemView.getContext(), value.cookingTime, value.difficulty);
+            b.postTags.setText(tags);
+            b.postTags.setVisibility(!tags.isEmpty() ? View.VISIBLE : search == null ? View.INVISIBLE : View.GONE);
             showFavorite();
             showLike();
             showCookingTags();
