@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="explore_title">さがす</string>
     <string name="explore_dishes">料理</string>
     <string name="explore_people">ユーザー</string>
     <string name="explore_search">検索</string>
@@ -10,7 +9,6 @@
     <string name="explore_clear_history">すべて消去</string>
     <string name="explore_food_hint">料理・食材・国で検索</string>
     <string name="explore_input_hint">料理・食材・国・ユーザーを検索</string>
-    <string name="explore_user_hint">名前・アカウントIDで検索</string>
     <string name="explore_user_empty">一致する公開プロフィールがありません。</string>
     <string name="explore_user_search_failed">ユーザーを検索できませんでした。接続と検索権限を確認してください。</string>
     <string name="explore_guest_error">読み込めませんでした。通信状態をご確認ください。\nゲスト閲覧がまだ有効になっていない場合は、ログインしてお試しください。</string>
@@ -20,7 +18,6 @@
     <string name="explore_no_matches">%1$d件までに一致なし。続きも検索できます。</string>
     <string name="explore_country">国・地域</string>
     <string name="explore_all_countries">すべての国・地域</string>
-    <string name="explore_recipe">レシピあり</string>
     <style name="Widget.FoodLink.SearchChip" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/explore_chip_bg</item>
         <item name="chipStrokeWidth">0dp</item>

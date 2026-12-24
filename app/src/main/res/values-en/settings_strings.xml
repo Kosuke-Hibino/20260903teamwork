@@ -45,12 +45,10 @@
     <string name="explore_clear_history">Clear all</string>
     <string name="explore_food_hint">Dish, ingredient or country</string>
     <string name="explore_input_hint">Dish, ingredient, country or user</string>
-    <string name="explore_user_hint">Name or username</string>
     <string name="explore_user_empty">No matching public profiles.</string>
     <string name="explore_next">Show more</string>
     <string name="explore_country">Country</string>
     <string name="explore_all_countries">All countries</string>
-    <string name="explore_recipe">With recipe</string>
     <string name="explore_history_empty">No recent searches</string>
     <string name="search_count">%1$d results</string>
     <string name="search_partial">%1$d results loaded</string>
@@ -275,7 +273,6 @@
     <string name="msg_taken">Email address already registered.</string>
     <string name="dish_saved">Saved</string>
     <string name="dish_unsaved">Removed from saved dishes</string>
-    <string name="dish_shared">Dish</string>
     <string name="delete_photo_error">The post was deleted, but photo removal could not be confirmed.</string>
     <string name="show_original">Show original</string>
     <string name="show_translation">Translate</string>

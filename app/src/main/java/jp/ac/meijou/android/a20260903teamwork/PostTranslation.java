@@ -26,7 +26,7 @@ final class PostTranslation implements ScreenTranslation.Item {
     }
 
     static boolean enabled(Context context) {
-        return preferences(context).getBoolean("translate", false);
+        return preferences(context).getBoolean("translate", true);
     }
 
     static void setEnabled(Context context, boolean enabled) {

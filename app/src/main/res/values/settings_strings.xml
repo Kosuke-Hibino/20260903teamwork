@@ -109,7 +109,6 @@
     <string name="msg_taken">このメールアドレスはすでに登録されています。</string>
     <string name="dish_saved">保存しました</string>
     <string name="dish_unsaved">保存を解除しました</string>
-    <string name="dish_shared">食卓投稿</string>
     <string name="delete_photo_error">投稿は削除されましたが画像の削除を確認できませんでした。</string>
     <string name="show_original">原文を表示</string>
     <string name="show_translation">翻訳を表示</string>
